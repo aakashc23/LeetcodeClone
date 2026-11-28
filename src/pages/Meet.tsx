@@ -6,19 +6,22 @@ import RandomMatch from "../components/rtc/RandomMatch"
 import InterviewRoom from "../components/rtc/InterviewRoom"
 
 const Meet: React.FC = () => {
-  const { token } = useAuth()
+  const { token, user } = useAuth()
+  const userId = user?.id || user?._id
   const [socket, setSocket] = useState<Socket | null>(null)
   const [status, setStatus] = useState<"connecting" | "connected" | "error">("connecting")
+  const [errorMsg, setErrorMsg] = useState("")
   const [tab, setTab] = useState<"match" | "interview">("match")
 
   useEffect(() => {
-    if (!token) return
-    const s = io(SOCKET_URL, { auth: { token }, transports: ["websocket", "polling"], forceNew: true })
-    s.on("connect", () => { setSocket(s); setStatus("connected") })
-    s.on("connect_error", () => setStatus("error"))
+    if (!token || !userId) return
+    // userId is required by the shared socket auth middlewares (game/rapidfire); purpose marks this as a Meet socket
+    const s = io(SOCKET_URL, { auth: { token, userId, purpose: "meet" }, transports: ["websocket", "polling"], forceNew: true })
+    s.on("connect", () => { setSocket(s); setStatus("connected"); setErrorMsg("") })
+    s.on("connect_error", (err) => { setStatus("error"); setErrorMsg(err?.message || "") })
     s.on("disconnect", () => setStatus("connecting"))
     return () => { s.disconnect(); setSocket(null) }
-  }, [token])
+  }, [token, userId])
 
   const supported = typeof RTCPeerConnection !== "undefined" && !!navigator.mediaDevices
   const tabCls = (on: boolean) =>
@@ -40,7 +43,9 @@ const Meet: React.FC = () => {
         // key forces a clean teardown/setup when switching tabs
         tab === "match" ? <RandomMatch key="m" socket={socket} /> : <InterviewRoom key="i" socket={socket} />
       ) : (
-        <p className="text-gray-500">{status === "error" ? "Could not reach the server. Please retry." : "Connecting to server…"}</p>
+        <p className="text-gray-500">{status === "error"
+            ? `Could not connect to the live server${errorMsg ? ` (${errorMsg})` : ""}. If this persists, log out and log in again.`
+            : "Connecting to server…"}</p>
       )}
     </div>
   )

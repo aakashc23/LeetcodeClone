@@ -44,6 +44,13 @@ export const setupGameSocket = (io) => {
         return next(new Error("Invalid token"))
       }
 
+    // Live Meet (WebRTC) sockets are separate from game sockets: never register them as the user's
+    // game connection, otherwise opening /meet would strip the listeners from the user's game socket.
+    if (socket.handshake.auth?.purpose === "meet") {
+      socket.isMeet = true
+      return next()
+    }
+
     // Check for existing connection for this user and handle gracefully
     if (activeConnections.has(userId)) {
       const existingSocket = activeConnections.get(userId)
@@ -75,6 +82,7 @@ socket.on("disconnect", async (reason) => {
     console.log("❌ No userId on disconnect, skipping cleanup")
     return
   }
+  if (socket.isMeet) return // Meet sockets have no game state to clean up
   
   // ✅ CRITICAL FIX: Always handle disconnects properly
   const isClientLeaving = reason === "client namespace disconnect"
