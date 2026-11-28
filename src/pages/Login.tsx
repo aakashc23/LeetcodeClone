@@ -182,6 +182,12 @@ const Login: React.FC = () => {
   );
 
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('error') === 'google_failed') {
+      setError('Google sign-in failed. Please try again or log in with your username and password.');
+    }
+  }, []);
+
+  useEffect(() => {
     // Handler to update dark mode state on class change
     const observer = new MutationObserver(() => {
       setIsDark(document.documentElement.classList.contains("dark"));
