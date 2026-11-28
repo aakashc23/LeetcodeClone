@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react"
 import type { Socket } from "socket.io-client"
 import { Camera, CameraOff, Mic, MicOff, MonitorUp, MonitorOff, SkipForward, Shuffle, X, Send } from "lucide-react"
-import { PeerLink, LocalMedia, getIceServers, type RemoteMedia } from "../../lib/webrtc"
+import { PeerLink, LocalMedia, getIceServers, describeConnState, type RemoteMedia } from "../../lib/webrtc"
 import VideoTile from "./VideoTile"
 
 interface MatchProblem {
@@ -267,10 +267,15 @@ const RandomMatch: React.FC<{ socket: Socket }> = ({ socket }) => {
         <div className="rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800">
           <div className="mb-2 flex items-center justify-between text-sm">
             <span className="font-medium text-gray-900 dark:text-white">Partner: {peerName}</span>
-            <span className={connState === "connected" ? "text-green-500" : "text-amber-500"}>
-              {connState === "connected" ? "● connected" : "connecting…"}
+            <span className={describeConnState(connState).ok ? "text-green-500" : "text-amber-500"}>
+              {describeConnState(connState).text}
             </span>
           </div>
+          {describeConnState(connState).help && (
+            <p className="mb-2 rounded bg-amber-50 p-2 text-xs text-amber-800 dark:bg-amber-900/30 dark:text-amber-200" role="alert">
+              {describeConnState(connState).help}
+            </p>
+          )}
           <div className="grid gap-2 sm:grid-cols-2">
             <VideoTile stream={remote.screen} label={`${peerName}'s screen`} contain className="aspect-video" placeholder="Partner is not sharing a screen" />
             <VideoTile stream={remote.camera} label={`${peerName}'s camera`} className="aspect-video" placeholder="Partner camera off" />
