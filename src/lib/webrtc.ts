@@ -29,6 +29,7 @@ export class PeerLink {
   private localMeta: { camera: string | null; screen: string | null } = { camera: null, screen: null }
   private pendingCandidates: RTCIceCandidateInit[] = []
   private closed = false
+  private restarted = false
 
   get remoteId() { return this.opts.remoteId }
 
@@ -39,7 +40,15 @@ export class PeerLink {
     this.pc.onicecandidate = ({ candidate }) => {
       if (candidate) socket.emit("rtc:signal", { to: remoteId, data: { candidate } })
     }
-    this.pc.onconnectionstatechange = () => opts.onState?.(this.pc.connectionState)
+    this.pc.onconnectionstatechange = () => {
+      const st = this.pc.connectionState
+      // One automatic ICE restart (e.g. after a network change) before reporting failure.
+      if (st === "failed" && !this.restarted) {
+        this.restarted = true
+        try { this.pc.restartIce() } catch { /* older browsers */ }
+      }
+      opts.onState?.(st)
+    }
     this.pc.ontrack = (ev) => {
       const stream = ev.streams[0] || new MediaStream([ev.track])
       this.remoteStreams.set(stream.id, stream)
@@ -186,4 +195,18 @@ export class LocalMedia {
     this.camera = null
     this.screen = null
   }
+}
+
+/** Human-readable connection status, with guidance when networks block a direct connection. */
+export const describeConnState = (state: string): { text: string; ok: boolean; help?: string } => {
+  if (state === "connected") return { text: "● connected", ok: true }
+  if (state === "failed")
+    return {
+      text: "connection failed",
+      ok: false,
+      help:
+        "Your networks blocked a direct video connection (common on mobile data, office/college Wi-Fi or strict routers). The site admin needs to configure a TURN relay server. Meanwhile, try both users on the same Wi-Fi or a different network.",
+    }
+  if (state === "disconnected") return { text: "reconnecting…", ok: false }
+  return { text: "connecting…", ok: false }
 }

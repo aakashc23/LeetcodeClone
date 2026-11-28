@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react"
 import type { Socket } from "socket.io-client"
 import { Camera, CameraOff, Copy, MonitorUp, MonitorOff, Mic, MicOff, LogOut, Maximize2, Users } from "lucide-react"
-import { PeerLink, LocalMedia, getIceServers, type RemoteMedia } from "../../lib/webrtc"
+import { PeerLink, LocalMedia, getIceServers, describeConnState, type RemoteMedia } from "../../lib/webrtc"
 import VideoTile from "./VideoTile"
 
 type Role = "none" | "host" | "candidate"
@@ -186,8 +186,9 @@ const InterviewRoom: React.FC<{ socket: Socket }> = ({ socket }) => {
           <div>
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Room {roomId}</h2>
             <p className={`text-sm ${connState === "connected" ? "text-green-500" : "text-amber-500"}`}>
-              {connState === "connected" ? "● Interviewer can see you" : "Connecting to interviewer…"}
+              {connState === "connected" ? "● Interviewer can see you" : connState === "failed" ? "Connection failed" : "Connecting to interviewer…"}
             </p>
+            {describeConnState(connState).help && <p className="mt-1 text-xs text-amber-600">{describeConnState(connState).help}</p>}
           </div>
           <button onClick={leave} className={`${btn} bg-red-600 text-white hover:bg-red-700`}><LogOut className="h-4 w-4" /> Leave</button>
         </div>
@@ -249,7 +250,7 @@ const InterviewRoom: React.FC<{ socket: Socket }> = ({ socket }) => {
               </div>
               <div className="mt-1 flex items-center justify-between px-1 text-sm">
                 <span className="font-medium text-gray-900 dark:text-white">{c.username}</span>
-                <span className={c.state === "connected" ? "text-green-500" : "text-amber-500"}>{c.state === "connected" ? "● live" : c.state}</span>
+                <span className={c.state === "connected" ? "text-green-500" : "text-amber-500"}>{c.state === "connected" ? "● live" : describeConnState(c.state).text}</span>
               </div>
             </div>
           ))}
