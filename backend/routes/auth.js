@@ -290,21 +290,21 @@ router.get('/google',
   passport.authenticate('google', { scope: ['profile', 'email'] })
 );
 
-router.get('/google/callback',
-  passport.authenticate('google', { failureRedirect: '/login', session: false }),
-  async (req, res) => {
-    // Successful authentication, issue JWT and redirect or respond
-    const user = req.user;
-    // Ensure user object has all required fields for frontend
-    const token = jwt.sign(
-      { userId: user._id },
-      process.env.JWT_SECRET,
-      { expiresIn: '24h' }
-    );
-    // Redirect to frontend oauth handler route on the same domain
-    res.redirect(`/oauth?token=${encodeURIComponent(token)}`);
-    // Or: res.json({ token, user });
-  }
-);
+router.get('/google/callback', (req, res, next) => {
+  passport.authenticate('google', { session: false }, (err, user) => {
+    if (err || !user) {
+      console.error('❌ Google login failed:', err ? err.message : 'no user');
+      return res.redirect('/login?error=google_failed');
+    }
+    try {
+      const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '24h' });
+      // Redirect to frontend oauth handler route on the same domain
+      return res.redirect(`/oauth?token=${encodeURIComponent(token)}`);
+    } catch (e) {
+      console.error('❌ Google login token error:', e.message);
+      return res.redirect('/login?error=google_failed');
+    }
+  })(req, res, next);
+});
 
 export default router;
