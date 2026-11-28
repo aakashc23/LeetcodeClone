@@ -38,6 +38,7 @@ import {
 } from "lucide-react"
 import CodeMirrorEditor from "../components/CodeMirrorEditor"
 import ConsoleOutput from "../components/ConsoleOutput"
+import SmartHintPanel from "../components/SmartHintPanel"
 import { API_URL } from "../config/api"
 import confetti from "canvas-confetti";
 import toast from "react-hot-toast";
@@ -2795,6 +2796,11 @@ const ProblemDetail: React.FC = () => {
               submitting={submitting}
             />
           </div>
+
+          {/* Guarded smart hints (tailored to current code, never reveals the answer) */}
+          {problem && (
+            <SmartHintPanel problemId={(problem as any)._id || id || ""} code={code} language={language} token={token} />
+          )}
 
           {/* Floating Buttons Container */}
           <div className="fixed bottom-4 md:bottom-8 right-4 md:right-8 z-40 flex flex-col space-y-2 md:space-y-4">
