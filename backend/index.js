@@ -82,22 +82,41 @@ console.log("✅ JSON middleware enabled")
 console.log("🔌 Attempting to connect to MongoDB...")
 console.log("📍 MongoDB URI (masked):", process.env.MONGODB_URI?.replace(/\/\/.*@/, "//***:***@"))
 
-mongoose
-  .connect(process.env.MONGODB_URI || "mongodb://localhost:27017/codearena")
-  .then(() => {
+// Keep trying to connect: a single failed attempt at boot used to leave the app permanently without a DB,
+// which made register / login / Google login fail with "buffering timed out" errors.
+let lastDbError = null
+const sanitizeDbError = (err) =>
+  `${err?.name || "Error"}: ${String(err?.message || err).replace(/mongodb(\+srv)?:\/\/\S+/gi, "[uri]").slice(0, 300)}`
+
+const connectWithRetry = async (attempt = 1) => {
+  try {
+    await mongoose.connect(process.env.MONGODB_URI || "mongodb://localhost:27017/codearena", {
+      serverSelectionTimeoutMS: 15000,
+    })
+    lastDbError = null
     console.log("✅ Connected to MongoDB successfully!")
-    console.log("📊 Database connection details:")
     console.log("- Database name:", mongoose.connection.name)
-    console.log("- Connection state:", mongoose.connection.readyState)
+  } catch (err) {
+    lastDbError = sanitizeDbError(err)
+    const delay = Math.min(30000, 3000 * attempt)
+    console.error(`❌ MongoDB connection failed (attempt ${attempt}): ${lastDbError}. Retrying in ${delay / 1000}s`)
+    console.log("🔍 Check: MONGODB_URI is correct, Atlas Network Access allows 0.0.0.0/0 (Render IPs change), and the cluster is not paused.")
+    setTimeout(() => connectWithRetry(attempt + 1), delay)
+  }
+}
+mongoose.connection.on("disconnected", () => console.warn("⚠️ MongoDB disconnected (mongoose will auto-reconnect)"))
+mongoose.connection.on("reconnected", () => { lastDbError = null; console.log("✅ MongoDB reconnected") })
+mongoose.connection.on("error", (err) => { lastDbError = sanitizeDbError(err); console.error("❌ MongoDB error:", lastDbError) })
+connectWithRetry()
+
+// Fail fast with a clear message instead of hanging 10s and returning a generic "Server error"
+app.use("/api", (req, res, next) => {
+  // Google OAuth routes handle DB errors themselves by redirecting back to /login with a message
+  if (req.path === "/health" || req.path.startsWith("/auth/google") || mongoose.connection.readyState === 1) return next()
+  return res.status(503).json({
+    message: "Database is temporarily unavailable. Please try again in a minute.",
   })
-  .catch((err) => {
-    console.error("❌ MongoDB connection error:", err)
-    console.log("🔍 Troubleshooting tips:")
-    console.log("1. Check if your MongoDB Atlas credentials are correct")
-    console.log("2. Verify your IP address is whitelisted in MongoDB Atlas")
-    console.log("3. Ensure your password is URL-encoded if it contains special characters")
-    console.log("4. Check if your cluster is running and accessible")
-  })
+})
 
 // Routes
 console.log("🛣️ Setting up routes...")
@@ -168,6 +187,7 @@ app.get("/api/health", (req, res) => {
     status: "OK",
     timestamp: new Date().toISOString(),
     database: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+    ...(mongoose.connection.readyState === 1 ? {} : { databaseError: lastDbError }),
     socketio: "enabled",
   })
 })
