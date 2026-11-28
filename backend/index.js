@@ -24,6 +24,8 @@ import { setupGameSocket } from "./socket/game.js"
 import { setupChatSocket } from "./socket/chat.js" // ✅ CRITICAL: Import chat socket
 import { setupRapidFireSocket } from "./socket/rapidfire.js"
 import geminiRoutes from "./routes/gemini.js"
+import hintsRoutes from "./routes/hints.js"
+import { setupWebRTCSocket } from "./socket/webrtc.js"
 import cron from "node-cron";
 import POTDService from "./services/POTDService.js";
 import chatsRoutes from "./routes/chats.js"
@@ -147,6 +149,8 @@ console.log("✅ Certificate routes mounted at /api/certificates")
 
 app.use("/api/gemini", geminiRoutes)
 console.log("✅ Gemini routes mounted at /api/gemini")
+app.use("/api/hints", hintsRoutes)
+console.log("✅ Guarded hint routes mounted at /api/hints")
 
 app.use("/api/chat", chatRoutes)
 console.log("✅ Chat routes mounted at /api/chat")
@@ -205,6 +209,8 @@ setupChatSocket(io) // ✅ CRITICAL: Initialize chat socket
 console.log("✅ Socket.IO chat handlers configured")
 
 setupRapidFireSocket(io)
+setupWebRTCSocket(io) // WebRTC signalling (must come after chat auth middleware)
+console.log("✅ Socket.IO WebRTC handlers configured")
 console.log("✅ Socket.IO rapid fire handlers configured")
 
 // ✅ Add connection monitoring

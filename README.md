@@ -38,6 +38,8 @@ Welcome to **CodeThrone**, a comprehensive full-stack competitive programming pl
 - **💻 Problem Playground:** Practice problems with a built-in code editor supporting C, C++, Java, and Python.
 - **🏆 Coding Contests:** Participate in timed contests, solve algorithmic problems, and climb the global leaderboards.
 - **🤖 AI Analysis & Auto-Heal:** Integrated AI features to assist in learning, including an automated Problem of the Day (POTD) system.
+- **💡 Guarded Smart Hints:** While you code, an AI mentor reads your *current* code and gives tailored hints (Nudge → Technique → Idea). The model never sees the reference solution or hidden tests, and replies containing code are rejected server-side. Needs `GEMINI_API_KEY` on the backend (falls back to built-in code analysis without it).
+- **📹 Live Meet (WebRTC):** `/meet` offers (1) **Random Match** – Omegle-style pairing with a random coder, camera + screen sharing, a random problem, shared scratchpad and chat; (2) **Interview Room** – an interviewer creates a room code and sees every candidate's shared screen live. Optional `TURN_URL`, `TURN_USERNAME`, `TURN_CREDENTIAL` env vars on the backend improve connectivity behind strict NATs.
 - **💬 Discussion Forums:** Engage in topic-based discussions, share insights, and ask architectural questions.
 - **⚡ Real-Time Chat:** Communicate instantly with other users in chat rooms and via direct messages.
 - **📈 User Profiles:** Track achievements, submission history, and personal growth metrics.

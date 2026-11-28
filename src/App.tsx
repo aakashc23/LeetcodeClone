@@ -13,6 +13,7 @@ import GameMain from './pages/GameMain';
 import RapidFire from './pages/RapidFire';
 import Contest from './pages/Contest';
 import Interview from './pages/Interview';
+import Meet from './pages/Meet';
 import Profile from './pages/Profile';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -460,6 +461,7 @@ const AppRoutes = () => {
             <Route path="/contest/:contestId/problems" element={<ContestProblems />} />
             <Route path="/contest/:contestId/problem/:problemId" element={<ContestProblemDetail />} /> */}
             {/* <Route path="/contest/:id" element={<ProtectedRoute><Contest /></ProtectedRoute>}/> */}
+            <Route path="/meet" element={<ProtectedRoute><Meet /></ProtectedRoute>} />
             <Route path="/interview" element={<ProtectedRoute><Interview /></ProtectedRoute>} />
             <Route path="/profile/:username" element={<Profile />} />
             <Route path="/redeem" element={<ProtectedRoute><Redeem /></ProtectedRoute>} />

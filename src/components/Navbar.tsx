@@ -39,6 +39,7 @@ const Navbar: React.FC = () => {
     { path: '/contest', label: 'Contest' },
     { path: '/game', label: 'Game' },
     { path: '/interview', label: 'Interview' },
+    { path: '/meet', label: 'Meet' },
     { path: '/chats', label: 'Chat' }
   ];
 
