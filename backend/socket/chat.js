@@ -4,6 +4,7 @@ import ChatRoom from "../models/ChatRoom.js"
 import Message from "../models/Message.js"
 
 const onlineUsers = new Set() // Track online users by their IDs
+const connectionCounts = new Map() // userId -> number of open sockets (a user can have Chat + Meet + Game open)
 export const setupChatSocket = (io) => {
   console.log("🔌 Setting up chat socket handlers...")
 
@@ -38,11 +39,15 @@ export const setupChatSocket = (io) => {
 
     // Add user to online set
     onlineUsers.add(userId)
+    connectionCounts.set(userId, (connectionCounts.get(userId) || 0) + 1)
 
-    const usersOnline = await User.find({ _id: { $in: Array.from(onlineUsers) } })
-      .select("username profile.avatar")
-
-    io.emit("onlineUsers", usersOnline)
+    try {
+      const usersOnline = await User.find({ _id: { $in: Array.from(onlineUsers) } })
+        .select("username profile.avatar")
+      io.emit("onlineUsers", usersOnline)
+    } catch (err) {
+      console.error("❌ Failed to broadcast online users:", err.message)
+    }
 
     // Join personal notification room
     socket.join(`user_${socket.userId}`)
@@ -261,14 +266,23 @@ export const setupChatSocket = (io) => {
     socket.on("disconnect", async (reason) => {
       const { user, userId } = socket
       console.log(`🔌 Disconnected: ${user.username} (${userId}) — ${reason}`)
+      const left = (connectionCounts.get(userId) || 1) - 1
+      if (left > 0) {
+        connectionCounts.set(userId, left) // still connected from another tab/page
+        return
+      }
+      connectionCounts.delete(userId)
       onlineUsers.delete(userId)
 
-      // Fetch updated profiles list
-      const remaining = await User.find({
-        _id: { $in: Array.from(onlineUsers) }
-      }).select("username profile.avatar")
-
-      io.emit("onlineUsers", remaining)
+      try {
+        // Fetch updated profiles list
+        const remaining = await User.find({
+          _id: { $in: Array.from(onlineUsers) }
+        }).select("username profile.avatar")
+        io.emit("onlineUsers", remaining)
+      } catch (err) {
+        console.error("❌ Failed to broadcast online users:", err.message)
+      }
     })
 
     // Error handler

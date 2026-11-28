@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react"
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import type { Socket } from "socket.io-client"
 import { Camera, CameraOff, Mic, MicOff, MonitorUp, MonitorOff, SkipForward, Shuffle, X, Send } from "lucide-react"
 import { PeerLink, LocalMedia, getIceServers, describeConnState, type RemoteMedia } from "../../lib/webrtc"
@@ -12,6 +12,7 @@ interface MatchProblem {
   constraints?: string
   tags: string[]
   examples: { input: string; output: string; explanation?: string }[]
+  builtin?: boolean
 }
 interface ChatMsg { from: string; text: string; mine?: boolean }
 
@@ -32,6 +33,14 @@ const RandomMatch: React.FC<{ socket: Socket }> = ({ socket }) => {
   const [messages, setMessages] = useState<ChatMsg[]>([])
   const [chatText, setChatText] = useState("")
   const [notice, setNotice] = useState("")
+  const [queueSize, setQueueSize] = useState(0)
+  const [autoNext, setAutoNext] = useState(true)
+  const autoNextRef = useRef(autoNext)
+  autoNextRef.current = autoNext
+  const editorRef = useRef<HTMLTextAreaElement>(null)
+  const caretRef = useRef<{ start: number; end: number } | null>(null)
+  const sendTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const pendingCode = useRef<string | null>(null)
 
   const linkRef = useRef<PeerLink | null>(null)
   const mediaRef = useRef<LocalMedia | null>(null)
@@ -66,6 +75,7 @@ const RandomMatch: React.FC<{ socket: Socket }> = ({ socket }) => {
     setPhase("searching")
     socket.emit("match:join", { difficulty: difficultyRef.current || undefined }, (res: any) => {
       if (res && !res.ok) { setNotice(res.error || "Could not start matching"); setPhase("idle") }
+      if (res?.waiting) setQueueSize(res.waiting)
     })
   }, [socket])
 
@@ -92,6 +102,7 @@ const RandomMatch: React.FC<{ socket: Socket }> = ({ socket }) => {
   useEffect(() => {
     const onFound = async (d: { roomId: string; problem: MatchProblem | null; polite: boolean; peer: { socketId: string; username: string } }) => {
       closeLink()
+      pendingCode.current = null // don't leak an unsent edit from the previous match
       setProblem(d.problem)
       setPeerName(d.peer.username)
       setPhase("matched")
@@ -114,17 +125,30 @@ const RandomMatch: React.FC<{ socket: Socket }> = ({ socket }) => {
     const onSignal = ({ from, data }: { from: string; data: any }) => linkRef.current?.remoteId === from && linkRef.current.handleSignal(data)
     const onPeerLeft = () => {
       closeLink()
-      setNotice(`${peerName || "Your partner"} left.`)
-      setPhase("idle")
+      if (autoNextRef.current) {
+        search()
+        setNotice(`${peerName || "Your partner"} left — finding you someone new…`)
+      } else {
+        setNotice(`${peerName || "Your partner"} left.`)
+        setPhase("idle")
+      }
     }
-    const onCode = (p: { code: string }) => setCode(p.code)
+    const onCode = (p: { code: string }) => {
+      // remember the caret so a remote edit doesn't throw the local cursor to the end
+      const el = editorRef.current
+      if (el && document.activeElement === el) caretRef.current = { start: el.selectionStart, end: el.selectionEnd }
+      setCode(p.code)
+    }
+    const onQueue = (p: { waiting: number }) => setQueueSize(p.waiting)
     const onChat = (p: ChatMsg) => setMessages((m) => [...m.slice(-100), p])
     socket.on("match:found", onFound)
     socket.on("rtc:signal", onSignal)
     socket.on("match:peer-left", onPeerLeft)
     socket.on("match:code", onCode)
     socket.on("match:chat", onChat)
+    socket.on("match:queue", onQueue)
     return () => {
+      socket.off("match:queue", onQueue)
       socket.off("match:found", onFound)
       socket.off("rtc:signal", onSignal)
       socket.off("match:peer-left", onPeerLeft)
@@ -132,7 +156,17 @@ const RandomMatch: React.FC<{ socket: Socket }> = ({ socket }) => {
       socket.off("match:chat", onChat)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [socket, peerName])
+  }, [socket, peerName, search])
+
+  useLayoutEffect(() => {
+    const el = editorRef.current
+    const c = caretRef.current
+    if (el && c) {
+      el.selectionStart = Math.min(c.start, el.value.length)
+      el.selectionEnd = Math.min(c.end, el.value.length)
+      caretRef.current = null
+    }
+  }, [code])
 
   // leave everything on unmount
   useEffect(() => {
@@ -162,9 +196,16 @@ const RandomMatch: React.FC<{ socket: Socket }> = ({ socket }) => {
     m.setMic(on)
     setMicOn(on)
   }
+  // throttle outgoing edits so fast typing doesn't flood the socket
   const onCodeChange = (v: string) => {
     setCode(v)
-    socket.emit("match:code", { code: v })
+    pendingCode.current = v
+    if (sendTimer.current) return
+    sendTimer.current = setTimeout(() => {
+      sendTimer.current = null
+      if (pendingCode.current !== null) socket.emit("match:code", { code: pendingCode.current })
+      pendingCode.current = null
+    }, 120)
   }
   const sendChat = (e: React.FormEvent) => {
     e.preventDefault()
@@ -209,7 +250,11 @@ const RandomMatch: React.FC<{ socket: Socket }> = ({ socket }) => {
         ) : (
           <>
             <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
-            <p className="mb-4 text-gray-700 dark:text-gray-200">Looking for someone to code with…</p>
+            <p className="mb-1 text-gray-700 dark:text-gray-200">Looking for someone to code with…</p>
+            <p className="mb-4 text-xs text-gray-500">
+              {queueSize > 1 ? `${queueSize} people are searching right now` : "You're first in the queue — ask a friend to open Meet → Random Match"}
+              {difficulty ? ` · difficulty: ${difficulty}` : ""}
+            </p>
             <button onClick={stop} className={`${btn} bg-gray-200 hover:bg-gray-300 dark:bg-gray-700`}><X className="h-4 w-4" /> Cancel</button>
           </>
         )}
@@ -232,9 +277,11 @@ const RandomMatch: React.FC<{ socket: Socket }> = ({ socket }) => {
               {problem.examples.slice(0, 2).map((e, i) => (
                 <pre key={i} className="mt-2 whitespace-pre-wrap rounded bg-gray-100 p-2 text-xs dark:bg-gray-900 dark:text-gray-200">Input: {e.input}{"\n"}Output: {e.output}</pre>
               ))}
-              <a href={`/problems/${problem._id}`} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm text-blue-500 hover:underline">
-                Open full problem in editor ↗
-              </a>
+              {!problem.builtin && (
+                <a href={`/problems/${problem._id}`} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm text-blue-500 hover:underline">
+                  Open full problem in editor ↗
+                </a>
+              )}
             </>
           ) : (
             <p className="text-sm text-gray-500">No problems are available yet — chat and think out loud together!</p>
@@ -243,6 +290,7 @@ const RandomMatch: React.FC<{ socket: Socket }> = ({ socket }) => {
         <div className="rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800">
           <div className="mb-1 text-xs font-medium text-gray-500">Shared scratchpad (live-synced with {peerName})</div>
           <textarea
+            ref={editorRef}
             value={code}
             onChange={(e) => onCodeChange(e.target.value)}
             spellCheck={false}
@@ -289,6 +337,10 @@ const RandomMatch: React.FC<{ socket: Socket }> = ({ socket }) => {
             <button onClick={next} className={`${btn} bg-purple-600 text-white hover:bg-purple-700`}><SkipForward className="h-4 w-4" /> Next</button>
             <button onClick={stop} className={`${btn} bg-red-600 text-white hover:bg-red-700`}><X className="h-4 w-4" /> Leave</button>
           </div>
+          <label className="mt-2 flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
+            <input type="checkbox" checked={autoNext} onChange={(e) => setAutoNext(e.target.checked)} />
+            Automatically find a new partner if this one leaves
+          </label>
           {notice && <p className="mt-2 text-sm text-amber-600" role="alert">{notice}</p>}
         </div>
         <div className="rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800">
