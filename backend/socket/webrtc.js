@@ -30,15 +30,51 @@ const publicProblem = (p) => ({
   examples: (p.examples || []).map((e) => ({ input: e.input, output: e.output, explanation: e.explanation })),
 })
 
+// Used when the database has no problems yet, so a match always has something to solve together.
+const BUILTIN_PROBLEMS = [
+  { title: "Two Sum", difficulty: "Easy", tags: ["Array", "Hash Table"], constraints: "2 <= n <= 10^4, exactly one valid answer",
+    description: "Given an array of integers nums and an integer target, return the indices of the two numbers that add up to target. You may not use the same element twice.",
+    examples: [{ input: "nums = [2,7,11,15], target = 9", output: "[0,1]" }, { input: "nums = [3,2,4], target = 6", output: "[1,2]" }] },
+  { title: "Valid Parentheses", difficulty: "Easy", tags: ["Stack", "String"], constraints: "1 <= s.length <= 10^4",
+    description: "Given a string s containing just the characters '(', ')', '{', '}', '[' and ']', determine if the input string is valid: brackets must be closed by the same type and in the correct order.",
+    examples: [{ input: 's = "()[]{}"', output: "true" }, { input: 's = "(]"', output: "false" }] },
+  { title: "Longest Substring Without Repeating Characters", difficulty: "Medium", tags: ["Sliding Window", "Hash Table"], constraints: "0 <= s.length <= 5 * 10^4",
+    description: "Given a string s, find the length of the longest substring without repeating characters.",
+    examples: [{ input: 's = "abcabcbb"', output: "3" }, { input: 's = "bbbbb"', output: "1" }] },
+  { title: "Number of Islands", difficulty: "Medium", tags: ["Graph", "BFS", "DFS"], constraints: "1 <= m, n <= 300",
+    description: "Given an m x n grid of '1's (land) and '0's (water), return the number of islands. An island is formed by connecting adjacent land horizontally or vertically.",
+    examples: [{ input: 'grid = [["1","1","0"],["1","0","0"],["0","0","1"]]', output: "2" }] },
+  { title: "Merge Intervals", difficulty: "Medium", tags: ["Sorting", "Array"], constraints: "1 <= intervals.length <= 10^4",
+    description: "Given an array of intervals where intervals[i] = [start, end], merge all overlapping intervals and return the non-overlapping intervals that cover all the input.",
+    examples: [{ input: "intervals = [[1,3],[2,6],[8,10]]", output: "[[1,6],[8,10]]" }] },
+  { title: "Trapping Rain Water", difficulty: "Hard", tags: ["Two Pointers", "Stack"], constraints: "1 <= n <= 2 * 10^4",
+    description: "Given n non-negative integers representing an elevation map where the width of each bar is 1, compute how much water it can trap after raining.",
+    examples: [{ input: "height = [0,1,0,2,1,0,1,3,2,1,2,1]", output: "6" }] },
+  { title: "Median of Two Sorted Arrays", difficulty: "Hard", tags: ["Binary Search"], constraints: "0 <= m, n <= 1000, required O(log(m+n))",
+    description: "Given two sorted arrays nums1 and nums2, return the median of the two sorted arrays.",
+    examples: [{ input: "nums1 = [1,3], nums2 = [2]", output: "2.0" }] },
+].map((p, i) => ({ ...p, _id: `builtin-${i + 1}`, builtin: true }))
+
 async function pickProblem(difficulty) {
-  const filter = { isPublished: true, visibility: "public" }
-  if (["Easy", "Medium", "Hard"].includes(difficulty)) filter.difficulty = difficulty
-  let [p] = await Problem.aggregate([{ $match: filter }, { $sample: { size: 1 } }])
-  if (!p) [p] = await Problem.aggregate([{ $sample: { size: 1 } }]) // fall back to anything
-  return p ? publicProblem(p) : null
+  const wanted = ["Easy", "Medium", "Hard"].includes(difficulty) ? difficulty : null
+  try {
+    const filter = { isPublished: true, visibility: "public" }
+    if (wanted) filter.difficulty = wanted
+    let [p] = await Problem.aggregate([{ $match: filter }, { $sample: { size: 1 } }])
+    if (!p) [p] = await Problem.aggregate([{ $match: { isPublished: true } }, { $sample: { size: 1 } }])
+    if (p) return publicProblem(p)
+  } catch (e) {
+    console.error("pickProblem DB error:", e.message)
+  }
+  const pool = BUILTIN_PROBLEMS.filter((p) => !wanted || p.difficulty === wanted)
+  return (pool.length ? pool : BUILTIN_PROBLEMS)[Math.floor(Math.random() * (pool.length || BUILTIN_PROBLEMS.length))]
 }
 
 export function setupWebRTCSocket(io) {
+  const broadcastQueue = () => {
+    for (const w of waiting) io.to(w.socketId).emit("match:queue", { waiting: waiting.length })
+  }
+
   io.on("connection", (socket) => {
     if (!socket.user) return // authenticated sockets only (auth middleware lives in chat.js)
     const me = () => ({ socketId: socket.id, userId: socket.userId, username: socket.user.username })
@@ -97,12 +133,24 @@ export function setupWebRTCSocket(io) {
       )
       if (idx === -1) {
         waiting.push({ ...me(), difficulty: difficulty || null })
-        return cb?.({ ok: true, status: "waiting" })
+        broadcastQueue()
+        return cb?.({ ok: true, status: "waiting", waiting: waiting.length })
       }
       const [partner] = waiting.splice(idx, 1)
+      broadcastQueue()
       const roomId = rid() + rid()
       try {
         const problem = await pickProblem(difficulty || partner.difficulty)
+        // Either side may have left while we were picking a problem
+        if (!socket.connected) {
+          if (io.sockets.sockets.get(partner.socketId)?.connected) { waiting.unshift(partner); broadcastQueue() }
+          return
+        }
+        if (!io.sockets.sockets.get(partner.socketId)?.connected) {
+          waiting.push({ ...me(), difficulty: difficulty || null })
+          broadcastQueue()
+          return cb?.({ ok: true, status: "waiting", waiting: waiting.length })
+        }
         matchRooms.set(roomId, { a: partner.socketId, b: socket.id, problem })
         socketRoom.set(partner.socketId, { type: "match", roomId })
         socketRoom.set(socket.id, { type: "match", roomId })
@@ -122,7 +170,10 @@ export function setupWebRTCSocket(io) {
       }
     })
 
-    socket.on("match:cancel", () => { waiting = waiting.filter((w) => w.socketId !== socket.id) })
+    socket.on("match:cancel", () => {
+      waiting = waiting.filter((w) => w.socketId !== socket.id)
+      broadcastQueue()
+    })
     socket.on("match:leave", () => leaveAll(socket))
 
     // shared editor / chat inside a match
@@ -145,7 +196,9 @@ export function setupWebRTCSocket(io) {
     socket.on("disconnect", () => leaveAll(socket))
 
     function leaveAll(s) {
+      const before = waiting.length
       waiting = waiting.filter((w) => w.socketId !== s.id)
+      if (waiting.length !== before) broadcastQueue()
       const r = socketRoom.get(s.id)
       if (!r) return
       socketRoom.delete(s.id)
