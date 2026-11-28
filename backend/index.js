@@ -265,10 +265,11 @@ app.get("*", (req, res) => {
 });
 
 const PORT = process.env.PORT || 5000
+const SELF_URL = (process.env.SELF_URL || process.env.RENDER_EXTERNAL_URL || "").replace(/\/$/, "")
 server.listen(PORT, async () => {
   console.log("🎉 Server is running successfully!")
-  console.log(`📍 Server URL: https://codestar-qlq6.onrender.com`)
-  console.log(`🏥 Health check: https://codestar-qlq6.onrender.com/api/health`)
+  console.log(`📍 Server URL: ${SELF_URL || `http://localhost:${PORT}`}`)
+  console.log(`🏥 Health check: ${SELF_URL || `http://localhost:${PORT}`}/api/health`)
   console.log("📡 Socket.IO enabled for real-time features")
   console.log("🔥 Ready to accept requests!")
   console.log("🔌 Socket.IO transports: websocket, polling")
@@ -280,14 +281,19 @@ server.listen(PORT, async () => {
   console.log("✅ Contest rating system initialized")
 })
 
-setInterval(async () => {
-  try {
-    const res = await axios.get("https://codestar-qlq6.onrender.com/api/health")
-    console.log(`🔄 Self-ping at ${new Date().toISOString()} | status: ${res.data.status}`)
-  } catch (error) {
-    console.error("⚠️ Self-ping failed:", error.message)
-  }
-}, 4 * 60 * 1000) // every 4 minutes
+// Keep-alive: stops Render's free plan from sleeping the service, which keeps a live MongoDB connection
+// (and the per-minute contest job's queries) going so the free Atlas cluster never looks inactive.
+// RENDER_EXTERNAL_URL is set automatically by Render; SELF_URL can override it elsewhere.
+if (SELF_URL) {
+  setInterval(async () => {
+    try {
+      const res = await axios.get(`${SELF_URL}/api/health`, { timeout: 30000 })
+      console.log(`🔄 Self-ping at ${new Date().toISOString()} | db: ${res.data.database}`)
+    } catch (error) {
+      console.error("⚠️ Self-ping failed:", error.message)
+    }
+  }, 4 * 60 * 1000) // every 4 minutes
+}
 
 // Set up automatic contest status and rating updates every minute
 setInterval(async () => {
