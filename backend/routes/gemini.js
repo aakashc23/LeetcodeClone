@@ -1,15 +1,19 @@
 import express from 'express';
+import { authenticateToken } from '../middleware/auth.js';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const router = express.Router();
 
-let genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-
-router.post('/', async (req, res) => {
+router.post('/', authenticateToken, async (req, res) => {
   const { prompt, context, problemData } = req.body;
-  genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
-  console.log('🔑 Gemini key', process.env.GEMINI_API_KEY);
-  
+  if (!process.env.GEMINI_API_KEY) {
+    return res.status(503).json({ reply: 'AI assistant is unavailable: the AI service is not configured on this server.' });
+  }
+  if (!prompt || typeof prompt !== 'string') {
+    return res.status(400).json({ reply: 'A prompt is required.' });
+  }
+  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+
   try {
     const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
     

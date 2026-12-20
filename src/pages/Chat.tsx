@@ -724,9 +724,9 @@ const Chat: React.FC = () => {
   const getRoomIcon = (room: ChatRoom) => {
     switch (room.type) {
       case "private":
-        return <MessageCircle className="h-4 w-4 text-purple-500" />
+        return <MessageCircle className="h-4 w-4 text-gold-600" />
       case "help":
-        return <Users className="h-4 w-4 text-blue-500" />
+        return <Users className="h-4 w-4 text-gold-600" />
       case "contest":
         return <Zap className="h-4 w-4 text-green-500" />
       case "interview":
@@ -770,8 +770,8 @@ const Chat: React.FC = () => {
     return (
       <div className={`min-h-screen flex items-center justify-center p-4 ${
         isDark 
-          ? 'bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900' 
-          : 'bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50'
+          ? 'bg-gradient-to-br from-slate-900 via-gold-900 to-slate-900' 
+          : 'bg-gradient-to-br from-gold-50 via-gold-50 to-gold-50'
       }`}>
         <div className={`text-center p-8 rounded-2xl shadow-2xl border backdrop-blur-sm ${
           isDark 
@@ -780,10 +780,10 @@ const Chat: React.FC = () => {
         }`}>
           <div className="relative mb-6">
             <div className={`absolute inset-0 rounded-full blur-xl ${
-              isDark ? 'bg-purple-500/20' : 'bg-blue-500/20'
+              isDark ? 'bg-gold-500/20' : 'bg-gold-500/20'
             }`}></div>
             <MessageCircle className={`relative h-16 w-16 mx-auto ${
-              isDark ? 'text-purple-400' : 'text-blue-500'
+              isDark ? 'text-gold-400' : 'text-gold-600'
             }`} />
           </div>
           <h2 className={`text-2xl font-bold mb-3 ${
@@ -807,7 +807,7 @@ const Chat: React.FC = () => {
       className={`h-screen flex transition-all duration-300 relative overflow-hidden ${
         isDark 
           ? 'bg-gradient-to-br from-slate-900 via-gray-900 to-slate-800' 
-          : 'bg-gradient-to-br from-blue-50 via-white to-indigo-50'
+          : 'bg-gradient-to-br from-gold-50 via-white to-gold-50'
       }`}
       style={{ height: "calc(100vh - 64px)" }}
     >
@@ -821,8 +821,8 @@ const Chat: React.FC = () => {
           }}
           className={`md:hidden fixed top-20 left-4 z-50 flex items-center space-x-2 px-3 py-2 rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 ${
             isDark
-              ? 'bg-slate-800/95 text-white border border-slate-600 hover:bg-purple-600 hover:border-purple-500'
-              : 'bg-white/95 text-gray-800 border border-gray-300 hover:bg-blue-600 hover:text-white hover:border-blue-500'
+              ? 'bg-slate-800/95 text-white border border-slate-600 hover:bg-gold-400 hover:border-gold-500'
+              : 'bg-white/95 text-gray-800 border border-gray-300 hover:bg-gold-400 hover:text-black hover:border-gold-500'
           } backdrop-blur-sm`}
           title="Back to Chats"
         >
@@ -862,8 +862,8 @@ const Chat: React.FC = () => {
                 onClick={() => setIsSidebarShrunk(!isSidebarShrunk)}
                 className={`p-2 rounded-lg transition-all duration-200 ${
                   isDark
-                    ? 'text-slate-400 hover:text-purple-400 hover:bg-slate-700'
-                    : 'text-gray-500 hover:text-blue-600 hover:bg-blue-50'
+                    ? 'text-slate-400 hover:text-gold-400 hover:bg-slate-700'
+                    : 'text-gray-500 hover:text-gold-800 hover:bg-gold-50'
                 }`}
                 title={isSidebarShrunk ? 'Expand sidebar' : 'Shrink sidebar'}
               >
@@ -875,14 +875,14 @@ const Chat: React.FC = () => {
               <>
                 <div className="flex items-center space-x-2 sm:space-x-3">
                   <div className={`p-1.5 sm:p-2 rounded-xl ${
-                    isDark ? 'bg-gradient-to-r from-purple-600 to-blue-600' : 'bg-gradient-to-r from-blue-600 to-purple-600'
+                    isDark ? 'bg-gradient-to-r from-gold-500 to-gold-500' : 'bg-gradient-to-r from-gold-500 to-gold-500'
                   }`}>
                     <MessageCircle className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
                   </div>
                   <h1 className={`text-lg sm:text-2xl font-bold bg-gradient-to-r ${
                     isDark
-                      ? 'from-purple-400 to-blue-400'
-                      : 'from-blue-600 to-purple-600'
+                      ? 'from-gold-400 to-gold-400'
+                      : 'from-gold-500 to-gold-500'
                   } bg-clip-text text-transparent`}>
                     Discord Coding
                   </h1>
@@ -892,8 +892,8 @@ const Chat: React.FC = () => {
                     onClick={() => setShowUserSearch(!showUserSearch)}
                     className={`p-1.5 sm:p-2 rounded-lg transition-all duration-200 ${
                       isDark
-                        ? 'text-slate-400 hover:text-purple-400 hover:bg-slate-700'
-                        : 'text-gray-500 hover:text-blue-600 hover:bg-blue-50'
+                        ? 'text-slate-400 hover:text-gold-400 hover:bg-slate-700'
+                        : 'text-gray-500 hover:text-gold-800 hover:bg-gold-50'
                     }`}
                     title="Start Private Chat"
                   >
@@ -903,8 +903,8 @@ const Chat: React.FC = () => {
                 onClick={() => setShowCreateRoom(!showCreateRoom)}
                 className={`p-1.5 sm:p-2 rounded-lg transition-all duration-200 ${
                   isDark
-                    ? 'text-slate-400 hover:text-purple-400 hover:bg-slate-700'
-                    : 'text-gray-500 hover:text-blue-600 hover:bg-blue-50'
+                    ? 'text-slate-400 hover:text-gold-400 hover:bg-slate-700'
+                    : 'text-gray-500 hover:text-gold-800 hover:bg-gold-50'
                 }`}
                 title="Create Room"
               >
@@ -941,8 +941,8 @@ const Chat: React.FC = () => {
                   onClick={connectSocket}
                   className={`text-xs px-3 py-1 rounded-md transition-colors ${
                     isDark
-                      ? 'bg-purple-600 text-white hover:bg-purple-700'
-                      : 'bg-blue-600 text-white hover:bg-blue-700'
+                      ? 'bg-gold-500 text-black hover:bg-gold-400'
+                      : 'bg-gold-500 text-black hover:bg-gold-400'
                   }`}
                 >
                   Retry
@@ -979,8 +979,8 @@ const Chat: React.FC = () => {
                   }}
                   className={`w-full pl-10 pr-4 py-2 sm:py-3 rounded-lg border transition-all duration-200 text-sm sm:text-base ${
                     isDark
-                      ? 'bg-slate-800 text-slate-100 border-slate-600 focus:border-purple-500 placeholder-slate-400'
-                      : 'bg-white text-gray-900 border-gray-300 focus:border-blue-500 placeholder-gray-500'
+                      ? 'bg-slate-800 text-slate-100 border-slate-600 focus:border-gold-500 placeholder-slate-400'
+                      : 'bg-white text-gray-900 border-gray-300 focus:border-gold-500 placeholder-gray-500'
                   } focus:ring-2 focus:ring-opacity-50`}
                 />
               </div>
@@ -1000,7 +1000,7 @@ const Chat: React.FC = () => {
                           : 'hover:bg-gray-50 border-gray-200'
                       }`}
                     >
-                      <div className="w-9 h-9 bg-gradient-to-r from-purple-600 to-blue-600 rounded-full flex items-center justify-center text-white text-sm font-medium">
+                      <div className="w-9 h-9 bg-gradient-to-r from-gold-500 to-gold-500 rounded-full flex items-center justify-center text-black text-sm font-medium">
                         {searchUser.username[0]?.toUpperCase()}
                       </div>
                       <div className="flex-1">
@@ -1034,7 +1034,7 @@ const Chat: React.FC = () => {
             <div className={`mb-6 p-4 rounded-xl border ${
               isDark
                 ? 'bg-slate-700/50 border-slate-600'
-                : 'bg-blue-50 border-blue-200'
+                : 'bg-gold-50 border-gold-200'
             }`}>
               <form onSubmit={handleCreateRoom} className="space-y-4">
                 <div>
@@ -1049,8 +1049,8 @@ const Chat: React.FC = () => {
                     onChange={(e) => setRoomName(e.target.value)}
                     className={`w-full px-3 py-2 rounded-lg border transition-all duration-200 ${
                       isDark
-                        ? 'bg-slate-800 text-slate-100 border-slate-600 focus:border-purple-500'
-                        : 'bg-white text-gray-900 border-gray-300 focus:border-blue-500'
+                        ? 'bg-slate-800 text-slate-100 border-slate-600 focus:border-gold-500'
+                        : 'bg-white text-gray-900 border-gray-300 focus:border-gold-500'
                     } focus:ring-2 focus:ring-opacity-50`}
                     placeholder="e.g., LeetCode Warriors"
                     required
@@ -1068,8 +1068,8 @@ const Chat: React.FC = () => {
                     onChange={(e) => setRoomDescription(e.target.value)}
                     className={`w-full px-3 py-2 rounded-lg border transition-all duration-200 ${
                       isDark
-                        ? 'bg-slate-800 text-slate-100 border-slate-600 focus:border-purple-500'
-                        : 'bg-white text-gray-900 border-gray-300 focus:border-blue-500'
+                        ? 'bg-slate-800 text-slate-100 border-slate-600 focus:border-gold-500'
+                        : 'bg-white text-gray-900 border-gray-300 focus:border-gold-500'
                     } focus:ring-2 focus:ring-opacity-50`}
                     placeholder="Brief description of the room"
                   />
@@ -1085,8 +1085,8 @@ const Chat: React.FC = () => {
                     onChange={(e) => setRoomType(e.target.value as ChatRoom["type"])}
                     className={`w-full px-3 py-2 rounded-lg border transition-all duration-200 ${
                       isDark
-                        ? 'bg-slate-800 text-slate-100 border-slate-600 focus:border-purple-500'
-                        : 'bg-white text-gray-900 border-gray-300 focus:border-blue-500'
+                        ? 'bg-slate-800 text-slate-100 border-slate-600 focus:border-gold-500'
+                        : 'bg-white text-gray-900 border-gray-300 focus:border-gold-500'
                     } focus:ring-2 focus:ring-opacity-50`}
                   >
                     <option value="general">General</option>
@@ -1109,8 +1109,8 @@ const Chat: React.FC = () => {
                     disabled={roomCreating}
                     className={`flex-1 px-4 py-2 rounded-lg font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${
                       isDark
-                        ? 'bg-purple-600 text-white hover:bg-purple-700'
-                        : 'bg-blue-600 text-white hover:bg-blue-700'
+                        ? 'bg-gold-500 text-black hover:bg-gold-400'
+                        : 'bg-gold-500 text-black hover:bg-gold-400'
                     }`}
                   >
                     {roomCreating ? "Creating..." : "Create Room"}
@@ -1150,10 +1150,10 @@ const Chat: React.FC = () => {
               className={`w-full ${isSidebarShrunk ? 'p-2' : 'p-4'} text-left border-b flex items-center ${isSidebarShrunk ? 'justify-center' : 'space-x-3'} transition-all duration-200 ${
                 isDark
                   ? activeRoom?._id === room._id
-                    ? "bg-gradient-to-r from-purple-900/50 to-blue-900/50 border-l-4 border-purple-500"
+                    ? "bg-gradient-to-r from-gold-900/50 to-gold-900/50 border-l-4 border-gold-500"
                     : "hover:bg-slate-700/50 border-slate-700"
                   : activeRoom?._id === room._id
-                    ? "bg-gradient-to-r from-blue-50 to-purple-50 border-l-4 border-blue-500"
+                    ? "bg-gradient-to-r from-gold-50 to-gold-50 border-l-4 border-gold-500"
                     : "hover:bg-gray-50 border-gray-200"
               }`}
               title={isSidebarShrunk ? room.name : undefined}
@@ -1222,7 +1222,7 @@ const Chat: React.FC = () => {
       }`}>
         {/* Mobile Chat Overlay - Show when sidebar is shrunk */}
         {isSidebarShrunk && activeRoom && (
-          <div className="fixed inset-0 z-40 bg-white dark:bg-slate-900 flex flex-col md:hidden">
+          <div className="fixed inset-0 z-40 bg-white dark:bg-ink-900 flex flex-col md:hidden">
             {/* Mobile Chat Header */}
             <div className={`p-4 border-b backdrop-blur-xl shadow-lg flex items-center justify-center ${
               isDark
@@ -1264,7 +1264,7 @@ const Chat: React.FC = () => {
             <div className="flex-1 flex flex-col min-h-0">
               {/* Messages for mobile */}
               {/* <button
-                className="md:hidden p-2 rounded-full bg-blue-600 text-white shadow hover:bg-blue-700 transition absolute left-2 top-2 z-50"
+                className="md:hidden p-2 rounded-full bg-gold-500 text-black shadow hover:bg-gold-400 transition absolute left-2 top-2 z-50"
                 onClick={() => setSidebarShrunk(false)}
                 aria-label="Show group chats"
               >
@@ -1272,7 +1272,7 @@ const Chat: React.FC = () => {
               </button> */}
               {isSidebarShrunk && (
                   <button
-                    className="md:hidden p-2 rounded-full bg-blue-600 text-white shadow hover:bg-blue-700 transition absolute left-2 top-2 z-50"
+                    className="md:hidden p-2 rounded-full bg-gold-500 text-black shadow hover:bg-gold-400 transition absolute left-2 top-2 z-50"
                     onClick={() => {
                       setIsSidebarOpen(true);
                       setIsSidebarShrunk(false);
@@ -1316,14 +1316,14 @@ const Chat: React.FC = () => {
                         <img
                           src={message.sender.profile.avatar || "https://thumbs.dreamstime.com/b/default-avatar-profile-icon-vector-social-media-user-photo-183042379.jpg"}
                           alt={message.sender.username}
-                          className="w-10 h-10 rounded-full object-cover border-2 border-purple-500 shadow-lg"
+                          className="w-10 h-10 rounded-full object-cover border-2 border-gold-500 shadow-lg"
                           onError={e => { e.currentTarget.src = "https://thumbs.dreamstime.com/b/default-avatar-profile-icon-vector-social-media-user-photo-183042379.jpg"; }}
                         />
                       ) : (
                         <img
                           src="https://thumbs.dreamstime.com/b/default-avatar-profile-icon-vector-social-media-user-photo-183042379.jpg"
                           alt={message.sender.username}
-                          className="w-10 h-10 rounded-full object-cover border-2 border-purple-500 shadow-lg"
+                          className="w-10 h-10 rounded-full object-cover border-2 border-gold-500 shadow-lg"
                         />
                       )}
   
@@ -1332,8 +1332,8 @@ const Chat: React.FC = () => {
                           className={`p-4 rounded-2xl shadow-lg backdrop-blur-sm transition-all duration-200 hover:shadow-xl ${
                             isMe
                               ? isDark
-                                ? "bg-gradient-to-r from-purple-600 to-blue-600 text-white ml-auto rounded-br-md"
-                                : "bg-gradient-to-r from-blue-500 to-purple-500 text-white ml-auto rounded-br-md"
+                                ? "bg-gradient-to-r from-gold-500 to-gold-500 text-black ml-auto rounded-br-md"
+                                : "bg-gradient-to-r from-gold-500 to-gold-500 text-black ml-auto rounded-br-md"
                               : isDark
                                 ? "bg-slate-700/80 text-slate-100 rounded-bl-md border border-slate-600"
                                 : "bg-white/90 text-gray-900 rounded-bl-md border border-gray-200"
@@ -1376,8 +1376,8 @@ const Chat: React.FC = () => {
                         disabled={!activeRoom || connectionStatus !== "connected" || isSendingMessage}
                         className={`w-full px-3 py-3 rounded-xl border transition-all duration-200 resize-none disabled:opacity-60 disabled:cursor-not-allowed text-base ${
                           isDark
-                            ? "bg-slate-700 text-slate-100 border-slate-600 focus:border-purple-500 placeholder-slate-400"
-                            : "bg-white text-gray-900 border-gray-300 focus:border-blue-500 placeholder-gray-500"
+                            ? "bg-slate-700 text-slate-100 border-slate-600 focus:border-gold-500 placeholder-slate-400"
+                            : "bg-white text-gray-900 border-gray-300 focus:border-gold-500 placeholder-gray-500"
                         } focus:ring-2 focus:ring-opacity-50`}
                         style={{ 
                           minHeight: '48px', 
@@ -1391,8 +1391,8 @@ const Chat: React.FC = () => {
                       disabled={!newMessage.trim() || !activeRoom || connectionStatus !== "connected" || isSendingMessage}
                       className={`flex-shrink-0 p-3 rounded-xl transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed hover:scale-105 ${
                         isDark
-                          ? "bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white"
-                          : "bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white"
+                          ? "bg-gradient-to-r from-gold-500 to-gold-500 hover:from-gold-600 hover:to-gold-600 text-black"
+                          : "bg-gradient-to-r from-gold-500 to-gold-500 hover:from-gold-600 hover:to-gold-600 text-black"
                       } shadow-lg hover:shadow-xl min-w-[48px] min-h-[48px] flex items-center justify-center`}
                       title="Send Message"
                     >
@@ -1500,14 +1500,14 @@ const Chat: React.FC = () => {
                   <img
                     src={message.sender.profile.avatar || "https://thumbs.dreamstime.com/b/default-avatar-profile-icon-vector-social-media-user-photo-183042379.jpg"}
                     alt={message.sender.username}
-                    className="w-10 h-10 rounded-full object-cover border-2 border-purple-500 shadow-lg"
+                    className="w-10 h-10 rounded-full object-cover border-2 border-gold-500 shadow-lg"
                     onError={e => { e.currentTarget.src = "https://thumbs.dreamstime.com/b/default-avatar-profile-icon-vector-social-media-user-photo-183042379.jpg"; }}
                   />
                 ) : (
                   <img
                     src="https://thumbs.dreamstime.com/b/default-avatar-profile-icon-vector-social-media-user-photo-183042379.jpg"
                     alt={message.sender.username}
-                    className="w-10 h-10 rounded-full object-cover border-2 border-purple-500 shadow-lg"
+                    className="w-10 h-10 rounded-full object-cover border-2 border-gold-500 shadow-lg"
                   />
                 )}
 
@@ -1525,7 +1525,7 @@ const Chat: React.FC = () => {
                           {message.isEdited && <span className="ml-1">(edited)</span>}
                         </span>
                         <span className={`font-semibold text-sm ${
-                          isDark ? "text-purple-400" : "text-blue-600"
+                          isDark ? "text-gold-400" : "text-gold-700"
                         }`}>
                           {message.sender.username}
                         </span>
@@ -1533,7 +1533,7 @@ const Chat: React.FC = () => {
                     ) : (
                       <>
                         <span className={`font-semibold text-sm ${
-                          isDark ? "text-purple-400" : "text-blue-600"
+                          isDark ? "text-gold-400" : "text-gold-700"
                         }`}>
                           {message.sender.username}
                         </span>
@@ -1551,11 +1551,11 @@ const Chat: React.FC = () => {
                   {message.replyTo && (
                     <div className={`mb-3 p-3 rounded-lg border-l-4 ${
                       isDark
-                        ? "bg-slate-700/50 border-purple-500 text-slate-300"
-                        : "bg-blue-50 border-blue-500 text-blue-900"
+                        ? "bg-slate-700/50 border-gold-500 text-slate-300"
+                        : "bg-gold-50 border-gold-500 text-gold-900"
                     }`}>
                       <span className={`font-medium flex items-center text-sm ${
-                        isDark ? "text-purple-400" : "text-blue-600"
+                        isDark ? "text-gold-400" : "text-gold-700"
                       }`}>
                         <CornerUpLeft className="h-3 w-3 mr-1" />
                         Replying to {message.replyTo.sender.username}:
@@ -1571,8 +1571,8 @@ const Chat: React.FC = () => {
                     className={`p-4 rounded-2xl shadow-lg backdrop-blur-sm transition-all duration-200 hover:shadow-xl ${
                       isMe
                         ? isDark
-                          ? "bg-gradient-to-r from-purple-600 to-blue-600 text-white ml-auto rounded-br-md"
-                          : "bg-gradient-to-r from-blue-500 to-purple-500 text-white ml-auto rounded-br-md"
+                          ? "bg-gradient-to-r from-gold-500 to-gold-500 text-black ml-auto rounded-br-md"
+                          : "bg-gradient-to-r from-gold-500 to-gold-500 text-black ml-auto rounded-br-md"
                         : isDark
                           ? "bg-slate-700/80 text-slate-100 rounded-bl-md border border-slate-600"
                           : "bg-white/90 text-gray-900 rounded-bl-md border border-gray-200"
@@ -1637,8 +1637,8 @@ const Chat: React.FC = () => {
                     onClick={() => setReplyTo(message)}
                     className={`p-2 rounded-full transition-all duration-200 hover:scale-110 ${
                       isDark
-                        ? "text-slate-400 hover:text-blue-400 hover:bg-slate-700"
-                        : "text-gray-400 hover:text-blue-500 hover:bg-blue-50"
+                        ? "text-slate-400 hover:text-gold-400 hover:bg-slate-700"
+                        : "text-gray-400 hover:text-gold-600 hover:bg-gold-50"
                     }`}
                     title="Reply"
                   >
@@ -1658,13 +1658,13 @@ const Chat: React.FC = () => {
             }`}>
               <div className="flex space-x-1">
                 <div className={`w-2 h-2 rounded-full animate-bounce ${
-                  isDark ? "bg-purple-400" : "bg-blue-500"
+                  isDark ? "bg-gold-400" : "bg-gold-500"
                 }`} style={{ animationDelay: "0s" }}></div>
                 <div className={`w-2 h-2 rounded-full animate-bounce ${
-                  isDark ? "bg-purple-400" : "bg-blue-500"
+                  isDark ? "bg-gold-400" : "bg-gold-500"
                 }`} style={{ animationDelay: "0.1s" }}></div>
                 <div className={`w-2 h-2 rounded-full animate-bounce ${
-                  isDark ? "bg-purple-400" : "bg-blue-500"
+                  isDark ? "bg-gold-400" : "bg-gold-500"
                 }`} style={{ animationDelay: "0.2s" }}></div>
               </div>
               <span className={`text-sm font-medium ${
@@ -1691,12 +1691,12 @@ const Chat: React.FC = () => {
             {replyTo && (
               <div className={`mb-3 p-3 rounded-lg flex items-center justify-between border-l-4 ${
                 isDark
-                  ? "bg-slate-700/50 border-purple-500"
-                  : "bg-blue-50 border-blue-500"
+                  ? "bg-slate-700/50 border-gold-500"
+                  : "bg-gold-50 border-gold-500"
               }`}>
                 <div className="text-sm">
                   <span className={`font-medium flex items-center ${
-                    isDark ? "text-purple-400" : "text-blue-600"
+                    isDark ? "text-gold-400" : "text-gold-700"
                   }`}>
                     <CornerUpLeft className="h-3.5 w-3.5 mr-2" />
                     Replying to <span className="ml-1 mr-1">{replyTo.sender.username}</span>:
@@ -1740,8 +1740,8 @@ const Chat: React.FC = () => {
                   disabled={!activeRoom || connectionStatus !== "connected" || isSendingMessage}
                   className={`w-full px-3 py-3 pr-12 rounded-xl border transition-all duration-200 resize-none disabled:opacity-60 disabled:cursor-not-allowed text-base ${
                     isDark
-                      ? "bg-slate-700 text-slate-100 border-slate-600 focus:border-purple-500 placeholder-slate-400"
-                      : "bg-white text-gray-900 border-gray-300 focus:border-blue-500 placeholder-gray-500"
+                      ? "bg-slate-700 text-slate-100 border-slate-600 focus:border-gold-500 placeholder-slate-400"
+                      : "bg-white text-gray-900 border-gray-300 focus:border-gold-500 placeholder-gray-500"
                   } focus:ring-2 focus:ring-opacity-50`}
                   style={{ minHeight: '48px', maxHeight: '120px' }}
                 />
@@ -1804,8 +1804,8 @@ const Chat: React.FC = () => {
                           onChange={(e) => setEmojiSearchQuery(e.target.value)}
                           className={`w-full pl-8 pr-8 py-2 text-sm rounded-lg border transition-all duration-200 ${
                             isDark
-                              ? 'bg-slate-700 text-slate-100 border-slate-600 focus:border-purple-500 placeholder-slate-400'
-                              : 'bg-white text-gray-900 border-gray-300 focus:border-blue-500 placeholder-gray-500'
+                              ? 'bg-slate-700 text-slate-100 border-slate-600 focus:border-gold-500 placeholder-slate-400'
+                              : 'bg-white text-gray-900 border-gray-300 focus:border-gold-500 placeholder-gray-500'
                           } focus:ring-1 focus:ring-opacity-50`}
                         />
                         {emojiSearchQuery && (
@@ -1858,8 +1858,8 @@ const Chat: React.FC = () => {
                 disabled={!newMessage.trim() || !activeRoom || connectionStatus !== "connected" || isSendingMessage}
                 className={`flex-shrink-0 p-3 rounded-xl transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed hover:scale-105 ${
                   isDark
-                    ? "bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white"
-                    : "bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white"
+                    ? "bg-gradient-to-r from-gold-500 to-gold-500 hover:from-gold-600 hover:to-gold-600 text-black"
+                    : "bg-gradient-to-r from-gold-500 to-gold-500 hover:from-gold-600 hover:to-gold-600 text-black"
                 } shadow-lg hover:shadow-xl min-w-[48px] min-h-[48px] flex items-center justify-center`}
                 title="Send Message"
               >
@@ -1890,7 +1890,7 @@ const Chat: React.FC = () => {
                 isDark ? 'bg-slate-700' : 'bg-gray-100'
               }`}>
                 <Info className={`h-12 w-12 ${
-                  isDark ? 'text-purple-400' : 'text-blue-500'
+                  isDark ? 'text-gold-400' : 'text-gold-600'
                 }`} />
               </div>
               <h3 className={`text-xl font-bold mb-2 ${
@@ -1906,8 +1906,8 @@ const Chat: React.FC = () => {
               <button
   className={`px-4 py-2 sm:px-6 sm:py-3 rounded-xl font-medium transition-all duration-200 hover:scale-105 text-sm sm:text-base ${
     isDark
-      ? "bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white"
-      : "bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white"
+      ? "bg-gradient-to-r from-gold-500 to-gold-500 hover:from-gold-600 hover:to-gold-600 text-black"
+      : "bg-gradient-to-r from-gold-500 to-gold-500 hover:from-gold-600 hover:to-gold-600 text-black"
   } shadow-lg hover:shadow-xl flex items-center justify-center`}
   onClick={async () => {
     setJoiningRoom(true);
@@ -1917,10 +1917,14 @@ const Chat: React.FC = () => {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (response.ok) {
-        window.location.reload();
+        // Stay on this room (a full page reload used to drop the user back on the first room, still un-joined)
+        const me = { _id: user?.id || user?._id, username: user?.username, profile: user?.profile } as unknown as User
+        const joined = { ...activeRoom, participants: [...activeRoom.participants, me] }
+        setActiveRoom(joined)
+        setRooms((prev) => prev.map((r) => (r._id === joined._id ? joined : r)))
       } else {
-        const errorData = await response.json();
-        alert(`Failed to join room: ${errorData.message || response.statusText}`);
+        const errorData = await response.json().catch(() => ({}));
+        alert(`Failed to join room: ${errorData.error || errorData.message || response.statusText}`);
       }
     } catch (error) {
       // console.error("Error joining room:", error);

@@ -25,7 +25,7 @@ interface MCQQuestion {
   question: string;
   options: {
     text: string;
-    isCorrect: boolean;
+    isCorrect?: boolean;
   }[];
   domain: string;
   difficulty: string;
@@ -94,9 +94,9 @@ const AnimatedBackground = memo(() => {
               }}
             >
               <div className={`w-1 h-1 rounded-full ${
-                i % 4 === 0 ? 'bg-red-400' :
+                i % 4 === 0 ? 'bg-gold-400' :
                 i % 4 === 1 ? 'bg-yellow-400' :
-                i % 4 === 2 ? 'bg-green-400' : 'bg-blue-400'
+                i % 4 === 2 ? 'bg-green-400' : 'bg-gold-400'
               } opacity-70`}></div>
             </div>
           ))}
@@ -116,9 +116,9 @@ const AnimatedBackground = memo(() => {
               }}
             >
               <div className={`w-2 h-2 rounded-full ${
-                i % 4 === 0 ? 'bg-red-200' :
+                i % 4 === 0 ? 'bg-gold-200' :
                 i % 4 === 1 ? 'bg-yellow-200' :
-                i % 4 === 2 ? 'bg-green-200' : 'bg-blue-200'
+                i % 4 === 2 ? 'bg-green-200' : 'bg-gold-200'
               } opacity-50`}></div>
             </div>
           ))}
@@ -129,10 +129,10 @@ const AnimatedBackground = memo(() => {
 });
 
 const LoadingSpinner = memo(() => (
-  <div className="min-h-screen flex items-center justify-center dark:bg-gray-900 relative overflow-hidden">
+  <div className="min-h-screen flex items-center justify-center dark:bg-ink-900 relative overflow-hidden">
     <AnimatedBackground />
     <div className="relative z-10 text-center">
-      <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-red-600 dark:border-red-400 mx-auto mb-4"></div>
+      <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gold-600 dark:border-gold-400 mx-auto mb-4"></div>
       <p className="text-gray-600 dark:text-gray-300">Loading Rapid Fire...</p>
     </div>
   </div>
@@ -174,11 +174,11 @@ const GameStatusCard = memo(({
     if (gameStarted) {
       return "bg-green-50 border-green-200 text-green-800 dark:bg-green-900/20 dark:border-green-700 dark:text-green-300";
     }
-    return "bg-blue-50 border-blue-200 text-blue-800 dark:bg-blue-900/20 dark:border-blue-700 dark:text-blue-300";
+    return "bg-gold-50 border-gold-200 text-gold-800 dark:bg-gold-900/20 dark:border-gold-700 dark:text-gold-300";
   };
 
   return (
-    <div className={`fixed top-4 right-4 z-50 p-4 rounded-lg border-2 shadow-lg ${getStatusColor()} max-w-xs`}>
+    <div className={`fixed bottom-4 right-4 z-40 p-3 text-sm rounded-lg border-2 shadow-lg ${getStatusColor()} max-w-xs`}>
       <div className="flex items-center space-x-2">
         {(searchingForMatch || (activeGame && activeGame.players.length === 1)) && (
           <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current"></div>
@@ -219,11 +219,11 @@ const MCQCard = memo(({
 }) => {
   const getDomainColor = (domain: string) => {
     switch (domain) {
-      case 'dsa': return 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300';
-      case 'system-design': return 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300';
+      case 'dsa': return 'bg-gold-100 text-gold-800 dark:bg-gold-900/50 dark:text-gold-300';
+      case 'system-design': return 'bg-gold-100 text-gold-800 dark:bg-gold-900/50 dark:text-gold-300';
       case 'aiml': return 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300';
       case 'aptitude': return 'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300';
-      default: return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
+      default: return 'bg-gray-100 text-gray-800 dark:bg-ink-700 dark:text-gray-300';
     }
   };
 
@@ -238,7 +238,7 @@ const MCQCard = memo(({
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+    <div className="bg-white dark:bg-ink-800 rounded-lg shadow-lg p-6 border border-gray-200 dark:border-ink-600">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
           <span className="text-2xl font-bold text-gray-500 dark:text-gray-400">Q{questionNumber}</span>
@@ -270,12 +270,12 @@ const MCQCard = memo(({
               } else if (index === selectedAnswer && !isCorrect) {
                 buttonClass += "bg-red-100 border-red-500 text-red-800 dark:bg-red-900/50 dark:border-red-600 dark:text-red-300";
               } else {
-                buttonClass += "bg-gray-50 border-gray-200 text-gray-600 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-400";
+                buttonClass += "bg-gray-50 border-gray-200 text-gray-600 dark:bg-ink-700 dark:border-ink-600 dark:text-gray-400";
               }
             } else if (selectedAnswer === index) {
-              buttonClass += "bg-blue-100 border-blue-500 text-blue-800 dark:bg-blue-900/50 dark:border-blue-600 dark:text-blue-300";
+              buttonClass += "bg-gold-100 border-gold-500 text-gold-800 dark:bg-gold-900/50 dark:border-gold-500 dark:text-gold-300";
             } else {
-              buttonClass += "bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100 hover:border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600";
+              buttonClass += "bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100 hover:border-gray-300 dark:bg-ink-700 dark:border-ink-600 dark:text-gray-300 dark:hover:bg-gray-600";
             }
 
             return (
@@ -286,7 +286,7 @@ const MCQCard = memo(({
                 className={buttonClass}
               >
                 <div className="flex items-center gap-3">
-                  <span className="w-8 h-8 rounded-full bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 flex items-center justify-center font-bold text-sm">
+                  <span className="w-8 h-8 rounded-full bg-white dark:bg-ink-800 border border-gray-300 dark:border-ink-600 flex items-center justify-center font-bold text-sm">
                     {String.fromCharCode(65 + index)}
                   </span>
                   <span className="font-medium">{option.text}</span>
@@ -326,9 +326,9 @@ const MCQCard = memo(({
       )}
 
       {showResult && question.explanation && (
-        <div className="mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-700">
-          <h4 className="font-semibold text-blue-800 dark:text-blue-300 mb-2">Explanation:</h4>
-          <p className="text-blue-700 dark:text-blue-300 text-sm">{question.explanation}</p>
+        <div className="mt-4 p-4 bg-gold-50 dark:bg-gold-900/20 rounded-lg border border-gold-200 dark:border-gold-700">
+          <h4 className="font-semibold text-gold-800 dark:text-gold-300 mb-2">Explanation:</h4>
+          <p className="text-gold-800 dark:text-gold-300 text-sm">{question.explanation}</p>
         </div>
       )}
     </div>
@@ -392,10 +392,10 @@ const GameEndModal = memo(({
           <div className={`p-6 rounded-xl border-2 ${
             userWon ? 'bg-green-100 dark:bg-green-900/30 border-green-400' : 
             isDraw ? 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-400' :
-            'bg-gray-100 dark:bg-gray-800 border-gray-300'
+            'bg-gray-100 dark:bg-ink-800 border-gray-300'
           }`}>
             <div className="flex items-center justify-center mb-3">
-              <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
+              <div className="w-12 h-12 bg-gold-500 rounded-full flex items-center justify-center text-black font-bold text-lg">
                 {(currentUserResult?.username || 'You')[0].toUpperCase()}
               </div>
             </div>
@@ -404,7 +404,7 @@ const GameEndModal = memo(({
               {userWon && <span className="text-yellow-500 ml-2">👑</span>}
             </h3>
             <div className="space-y-2">
-              <p className="text-3xl font-bold text-blue-600 dark:text-blue-400">
+              <p className="text-3xl font-bold text-gold-700 dark:text-gold-400">
                 {currentUserResult?.score?.toFixed(1) || '0.0'}
               </p>
               <p className="text-sm text-gray-600 dark:text-gray-400">
@@ -421,10 +421,10 @@ const GameEndModal = memo(({
           <div className={`p-6 rounded-xl border-2 ${
             userLost ? 'bg-green-100 dark:bg-green-900/30 border-green-400' : 
             isDraw ? 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-400' :
-            'bg-gray-100 dark:bg-gray-800 border-gray-300'
+            'bg-gray-100 dark:bg-ink-800 border-gray-300'
           }`}>
             <div className="flex items-center justify-center mb-3">
-              <div className="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
+              <div className="w-12 h-12 bg-gold-500 rounded-full flex items-center justify-center text-black font-bold text-lg">
                 {(opponentResult?.username || 'Opponent')[0].toUpperCase()}
               </div>
             </div>
@@ -433,7 +433,7 @@ const GameEndModal = memo(({
               {userLost && !isDraw && <span className="text-yellow-500 ml-2">👑</span>}
             </h3>
             <div className="space-y-2">
-              <p className="text-3xl font-bold text-purple-600 dark:text-purple-400">
+              <p className="text-3xl font-bold text-gold-700 dark:text-gold-400">
                 {opponentResult?.score?.toFixed(1) || '0.0'}
               </p>
               <p className="text-sm text-gray-600 dark:text-gray-400">
@@ -452,7 +452,7 @@ const GameEndModal = memo(({
           <div className={`p-6 rounded-xl mb-6 border-2 ${
             currentUserResult.ratingChange > 0 ? 'bg-green-100 dark:bg-green-900/30 border-green-400' :
             currentUserResult.ratingChange < 0 ? 'bg-red-100 dark:bg-red-900/30 border-red-400' :
-            'bg-gray-100 dark:bg-gray-800 border-gray-300'
+            'bg-gray-100 dark:bg-ink-800 border-gray-300'
           }`}>
             <h3 className="font-bold text-xl text-gray-900 dark:text-gray-100 mb-4">Rating Changes</h3>
             <div className="flex items-center justify-center gap-3 mb-3">
@@ -476,21 +476,21 @@ const GameEndModal = memo(({
                 {currentUserResult.oldRating}
               </span>
               <span className="text-2xl">→</span>
-              <span className="font-bold text-2xl text-blue-600 dark:text-blue-400">
+              <span className="font-bold text-2xl text-gold-700 dark:text-gold-400">
                 {currentUserResult.newRating}
               </span>
             </div>
             
             {/* Opponent Rating Changes */}
             {opponentResult && (
-              <div className="mt-4 pt-4 border-t border-gray-300 dark:border-gray-600">
+              <div className="mt-4 pt-4 border-t border-gray-300 dark:border-ink-600">
                 <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">Opponent Rating</p>
                 <div className="flex items-center justify-center gap-4">
                   <span className="text-gray-600 dark:text-gray-400">
                     {opponentResult.oldRating}
                   </span>
                   <span>→</span>
-                  <span className="font-semibold text-purple-600 dark:text-purple-400">
+                  <span className="font-semibold text-gold-700 dark:text-gold-400">
                     {opponentResult.newRating}
                   </span>
                   <span className={`font-medium ${
@@ -508,7 +508,7 @@ const GameEndModal = memo(({
         {/* Action Button */}
         <button
           onClick={onClose}
-          className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all duration-300 font-bold text-lg transform hover:scale-105 shadow-lg"
+          className="bg-gradient-to-r from-gold-500 to-gold-500 text-black px-8 py-4 rounded-xl hover:from-gold-600 hover:to-gold-600 transition-all duration-300 font-bold text-lg transform hover:scale-105 shadow-lg"
         >
           Return to Lobby
         </button>
@@ -533,12 +533,12 @@ const ScoreBoard = memo(({
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-6 border border-gray-200 dark:border-gray-700">
+    <div className="bg-white dark:bg-ink-800 rounded-lg shadow-sm p-6 mb-6 border border-gray-200 dark:border-ink-600">
       <div className="grid grid-cols-3 gap-6">
         {/* Your Score */}
         <div className="text-center">
           <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">Your Score</h3>
-          <div className="text-3xl font-bold text-blue-600 dark:text-blue-400 mb-1">
+          <div className="text-3xl font-bold text-gold-700 dark:text-gold-400 mb-1">
             {currentPlayer?.score?.toFixed(1) || '0.0'}
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -570,7 +570,7 @@ const ScoreBoard = memo(({
           <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">
             {opponentPlayer?.user?.username || 'Opponent'}
           </h3>
-          <div className="text-3xl font-bold text-purple-600 dark:text-purple-400 mb-1">
+          <div className="text-3xl font-bold text-gold-700 dark:text-gold-400 mb-1">
             {opponentPlayer?.score?.toFixed(1) || '0.0'}
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -608,6 +608,13 @@ const RapidFire: React.FC = () => {
 
   const socketRef = useRef<any>(null);
   const [socketConnected, setSocketConnected] = useState(false);
+  // Server-authoritative answer feedback (questions are sent without answers)
+  const [answerFeedback, setAnswerFeedback] = useState<{
+    questionIndex: number;
+    isCorrect: boolean;
+    correctAnswer: number;
+    explanation?: string;
+  } | null>(null);
   const timerRef = useRef<number | null>(null);
   const questionStartTime = useRef<number>(Date.now());
 
@@ -852,10 +859,17 @@ const RapidFire: React.FC = () => {
     newSocket.on("answer-result", (result: any) => {
       console.log("📝 BULLETPROOF: Answer result received:", result);
       
+      setAnswerFeedback({
+        questionIndex: result.questionIndex,
+        isCorrect: !!result.isCorrect,
+        correctAnswer: result.correctAnswer,
+        explanation: result.explanation,
+      });
       setShowResult(true);
       setTimeout(() => {
         setShowResult(false);
         setSelectedAnswer(null);
+        setAnswerFeedback(null);
       }, 2000);
     });
 
@@ -1178,7 +1192,7 @@ const RapidFire: React.FC = () => {
       window.history.pushState({}, '', `/rapidfire/play/${response.data._id}`);
     } catch (error) {
       console.error("❌ Random rapid fire match error:", error);
-      alert("Failed to find rapid fire match. Please try again.");
+      alert((error as any)?.response?.data?.message || "Failed to find rapid fire match. Please try again.");
     } finally {
       setLoading(false);
       setSearchingForMatch(false);
@@ -1205,7 +1219,7 @@ const RapidFire: React.FC = () => {
       window.history.pushState({}, '', `/rapidfire/play/${response.data._id}`);
     } catch (error) {
       console.error("❌ Rapid fire room creation error:", error);
-      alert("Failed to create rapid fire room. Please try again.");
+      alert((error as any)?.response?.data?.message || "Failed to create rapid fire room. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -1231,7 +1245,7 @@ const RapidFire: React.FC = () => {
       window.history.pushState({}, '', `/rapidfire/play/${response.data._id}`);
     } catch (error) {
       console.error("❌ Rapid fire room join error:", error);
-      alert("Failed to join rapid fire room. Please check the room code.");
+      alert((error as any)?.response?.data?.message || "Failed to join rapid fire room. Please check the room code.");
     } finally {
       setLoading(false);
     }
@@ -1357,7 +1371,7 @@ const RapidFire: React.FC = () => {
   // Main game interface
   if (activeGame && gameStarted && currentQuestion) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 relative">
+      <div className="min-h-screen bg-gray-50 dark:bg-ink-900 relative">
         <AnimatedBackground />
         
         <GameStatusCard
@@ -1371,12 +1385,12 @@ const RapidFire: React.FC = () => {
           {/* Game Header */}
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <Zap className="h-8 w-8 text-red-500" />
+              <Zap className="h-8 w-8 text-gold-500" />
               <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Rapid Fire MCQ</h1>
             </div>
             <button
               onClick={resetGame}
-              className="flex items-center px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+              className="flex items-center px-4 py-2 bg-gray-200 dark:bg-ink-700 text-gray-800 dark:text-gray-200 rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
             >
               <LogOut className="h-4 w-4 mr-2" />
               Leave Game
@@ -1391,7 +1405,7 @@ const RapidFire: React.FC = () => {
           />
 
           {/* Progress Bar */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4 mb-6 border border-gray-200 dark:border-gray-700">
+          <div className="bg-white dark:bg-ink-800 rounded-lg shadow-sm p-4 mb-6 border border-gray-200 dark:border-ink-600">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
                 Question {currentQuestionIndex + 1} of {activeGame.totalQuestions}
@@ -1400,9 +1414,9 @@ const RapidFire: React.FC = () => {
                 {Math.round(((currentQuestionIndex + 1) / activeGame.totalQuestions) * 100)}% Complete
               </span>
             </div>
-            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+            <div className="w-full bg-gray-200 dark:bg-ink-700 rounded-full h-2">
               <div 
-                className="bg-red-600 h-2 rounded-full transition-all duration-300"
+                className="bg-gold-600 h-2 rounded-full transition-all duration-300"
                 style={{ width: `${((currentQuestionIndex + 1) / activeGame.totalQuestions) * 100}%` }}
               ></div>
             </div>
@@ -1412,24 +1426,28 @@ const RapidFire: React.FC = () => {
           {currentQuestionIndex < activeGame.questionSet.length ? (
             currentQuestion ? (
               <MCQCard
-                question={currentQuestion}
+                question={
+                  answerFeedback && answerFeedback.questionIndex === currentQuestionIndex
+                    ? { ...currentQuestion, explanation: answerFeedback.explanation }
+                    : currentQuestion
+                }
                 questionNumber={currentQuestionIndex + 1}
                 onAnswerSelect={handleAnswerSelect}
                 onSkip={skipQuestion}
                 selectedAnswer={selectedAnswer}
                 showResult={showResult}
-                isCorrect={showResult ? currentQuestion?.options?.[selectedAnswer || 0]?.isCorrect : undefined}
-                correctAnswer={showResult ? currentQuestion?.options?.findIndex(opt => opt.isCorrect) : undefined}
+                isCorrect={showResult && answerFeedback?.questionIndex === currentQuestionIndex ? answerFeedback.isCorrect : undefined}
+                correctAnswer={showResult && answerFeedback?.questionIndex === currentQuestionIndex ? answerFeedback.correctAnswer : undefined}
               />
             ) : (
-              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 text-center border border-gray-200 dark:border-gray-700">
-                <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-red-600 mx-auto mb-4"></div>
+              <div className="bg-white dark:bg-ink-800 rounded-lg shadow-lg p-8 text-center border border-gray-200 dark:border-ink-600">
+                <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-gold-600 mx-auto mb-4"></div>
                 <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2">Loading Question...</h2>
                 <p className="text-gray-600 dark:text-gray-300">Question {currentQuestionIndex + 1} is being prepared</p>
               </div>
             )
           ) : (
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 text-center border border-gray-200 dark:border-gray-700">
+            <div className="bg-white dark:bg-ink-800 rounded-lg shadow-lg p-8 text-center border border-gray-200 dark:border-ink-600">
               <Trophy className="h-16 w-16 text-yellow-500 mx-auto mb-4 animate-bounce" />
               <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">All Questions Completed! 🎉</h2>
               <p className="text-gray-600 dark:text-gray-300 mb-4">Calculating final results...</p>
@@ -1446,7 +1464,7 @@ const RapidFire: React.FC = () => {
   // Waiting room interface
   if (activeGame && !gameStarted) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 relative">
+      <div className="min-h-screen bg-gray-50 dark:bg-ink-900 relative">
         <AnimatedBackground />
         
         <GameStatusCard
@@ -1457,14 +1475,14 @@ const RapidFire: React.FC = () => {
         />
 
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 text-center border border-gray-200 dark:border-gray-700">
-            <Zap className="h-16 w-16 text-red-500 mx-auto mb-4 animate-pulse" />
+          <div className="bg-white dark:bg-ink-800 rounded-lg shadow-lg p-8 text-center border border-gray-200 dark:border-ink-600">
+            <Zap className="h-16 w-16 text-gold-500 mx-auto mb-4 animate-pulse" />
             <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">Rapid Fire Room</h2>
-            <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">Room Code: <span className="font-mono font-bold text-red-600 dark:text-red-400">{activeGame.roomId}</span></p>
+            <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">Room Code: <span className="font-mono font-bold text-gold-700 dark:text-gold-400">{activeGame.roomId}</span></p>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
               {activeGame.players.map((player) => (
-                <div key={player.user._id} className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                <div key={player.user._id} className="p-4 bg-gray-50 dark:bg-ink-700 rounded-lg">
                   <div className="flex items-center justify-center mb-2">
                     <Users className="h-6 w-6 text-gray-500 dark:text-gray-400 mr-2" />
                     <span className="font-semibold text-gray-900 dark:text-gray-100">{player.user.username}</span>
@@ -1518,13 +1536,13 @@ const RapidFire: React.FC = () => {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
         <div className="text-center mb-12">
           <div className="flex justify-center mb-6">
-            <Zap className="h-16 w-16 text-red-600 dark:text-red-400" />
+            <Zap className="h-16 w-16 text-gold-700 dark:text-gold-400" />
           </div>
           <div className="flex flex-col items-center mb-4">
             <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-100 mb-4">Rapid Fire MCQ</h1>
             <button
               onClick={() => navigate('/rapidfire/leaderboard')}
-              className="mb-4 flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-500 to-orange-600 text-white rounded-lg hover:from-red-600 hover:to-orange-700 transition-all duration-200 shadow-md hover:shadow-lg"
+              className="mb-4 flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-gold-500 to-gold-600 text-black rounded-lg hover:from-gold-600 hover:to-gold-700 transition-all duration-200 shadow-md hover:shadow-lg"
             >
               <Trophy className="h-5 w-5" />
               View Leaderboard
@@ -1533,7 +1551,7 @@ const RapidFire: React.FC = () => {
           <p className="text-xl text-gray-600 dark:text-gray-300">Answer 10 questions in 60 seconds. Fast thinking wins!</p>
           
           {/* Game Rules */}
-          <div className="mt-8 bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-gray-700">
+          <div className="mt-8 bg-white dark:bg-ink-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-ink-600">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">⚡ Rapid Fire Rules</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-600 dark:text-gray-300">
               <div className="flex items-center gap-2">
@@ -1545,11 +1563,11 @@ const RapidFire: React.FC = () => {
                 <span>Wrong Answer: <strong>-0.5 points</strong></span>
               </div>
               <div className="flex items-center gap-2">
-                <Timer className="h-4 w-4 text-blue-500" />
+                <Timer className="h-4 w-4 text-gold-600" />
                 <span>Time Limit: <strong>60 seconds</strong></span>
               </div>
               <div className="flex items-center gap-2">
-                <Brain className="h-4 w-4 text-purple-500" />
+                <Brain className="h-4 w-4 text-gold-600" />
                 <span>Questions: <strong>3 DSA + 3 System + 2 AI/ML + 2 Aptitude</strong></span>
               </div>
             </div>
@@ -1558,9 +1576,9 @@ const RapidFire: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {/* Random Match */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-8 border border-gray-200 dark:border-gray-700">
+          <div className="bg-white dark:bg-ink-800 rounded-lg shadow-sm p-8 border border-gray-200 dark:border-ink-600">
             <div className="text-center mb-6">
-              <Zap className="h-12 w-12 text-red-600 dark:text-red-400 mx-auto mb-4" />
+              <Zap className="h-12 w-12 text-gold-700 dark:text-gold-400 mx-auto mb-4" />
               <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">Quick Match</h2>
               <p className="text-gray-600 dark:text-gray-300">Find a random opponent instantly</p>
             </div>
@@ -1568,7 +1586,7 @@ const RapidFire: React.FC = () => {
             <button
               onClick={findRandomMatch}
               disabled={loading || searchingForMatch}
-              className="w-full bg-red-600 text-white py-3 px-6 rounded-md hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-semibold"
+              className="w-full bg-gold-500 text-black py-3 px-6 rounded-md hover:bg-gold-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-semibold"
             >
               {searchingForMatch ? (
                 <div className="flex items-center justify-center">
@@ -1582,9 +1600,9 @@ const RapidFire: React.FC = () => {
           </div>
 
           {/* Room Match */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-8 border border-gray-200 dark:border-gray-700">
+          <div className="bg-white dark:bg-ink-800 rounded-lg shadow-sm p-8 border border-gray-200 dark:border-ink-600">
             <div className="text-center mb-6">
-              <Users className="h-12 w-12 text-red-600 dark:text-red-400 mx-auto mb-4" />
+              <Users className="h-12 w-12 text-gold-700 dark:text-gold-400 mx-auto mb-4" />
               <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">Play with Friends</h2>
               <p className="text-gray-600 dark:text-gray-300">Create or join a private room</p>
             </div>
@@ -1593,7 +1611,7 @@ const RapidFire: React.FC = () => {
               <button
                 onClick={createRoom}
                 disabled={loading}
-                className="w-full bg-red-600 text-white py-3 px-6 rounded-md hover:bg-red-700 disabled:opacity-50 transition-colors font-semibold"
+                className="w-full bg-gold-500 text-black py-3 px-6 rounded-md hover:bg-gold-400 disabled:opacity-50 transition-colors font-semibold"
               >
                 Create Room
               </button>
@@ -1602,7 +1620,7 @@ const RapidFire: React.FC = () => {
                 <input
                   type="text"
                   placeholder="Enter Room Code"
-                  className="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent dark:bg-gray-700 dark:text-gray-100 font-mono text-center uppercase"
+                  className="w-full px-4 py-3 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-700 dark:text-gray-100 font-mono text-center uppercase"
                   value={roomCode}
                   onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
                   maxLength={6}

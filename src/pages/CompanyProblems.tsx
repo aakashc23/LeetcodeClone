@@ -278,7 +278,7 @@ const fetchSolvedProblems = async () => {
       <div className={`min-h-screen flex items-center justify-center ${
         isDark ? 'bg-gray-900' : 'bg-gray-50'
       }`}>
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gold-500"></div>
       </div>
     );
   }
@@ -291,7 +291,7 @@ const fetchSolvedProblems = async () => {
             <button
               onClick={() => setShowCertificate(false)}
               className={`flex items-center ${
-                isDark ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-800'
+                isDark ? 'text-gold-400 hover:text-gold-300' : 'text-gold-700 hover:text-gold-800'
               } mb-4`}
             >
               <ArrowLeft className="h-5 w-5 mr-1" />
@@ -324,8 +324,8 @@ const fetchSolvedProblems = async () => {
         >
           <defs>
             <linearGradient id="bg-gradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={isDark ? "#1e293b" : "#60a5fa"} stopOpacity="0.5" />
-              <stop offset="100%" stopColor={isDark ? "#334155" : "#f3f4f6"} stopOpacity="0.2" />
+              <stop offset="0%" stopColor={isDark ? "#1A1A1A" : "#FDE047"} stopOpacity="0.5" />
+              <stop offset="100%" stopColor={isDark ? "#262626" : "#f3f4f6"} stopOpacity="0.2" />
             </linearGradient>
           </defs>
           <rect width="100%" height="100%" fill="url(#bg-gradient)" />
@@ -341,7 +341,7 @@ const fetchSolvedProblems = async () => {
               <Link
                 to="/"
                 className={`flex items-center ${
-                  isDark ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-800'
+                  isDark ? 'text-gold-400 hover:text-gold-300' : 'text-gold-700 hover:text-gold-800'
                 } mr-4`}
               >
                 <ArrowLeft className="h-5 w-5 mr-1" />
@@ -350,7 +350,7 @@ const fetchSolvedProblems = async () => {
             </div>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center">
-                <Building className="h-8 w-8 text-blue-600 mr-3" />
+                <Building className="h-8 w-8 text-gold-700 mr-3" />
                 <h1 className={`text-3xl font-bold ${
                   isDark ? 'text-white' : 'text-gray-900'
                 }`}>{companyName} Problems</h1>
@@ -365,8 +365,8 @@ const fetchSolvedProblems = async () => {
                       disabled={certificateLoading}
                       className={`flex items-center px-6 py-3 rounded-lg font-semibold transition-all duration-300 ${
                         isDark
-                          ? 'bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white'
-                          : 'bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white'
+                          ? 'bg-gradient-to-r from-green-600 to-gold-500 hover:from-green-700 hover:to-gold-600 text-black'
+                          : 'bg-gradient-to-r from-green-500 to-gold-500 hover:from-green-600 hover:to-gold-500 text-black'
                       } shadow-lg hover:shadow-xl transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
                       {certificateLoading ? (
@@ -418,12 +418,12 @@ const fetchSolvedProblems = async () => {
                 isDark ? 'bg-gray-700' : 'bg-gray-200'
               } rounded-full h-3`}>
                 <div 
-                  className="bg-gradient-to-r from-blue-500 to-purple-600 h-3 rounded-full transition-all duration-300"
+                  className="bg-gradient-to-r from-gold-500 to-gold-500 h-3 rounded-full transition-all duration-300"
                   style={{ width: `${getProgressPercentage(companyStats.easySolved+companyStats.mediumSolved+companyStats.hardSolved, companyStats.totalProblems)}%` }}
                 ></div>
               </div>
               <div className="text-right mt-1">
-                <span className="text-sm font-medium text-blue-600">
+                <span className="text-sm font-medium text-gold-700">
                   {getProgressPercentage(companyStats.easySolved+companyStats.mediumSolved+companyStats.hardSolved, companyStats.totalProblems).toFixed(1)}%
                 </span>
               </div>
@@ -514,7 +514,7 @@ const fetchSolvedProblems = async () => {
                 <input
                   type="text"
                   placeholder="Search problems..."
-                  className={`w-full pl-10 pr-4 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                  className={`w-full pl-10 pr-4 py-2 border rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent ${
                     isDark 
                       ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' 
                       : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
@@ -524,7 +524,7 @@ const fetchSolvedProblems = async () => {
                 />
               </div>
               <select
-                className={`px-4 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                className={`px-4 py-2 border rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent ${
                   isDark 
                     ? 'bg-gray-700 border-gray-600 text-white' 
                     : 'bg-white border-gray-300 text-gray-900'
@@ -538,7 +538,7 @@ const fetchSolvedProblems = async () => {
                 <option value="Hard">Hard</option>
               </select>
               <select
-                className={`px-4 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                className={`px-4 py-2 border rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent ${
                   isDark 
                     ? 'bg-gray-700 border-gray-600 text-white' 
                     : 'bg-white border-gray-300 text-gray-900'
@@ -622,7 +622,7 @@ const fetchSolvedProblems = async () => {
                         <Link
                           to={`/problems/${problem._id}`}
                           className={`font-medium flex items-center ${
-                            isDark ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-800'
+                            isDark ? 'text-gold-400 hover:text-gold-300' : 'text-gold-700 hover:text-gold-800'
                           }`}
                         >
                           {problem.title}
@@ -653,8 +653,8 @@ const fetchSolvedProblems = async () => {
                               key={index}
                               className={`px-2 py-1 text-xs rounded-full ${
                                 isDark 
-                                  ? 'bg-blue-900/50 text-blue-300' 
-                                  : 'bg-blue-100 text-blue-800'
+                                  ? 'bg-gold-900/50 text-gold-300' 
+                                  : 'bg-gold-100 text-gold-800'
                               }`}
                             >
                               {tag}
@@ -703,7 +703,7 @@ const fetchSolvedProblems = async () => {
                     onClick={() => setCurrentPage(pageNum)}
                     className={`px-3 py-1 border rounded-md transition-colors ${
                       currentPage === pageNum
-                        ? 'bg-blue-600 text-white border-blue-600'
+                        ? 'bg-gold-500 text-black border-gold-500'
                         : isDark
                           ? 'border-gray-600 text-gray-300 hover:bg-gray-700'
                           : 'border-gray-300 text-gray-700 hover:bg-gray-50'

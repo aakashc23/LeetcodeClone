@@ -6,7 +6,18 @@ import { v4 as uuidv4 } from "uuid"
 
 const router = express.Router()
 
-router.post("/random", authenticateToken, async (req, res) => {
+// Serialise random matchmaking (single-process) so two simultaneous requests pair up instead of
+// each creating its own waiting game.
+let randomMatchQueue = Promise.resolve()
+router.post("/random", authenticateToken, (req, res) => {
+  const run = randomMatchQueue.then(() => randomMatchHandler(req, res)).catch((e) => {
+    console.error("❌ Random match queue error:", e)
+    if (!res.headersSent) res.status(500).json({ message: "Server error" })
+  })
+  randomMatchQueue = run
+})
+
+const randomMatchHandler = async (req, res) => {
   console.log("🎮 Random game request started")
   console.log("📊 Request body:", req.body)
   console.log("👤 User from token:", req.user ? req.user.username : "UNDEFINED")
@@ -248,7 +259,7 @@ router.post("/random", authenticateToken, async (req, res) => {
     })
     res.status(500).json({ message: "Server error", error: error.message })
   }
-})
+}
 
 // Create room game with proper initialization
 router.post("/room", authenticateToken, async (req, res) => {
@@ -517,7 +528,7 @@ router.get("/:gameId", authenticateToken, async (req, res) => {
     const gameResponse = {
       ...game.toObject(),
       problem: {
-        ...game.problem.toObject(),
+        ...(() => { const o = game.problem.toObject(); delete o.referenceSolution; delete o.editorial; return o })(),
         testCases: game.problem.testCases.filter((tc) => tc.isPublic),
       },
     }

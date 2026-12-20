@@ -22,7 +22,7 @@ router.get('/platform', async (req, res) => {
     ] = await Promise.all([
       User.countDocuments(),
       Problem.countDocuments({ isPublished: true }),
-      Submission.countDocuments(),
+      User.aggregate([{ $group: { _id: null, total: { $sum: '$stats.totalSubmissions' } } }]).then(r => r[0]?.total || 0),
       Game.countDocuments({ status: 'ongoing' }),
       User.findOne({}, { username: 1, 'ratings.gameRating': 1 })
         .sort({ 'ratings.gameRating': -1 })
@@ -70,11 +70,15 @@ router.get('/recent-activity', async (req, res) => {
   try {
     // ASSUMPTION: Your models have the necessary fields for activity tracking
     const [recentSubmissions, recentGames] = await Promise.all([
-      Submission.find({ status: 'Accepted' })
-        .populate('user', 'username')
-        .populate('problem', 'title')
-        .sort({ submittedAt: -1 })
-        .limit(10),
+      // No Submission model: submissions are embedded in User.submissions
+      User.aggregate([
+        { $unwind: '$submissions' },
+        { $match: { 'submissions.status': { $in: ['Accepted', 'accepted'] } } },
+        { $sort: { 'submissions.date': -1 } },
+        { $limit: 10 },
+        { $lookup: { from: 'problems', localField: 'submissions.problem', foreignField: '_id', as: 'problemDoc' } },
+        { $project: { username: 1, submittedAt: '$submissions.date', problem: { $arrayElemAt: ['$problemDoc', 0] } } }
+      ]),
       Game.find({ status: 'finished', winner: { $exists: true } })
         .populate('winner', 'username')
         .populate('players.user', 'username')
@@ -86,12 +90,12 @@ router.get('/recent-activity', async (req, res) => {
 
     // Add submission activities
     recentSubmissions.forEach(submission => {
-      if (submission.user && submission.problem) {
+      if (submission.username && submission.problem) {
         activities.push({
           type: 'submission',
-          user: submission.user.username,
+          user: submission.username,
           description: `solved "${submission.problem.title}" problem`,
-          timestamp: submission.submittedAt || submission.createdAt
+          timestamp: submission.submittedAt
         });
       }
     });
@@ -185,7 +189,7 @@ router.get('/user/:userId', async (req, res) => {
         'stats': 1,
         gameHistory: 1 
       }),
-      Submission.countDocuments({ user: userId, status: 'Accepted' }),
+      Promise.resolve(0),
       Game.countDocuments({ 
         'players.user': userId, 
         status: 'finished' 
@@ -202,7 +206,7 @@ router.get('/user/:userId', async (req, res) => {
     const userStats = {
       username: user.username,
       rating: user.ratings?.gameRating || 1200,
-      problemsSolved: userSubmissions,
+      problemsSolved: user.stats?.problemsSolved?.total || 0,
       gamesPlayed: userGames,
       winRate,
       totalSubmissions: user.stats?.totalSubmissions || 0

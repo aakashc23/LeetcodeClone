@@ -172,7 +172,7 @@ const DiscussionDetail: React.FC = () => {
           <h2 className={`text-2xl font-bold mb-4 ${
             isDark ? "text-[#FAFAF9]" : "text-[#171717]"
           }`}>Discussion not found</h2>
-          <p className={`${isDark ? "text-[#A8A29E]" : "text-[#64748b]"}`}>The discussion you're looking for doesn't exist.</p>
+          <p className={`${isDark ? "text-[#A8A29E]" : "text-gray-500"}`}>The discussion you're looking for doesn't exist.</p>
         </div>
       </div>
     );
@@ -248,10 +248,10 @@ const DiscussionDetail: React.FC = () => {
                 ))}
               </div>
               <div className="prose max-w-none mb-6">
-                <p className={`${isDark ? "text-[#E7E5E4]" : "text-[#64748b]"} whitespace-pre-wrap`}>{discussion.content}</p>
+                <p className={`${isDark ? "text-[#E7E5E4]" : "text-gray-500"} whitespace-pre-wrap`}>{discussion.content}</p>
               </div>
               <div className={`flex items-center justify-between text-sm ${
-                isDark ? "text-[#A8A29E]" : "text-[#64748b]"
+                isDark ? "text-[#A8A29E]" : "text-gray-500"
               }`}>
                 <div className="flex items-center space-x-4">
                   <span>By {discussion.author.username}</span>
@@ -389,12 +389,12 @@ const DiscussionDetail: React.FC = () => {
                       isDark ? "text-[#FAFAF9]" : "text-[#171717]"
                     }`}>{comment.author.username}</span>
                     <span className={`text-sm ml-2 ${
-                      isDark ? "text-[#A8A29E]" : "text-[#64748b]"
+                      isDark ? "text-[#A8A29E]" : "text-gray-500"
                     }`}>
                       {new Date(comment.createdAt).toLocaleDateString()}
                     </span>
                   </div>
-                  <p className={`${isDark ? "text-[#E7E5E4]" : "text-[#64748b]"} whitespace-pre-wrap`}>{comment.content}</p>
+                  <p className={`${isDark ? "text-[#E7E5E4]" : "text-gray-500"} whitespace-pre-wrap`}>{comment.content}</p>
                 </div>
                 <div className="flex items-center space-x-2 ml-4">
                   <button
@@ -456,7 +456,7 @@ const DiscussionDetail: React.FC = () => {
           ))}
           {discussion.comments.length === 0 && (
             <div className={`text-center py-8 ${
-              isDark ? "text-[#E7E5E4]" : "text-[#64748b]"
+              isDark ? "text-[#E7E5E4]" : "text-gray-500"
             }`}>
               <MessageSquare className={`h-12 w-12 mx-auto mb-4 opacity-50 ${
                 isDark ? "text-[#FACC15]" : "text-[#A16207]"

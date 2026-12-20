@@ -1003,8 +1003,8 @@ const AdminDashboard: React.FC = () => {
     {
       title: 'Total Problems',
       value: problems.length,
-      icon: <Code className="h-8 w-8 text-blue-600" />,
-      color: 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800'
+      icon: <Code className="h-8 w-8 text-gold-700" />,
+      color: 'bg-gold-50 dark:bg-gold-900/20 border-gold-200 dark:border-gold-700'
     },
     {
       title: 'Active Contests',
@@ -1021,8 +1021,8 @@ const AdminDashboard: React.FC = () => {
     {
       title: 'Announcements',
       value: announcements.length,
-      icon: <Megaphone className="h-8 w-8 text-purple-600" />,
-      color: 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800'
+      icon: <Megaphone className="h-8 w-8 text-gold-700" />,
+      color: 'bg-gold-50 dark:bg-gold-900/20 border-gold-200 dark:border-gold-700'
     }
   ];
 
@@ -1042,7 +1042,7 @@ const AdminDashboard: React.FC = () => {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gold-500"></div>
       </div>
     );
   }
@@ -1098,15 +1098,15 @@ const AdminDashboard: React.FC = () => {
             @keyframes gaming-nebula {
               0%, 100% { 
                 transform: scale(1) rotate(0deg);
-                background: linear-gradient(45deg, rgba(34, 197, 94, 0.1), rgba(59, 130, 246, 0.1));
+                background: linear-gradient(45deg, rgba(34, 197, 94, 0.1), rgba(245, 197, 24, 0.1));
               }
               33% { 
                 transform: scale(1.1) rotate(120deg);
-                background: linear-gradient(45deg, rgba(147, 51, 234, 0.1), rgba(34, 197, 94, 0.1));
+                background: linear-gradient(45deg, rgba(161, 98, 7, 0.1), rgba(34, 197, 94, 0.1));
               }
               66% { 
                 transform: scale(0.9) rotate(240deg);
-                background: linear-gradient(45deg, rgba(239, 68, 68, 0.1), rgba(147, 51, 234, 0.1));
+                background: linear-gradient(45deg, rgba(239, 68, 68, 0.1), rgba(161, 98, 7, 0.1));
               }
             }
             .gaming-pulse {
@@ -1134,10 +1134,10 @@ const AdminDashboard: React.FC = () => {
                 key={`neon-particle-admin-${i}`}
                 className={`neon-glow absolute ${
                   i % 6 === 0 ? 'w-2 h-2 bg-green-400 rounded-full' :
-                  i % 6 === 1 ? 'w-1.5 h-1.5 bg-blue-400 rounded-full' :
-                  i % 6 === 2 ? 'w-2 h-2 bg-purple-400 rounded-full' :
-                  i % 6 === 3 ? 'w-1 h-1 bg-cyan-400 rounded-full' :
-                  i % 6 === 4 ? 'w-1.5 h-1.5 bg-pink-400 rounded-full' :
+                  i % 6 === 1 ? 'w-1.5 h-1.5 bg-gold-400 rounded-full' :
+                  i % 6 === 2 ? 'w-2 h-2 bg-gold-400 rounded-full' :
+                  i % 6 === 3 ? 'w-1 h-1 bg-gold-400 rounded-full' :
+                  i % 6 === 4 ? 'w-1.5 h-1.5 bg-gold-400 rounded-full' :
                   'w-2 h-2 bg-red-400 rounded-full'
                 }`}
                 style={{
@@ -1153,9 +1153,9 @@ const AdminDashboard: React.FC = () => {
                 key={`digital-rain-admin-${i}`}
                 className={`digital-rain absolute w-1 h-8 ${
                   i % 4 === 0 ? 'bg-gradient-to-b from-green-400 to-transparent' :
-                  i % 4 === 1 ? 'bg-gradient-to-b from-blue-400 to-transparent' :
-                  i % 4 === 2 ? 'bg-gradient-to-b from-purple-400 to-transparent' :
-                  'bg-gradient-to-b from-cyan-400 to-transparent'
+                  i % 4 === 1 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
+                  i % 4 === 2 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
+                  'bg-gradient-to-b from-gold-400 to-transparent'
                 }`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -1168,18 +1168,18 @@ const AdminDashboard: React.FC = () => {
               <div className="cyber-orbit w-2 h-2 bg-green-400 rounded-full neon-glow"></div>
             </div>
             <div className="absolute top-3/4 right-1/3 w-4 h-4">
-              <div className="cyber-orbit w-2 h-2 bg-blue-400 rounded-full neon-glow" style={{ animationDelay: '5s' }}></div>
+              <div className="cyber-orbit w-2 h-2 bg-gold-400 rounded-full neon-glow" style={{ animationDelay: '5s' }}></div>
             </div>
             <div className="absolute top-1/2 left-2/3 w-4 h-4">
-              <div className="cyber-orbit w-2 h-2 bg-purple-400 rounded-full neon-glow" style={{ animationDelay: '10s' }}></div>
+              <div className="cyber-orbit w-2 h-2 bg-gold-400 rounded-full neon-glow" style={{ animationDelay: '10s' }}></div>
             </div>
             {Array.from({ length: 12 }).map((_, i) => (
               <div
                 key={`gaming-pulse-admin-${i}`}
                 className={`gaming-pulse absolute ${
-                  i % 4 === 0 ? 'w-4 h-4 bg-gradient-to-br from-green-500/40 to-blue-500/40' :
-                  i % 4 === 1 ? 'w-3 h-3 bg-gradient-to-br from-purple-500/40 to-pink-500/40' :
-                  i % 4 === 2 ? 'w-3.5 h-3.5 bg-gradient-to-br from-cyan-500/40 to-green-500/40' :
+                  i % 4 === 0 ? 'w-4 h-4 bg-gradient-to-br from-green-500/40 to-gold-500/40' :
+                  i % 4 === 1 ? 'w-3 h-3 bg-gradient-to-br from-gold-500/40 to-gold-500/40' :
+                  i % 4 === 2 ? 'w-3.5 h-3.5 bg-gradient-to-br from-gold-500/40 to-green-500/40' :
                   'w-4 h-4 bg-gradient-to-br from-red-500/40 to-orange-500/40'
                 } rounded-full blur-sm`}
                 style={{
@@ -1216,11 +1216,11 @@ const AdminDashboard: React.FC = () => {
             }
             @keyframes pastel-glow {
               0%, 100% { 
-                box-shadow: 0 0 8px rgba(59, 130, 246, 0.3), 0 0 16px rgba(147, 51, 234, 0.2);
+                box-shadow: 0 0 8px rgba(245, 197, 24, 0.3), 0 0 16px rgba(161, 98, 7, 0.2);
                 opacity: 0.6; 
               }
               50% { 
-                box-shadow: 0 0 16px rgba(59, 130, 246, 0.5), 0 0 32px rgba(147, 51, 234, 0.4);
+                box-shadow: 0 0 16px rgba(245, 197, 24, 0.5), 0 0 32px rgba(161, 98, 7, 0.4);
                 opacity: 1; 
               }
             }
@@ -1232,11 +1232,11 @@ const AdminDashboard: React.FC = () => {
             }
             @keyframes gaming-aurora {
               0%, 100% { 
-                background: linear-gradient(45deg, rgba(59, 130, 246, 0.15), rgba(147, 51, 234, 0.15));
+                background: linear-gradient(45deg, rgba(245, 197, 24, 0.15), rgba(161, 98, 7, 0.15));
                 transform: scale(1) rotate(0deg);
               }
               33% { 
-                background: linear-gradient(45deg, rgba(34, 197, 94, 0.15), rgba(59, 130, 246, 0.15));
+                background: linear-gradient(45deg, rgba(34, 197, 94, 0.15), rgba(245, 197, 24, 0.15));
                 transform: scale(1.05) rotate(120deg);
               }
               66% { 
@@ -1265,11 +1265,11 @@ const AdminDashboard: React.FC = () => {
               <div
                 key={`pastel-particle-admin-${i}`}
                 className={`pastel-glow absolute ${
-                  i % 6 === 0 ? 'w-2 h-2 bg-blue-400/70 rounded-full' :
-                  i % 6 === 1 ? 'w-1.5 h-1.5 bg-purple-400/70 rounded-full' :
+                  i % 6 === 0 ? 'w-2 h-2 bg-gold-400/70 rounded-full' :
+                  i % 6 === 1 ? 'w-1.5 h-1.5 bg-gold-400/70 rounded-full' :
                   i % 6 === 2 ? 'w-2 h-2 bg-green-400/70 rounded-full' :
-                  i % 6 === 3 ? 'w-1 h-1 bg-pink-400/70 rounded-full' :
-                  i % 6 === 4 ? 'w-1.5 h-1.5 bg-cyan-400/70 rounded-full' :
+                  i % 6 === 3 ? 'w-1 h-1 bg-gold-400/70 rounded-full' :
+                  i % 6 === 4 ? 'w-1.5 h-1.5 bg-gold-400/70 rounded-full' :
                   'w-2 h-2 bg-yellow-400/70 rounded-full'
                 }`}
                 style={{
@@ -1284,10 +1284,10 @@ const AdminDashboard: React.FC = () => {
               <div
                 key={`pixel-fall-admin-${i}`}
                 className={`light-pixel-fall absolute w-1 h-1 ${
-                  i % 5 === 0 ? 'bg-blue-300/60' :
-                  i % 5 === 1 ? 'bg-purple-300/60' :
+                  i % 5 === 0 ? 'bg-gold-300/60' :
+                  i % 5 === 1 ? 'bg-gold-300/60' :
                   i % 5 === 2 ? 'bg-green-300/60' :
-                  i % 5 === 3 ? 'bg-pink-300/60' : 'bg-cyan-300/60'
+                  i % 5 === 3 ? 'bg-gold-300/60' : 'bg-gold-300/60'
                 } rounded-full`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -1300,9 +1300,9 @@ const AdminDashboard: React.FC = () => {
               <div
                 key={`light-gaming-admin-${i}`}
                 className={`light-gaming-float absolute ${
-                  i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-blue-200/50 to-purple-200/50' :
-                  i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-green-200/50 to-cyan-200/50' :
-                  i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-pink-200/50 to-red-200/50' :
+                  i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-gold-200/50 to-gold-200/50' :
+                  i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-green-200/50 to-gold-200/50' :
+                  i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-gold-200/50 to-red-200/50' :
                   'w-2.5 h-2.5 bg-gradient-to-br from-yellow-200/50 to-orange-200/50'
                 } rounded-full blur-sm`}
                 style={{
@@ -1322,7 +1322,7 @@ const AdminDashboard: React.FC = () => {
           <div className={`fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg ${
             notification.type === 'success' ? 'bg-green-100 text-green-800 border border-green-200' :
             notification.type === 'error' ? 'bg-red-100 text-red-800 border border-red-200' :
-            'bg-blue-100 text-blue-800 border border-blue-200'
+            'bg-gold-100 text-gold-800 border border-gold-200'
           }`}>
             <p className="font-medium">{notification.message}</p>
           </div>
@@ -1372,7 +1372,7 @@ const AdminDashboard: React.FC = () => {
                     }}
                     className={`flex items-center py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
                       activeTab === tab.id
-                        ? 'border-blue-500 text-blue-600'
+                        ? 'border-gold-500 text-gold-700'
                         : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                     }`}
                   >
@@ -1431,7 +1431,7 @@ const AdminDashboard: React.FC = () => {
                     <h3 className="text-lg font-semibold">Manage Users</h3>
                     <button 
                       onClick={() => setShowCreateUser(true)}
-                      className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                      className="flex items-center px-4 py-2 bg-gold-500 text-black rounded-md hover:bg-gold-400 transition-colors"
                     >
                       <Plus className="h-4 w-4 mr-2" />
                       Add User
@@ -1439,7 +1439,7 @@ const AdminDashboard: React.FC = () => {
                   </div>
 
                   {showCreateUser && (
-                    <div className="mb-6 p-6 bg-gray-50 dark:bg-gray-800 rounded-lg max-w-lg">
+                    <div className="mb-6 p-6 bg-gray-50 dark:bg-ink-800 rounded-lg max-w-lg">
                       <h4 className="text-lg font-semibold mb-4">Create New User</h4>
                       <form onSubmit={handleCreateUser} className="space-y-4">
                         <div>
@@ -1449,7 +1449,7 @@ const AdminDashboard: React.FC = () => {
                             required
                             value={newUser.username}
                             onChange={e => setNewUser({ ...newUser, username: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                           />
                         </div>
                         <div>
@@ -1459,7 +1459,7 @@ const AdminDashboard: React.FC = () => {
                             required
                             value={newUser.email}
                             onChange={e => setNewUser({ ...newUser, email: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                           />
                         </div>
                         <div>
@@ -1469,7 +1469,7 @@ const AdminDashboard: React.FC = () => {
                             required
                             value={newUser.password}
                             onChange={e => setNewUser({ ...newUser, password: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                           />
                         </div>
                         <div>
@@ -1477,7 +1477,7 @@ const AdminDashboard: React.FC = () => {
                           <select
                             value={newUser.role}
                             onChange={e => setNewUser({ ...newUser, role: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                           >
                             <option value="user">User</option>
                             <option value="admin">Admin</option>
@@ -1503,7 +1503,7 @@ const AdminDashboard: React.FC = () => {
                   )}
 
                   {editingUserId && (
-                    <div className="mb-6 p-6 bg-gray-50 dark:bg-gray-800 rounded-lg max-w-lg">
+                    <div className="mb-6 p-6 bg-gray-50 dark:bg-ink-800 rounded-lg max-w-lg">
                       <h4 className="text-lg font-semibold mb-4">Edit User</h4>
                       <form onSubmit={handleUpdateUser} className="space-y-4">
                         <div>
@@ -1513,7 +1513,7 @@ const AdminDashboard: React.FC = () => {
                             required
                             value={editUserData?.username || ''}
                             onChange={e => setEditUserData({ ...editUserData, username: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                           />
                         </div>
                         <div>
@@ -1523,7 +1523,7 @@ const AdminDashboard: React.FC = () => {
                             required
                             value={editUserData?.email || ''}
                             onChange={e => setEditUserData({ ...editUserData, email: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                           />
                         </div>
                         <div>
@@ -1531,7 +1531,7 @@ const AdminDashboard: React.FC = () => {
                           <select
                             value={editUserData?.role || 'user'}
                             onChange={e => setEditUserData({ ...editUserData, role: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                           >
                             <option value="user">User</option>
                             <option value="admin">Admin</option>
@@ -1557,8 +1557,8 @@ const AdminDashboard: React.FC = () => {
                   )}
 
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[700px] border border-gray-300 bg-white dark:bg-gray-900">
-                      <thead className="bg-gray-50 dark:bg-gray-800">
+                    <table className="w-full min-w-[700px] border border-gray-300 bg-white dark:bg-ink-900">
+                      <thead className="bg-gray-50 dark:bg-ink-800">
                         <tr>
                           <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Username</th>
                           <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
@@ -1567,7 +1567,7 @@ const AdminDashboard: React.FC = () => {
                           <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                      <tbody className="divide-y divide-gray-200 dark:divide-ink-600">
                         {users.length === 0 ? (
                           <tr>
                             <td colSpan={5} className="text-center py-8 text-gray-400">No users found.</td>
@@ -1627,7 +1627,7 @@ const AdminDashboard: React.FC = () => {
                     <h3 className="text-lg font-semibold">Manage Problems</h3>
                     <button 
                       onClick={() => setShowCreateProblem(true)}
-                      className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                      className="flex items-center px-4 py-2 bg-gold-500 text-black rounded-md hover:bg-gold-400 transition-colors"
                     >
                       <Plus className="h-4 w-4 mr-2" />
                       Add Problem
@@ -1635,10 +1635,10 @@ const AdminDashboard: React.FC = () => {
                   </div>
 
                   {showCreateProblem && (
-                    <div className="mb-6 p-6 bg-gray-50 dark:bg-gray-800 rounded-lg max-h-[80vh] overflow-y-auto">
+                    <div className="mb-6 p-6 bg-gray-50 dark:bg-ink-800 rounded-lg max-h-[80vh] overflow-y-auto">
                       <div className="flex justify-between items-center mb-6">
                         <h4 className="text-xl font-bold text-gray-900 dark:text-white flex items-center">
-                          <Code className="mr-2 h-6 w-6 text-blue-600" />
+                          <Code className="mr-2 h-6 w-6 text-gold-700" />
                           Create New Problem
                         </h4>
                         <button
@@ -1652,8 +1652,8 @@ const AdminDashboard: React.FC = () => {
 
                       <form onSubmit={handleCreateProblem} className="space-y-6">
                         {/* Basic Information */}
-                        <div className="bg-white dark:bg-gray-900 p-4 rounded-lg border">
-                          <h5 className="text-lg font-semibold mb-4 text-blue-600 dark:text-blue-400">Basic Information</h5>
+                        <div className="bg-white dark:bg-ink-900 p-4 rounded-lg border">
+                          <h5 className="text-lg font-semibold mb-4 text-gold-700 dark:text-gold-400">Basic Information</h5>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                               <label className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Title *</label>
@@ -1662,7 +1662,7 @@ const AdminDashboard: React.FC = () => {
                                 required
                                 value={newProblem.title}
                                 onChange={(e) => setNewProblem({...newProblem, title: e.target.value})}
-                                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                                className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-800 dark:text-white"
                                 placeholder="e.g., Two Sum"
                               />
                             </div>
@@ -1671,7 +1671,7 @@ const AdminDashboard: React.FC = () => {
                               <select
                                 value={newProblem.difficulty}
                                 onChange={(e) => setNewProblem({...newProblem, difficulty: e.target.value})}
-                                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                                className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-800 dark:text-white"
                               >
                                 <option value="Easy">Easy</option>
                                 <option value="Medium">Medium</option>
@@ -1687,7 +1687,7 @@ const AdminDashboard: React.FC = () => {
                               rows={6}
                               value={newProblem.description}
                               onChange={(e) => setNewProblem({...newProblem, description: e.target.value})}
-                              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                              className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-800 dark:text-white"
                               placeholder="Describe the problem in detail..."
                             />
                           </div>
@@ -1699,7 +1699,7 @@ const AdminDashboard: React.FC = () => {
                                 type="text"
                                 value={newProblem.tags}
                                 onChange={(e) => setNewProblem({...newProblem, tags: e.target.value})}
-                                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                                className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-800 dark:text-white"
                                 placeholder="Array, Hash Table, Two Pointers"
                               />
                             </div>
@@ -1709,7 +1709,7 @@ const AdminDashboard: React.FC = () => {
                                 type="text"
                                 value={newProblem.companies}
                                 onChange={(e) => setNewProblem({...newProblem, companies: e.target.value})}
-                                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                                className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-800 dark:text-white"
                                 placeholder="Google, Microsoft, Amazon"
                               />
                             </div>
@@ -1722,14 +1722,14 @@ const AdminDashboard: React.FC = () => {
                               rows={3}
                               value={newProblem.constraints}
                               onChange={(e) => setNewProblem({...newProblem, constraints: e.target.value})}
-                              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                              className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-800 dark:text-white"
                               placeholder="1 <= n <= 10^4&#10;-10^9 <= nums[i] <= 10^9"
                             />
                           </div>
                         </div>
 
                         {/* Examples Section */}
-                        <div className="bg-white dark:bg-gray-900 p-4 rounded-lg border">
+                        <div className="bg-white dark:bg-ink-900 p-4 rounded-lg border">
                           <div className="flex justify-between items-center mb-4">
                             <h5 className="text-lg font-semibold text-green-600 dark:text-green-400 flex items-center">
                               <TestTube className="mr-2 h-5 w-5" />
@@ -1745,7 +1745,7 @@ const AdminDashboard: React.FC = () => {
                             </button>
                           </div>
                           {newProblem.examples.map((example, index) => (
-                            <div key={index} className="mb-4 p-3 border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800">
+                            <div key={index} className="mb-4 p-3 border border-gray-200 dark:border-ink-600 rounded-lg bg-gray-50 dark:bg-ink-800">
                               <div className="flex justify-between items-center mb-2">
                                 <span className="font-medium text-sm text-gray-700 dark:text-gray-300">Example {index + 1}</span>
                                 {newProblem.examples.length > 1 && (
@@ -1765,7 +1765,7 @@ const AdminDashboard: React.FC = () => {
                                     rows={2}
                                     value={example.input}
                                     onChange={(e) => updateExample(index, 'input', e.target.value)}
-                                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md focus:ring-1 focus:ring-blue-500 dark:bg-gray-700 dark:text-white font-mono"
+                                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-ink-600 rounded-md focus:ring-1 focus:ring-gold-500 dark:bg-ink-700 dark:text-white font-mono"
                                     placeholder="nums = [2,7,11,15], target = 9"
                                   />
                                 </div>
@@ -1775,7 +1775,7 @@ const AdminDashboard: React.FC = () => {
                                     rows={2}
                                     value={example.output}
                                     onChange={(e) => updateExample(index, 'output', e.target.value)}
-                                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md focus:ring-1 focus:ring-blue-500 dark:bg-gray-700 dark:text-white font-mono"
+                                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-ink-600 rounded-md focus:ring-1 focus:ring-gold-500 dark:bg-ink-700 dark:text-white font-mono"
                                     placeholder="[0,1]"
                                   />
                                 </div>
@@ -1785,7 +1785,7 @@ const AdminDashboard: React.FC = () => {
                                     rows={2}
                                     value={example.explanation}
                                     onChange={(e) => updateExample(index, 'explanation', e.target.value)}
-                                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md focus:ring-1 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-ink-600 rounded-md focus:ring-1 focus:ring-gold-500 dark:bg-ink-700 dark:text-white"
                                     placeholder="Because nums[0] + nums[1] == 9, we return [0, 1]."
                                   />
                                 </div>
@@ -1795,25 +1795,25 @@ const AdminDashboard: React.FC = () => {
                         </div>
 
                         {/* Test Cases Section */}
-                        <div className="bg-white dark:bg-gray-900 p-4 rounded-lg border">
+                        <div className="bg-white dark:bg-ink-900 p-4 rounded-lg border">
                           <div className="flex justify-between items-center mb-4">
-                            <h5 className="text-lg font-semibold text-purple-600 dark:text-purple-400 flex items-center">
+                            <h5 className="text-lg font-semibold text-gold-700 dark:text-gold-400 flex items-center">
                               <TestTube className="mr-2 h-5 w-5" />
                               Test Cases ({newProblem.testCases.length})
                             </h5>
-                            <div className="ml-4 text-sm text-gray-500 dark:text-gray-400 max-w-2xl bg-blue-50 dark:bg-blue-900/20 p-3 rounded-md border border-blue-100 dark:border-blue-800">
-                              <p className="font-semibold text-blue-700 dark:text-blue-400 mb-1">📝 How to write Test Cases:</p>
+                            <div className="ml-4 text-sm text-gray-500 dark:text-gray-400 max-w-2xl bg-gold-50 dark:bg-gold-900/20 p-3 rounded-md border border-gold-100 dark:border-gold-700">
+                              <p className="font-semibold text-gold-800 dark:text-gold-400 mb-1">📝 How to write Test Cases:</p>
                               <ul className="list-disc pl-5 space-y-1 text-xs">
                                 <li><strong>Input</strong> is passed exactly as text to standard input (stdin).</li>
                                 <li>Format inputs line by line (e.g., Line 1: Array Size, Line 2: Space-separated elements).</li>
                                 <li><strong>Output</strong> must perfectly match the expected result (no extra spaces).</li>
-                                <li>Example Input: <code className="bg-white dark:bg-gray-800 px-1 rounded">5\n1 2 3 4 5</code> | Expected Output: <code className="bg-white dark:bg-gray-800 px-1 rounded">15</code></li>
+                                <li>Example Input: <code className="bg-white dark:bg-ink-800 px-1 rounded">5\n1 2 3 4 5</code> | Expected Output: <code className="bg-white dark:bg-ink-800 px-1 rounded">15</code></li>
                               </ul>
                             </div>
                             <button
                               type="button"
                               onClick={addTestCase}
-                              className="flex items-center px-3 py-1 bg-purple-100 hover:bg-purple-200 text-purple-700 rounded-md transition-colors"
+                              className="flex items-center px-3 py-1 bg-gold-100 hover:bg-gold-200 text-gold-800 rounded-md transition-colors"
                             >
                               <Plus className="h-4 w-4 mr-1" />
                               Add Test Case
@@ -1821,7 +1821,7 @@ const AdminDashboard: React.FC = () => {
                           </div>
                           <div className="grid grid-cols-1 gap-4">
                             {newProblem.testCases.map((testCase, index) => (
-                              <div key={index} className="p-3 border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800">
+                              <div key={index} className="p-3 border border-gray-200 dark:border-ink-600 rounded-lg bg-gray-50 dark:bg-ink-800">
                                 <div className="flex justify-between items-center mb-2">
                                   <div className="flex items-center space-x-2">
                                     <span className="font-medium text-sm text-gray-700 dark:text-gray-300">Test Case {index + 1}</span>
@@ -1862,7 +1862,7 @@ const AdminDashboard: React.FC = () => {
                                       rows={3}
                                       value={testCase.input}
                                       onChange={(e) => updateTestCase(index, 'input', e.target.value)}
-                                      className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md focus:ring-1 focus:ring-blue-500 dark:bg-gray-700 dark:text-white font-mono"
+                                      className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-ink-600 rounded-md focus:ring-1 focus:ring-gold-500 dark:bg-ink-700 dark:text-white font-mono"
                                       placeholder="2&#10;7 11 15&#10;9"
                                     />
                                   </div>
@@ -1872,7 +1872,7 @@ const AdminDashboard: React.FC = () => {
                                       rows={3}
                                       value={testCase.output}
                                       onChange={(e) => updateTestCase(index, 'output', e.target.value)}
-                                      className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md focus:ring-1 focus:ring-blue-500 dark:bg-gray-700 dark:text-white font-mono"
+                                      className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-ink-600 rounded-md focus:ring-1 focus:ring-gold-500 dark:bg-ink-700 dark:text-white font-mono"
                                       placeholder="0 1"
                                     />
                                   </div>
@@ -1883,7 +1883,7 @@ const AdminDashboard: React.FC = () => {
                                     rows={2}
                                     value={testCase.explanation || ''}
                                     onChange={(e) => updateTestCase(index, 'explanation', e.target.value)}
-                                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md focus:ring-1 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-ink-600 rounded-md focus:ring-1 focus:ring-gold-500 dark:bg-ink-700 dark:text-white"
                                     placeholder="Optional explanation for this test case..."
                                   />
                                 </div>
@@ -1893,8 +1893,8 @@ const AdminDashboard: React.FC = () => {
                         </div>
 
                         {/* Code Templates Section */}
-                        <div className="bg-white dark:bg-gray-900 p-4 rounded-lg border">
-                          <h5 className="text-lg font-semibold mb-4 text-indigo-600 dark:text-indigo-400 flex items-center">
+                        <div className="bg-white dark:bg-ink-900 p-4 rounded-lg border">
+                          <h5 className="text-lg font-semibold mb-4 text-gold-700 dark:text-gold-400 flex items-center">
                             <Code className="mr-2 h-5 w-5" />
                             Code Templates & Function Signatures
                           </h5>
@@ -1908,7 +1908,7 @@ const AdminDashboard: React.FC = () => {
                                     rows={2}
                                     value={newProblem.functionSignature[lang as keyof typeof newProblem.functionSignature] || ''}
                                     onChange={(e) => updateFunctionSignature(lang, e.target.value)}
-                                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md focus:ring-1 focus:ring-blue-500 dark:bg-gray-700 dark:text-white font-mono"
+                                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-ink-600 rounded-md focus:ring-1 focus:ring-gold-500 dark:bg-ink-700 dark:text-white font-mono"
                                     placeholder={`${lang} function signature...`}
                                   />
                                 </div>
@@ -1918,7 +1918,7 @@ const AdminDashboard: React.FC = () => {
                                     rows={4}
                                     value={newProblem.codeTemplates[lang as keyof typeof newProblem.codeTemplates] || ''}
                                     onChange={(e) => updateCodeTemplate(lang, e.target.value)}
-                                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md focus:ring-1 focus:ring-blue-500 dark:bg-gray-700 dark:text-white font-mono"
+                                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-ink-600 rounded-md focus:ring-1 focus:ring-gold-500 dark:bg-ink-700 dark:text-white font-mono"
                                     placeholder={`${lang} starter code...`}
                                   />
                                 </div>
@@ -1928,7 +1928,7 @@ const AdminDashboard: React.FC = () => {
                         </div>
 
                         {/* Settings & Limits */}
-                        <div className="bg-white dark:bg-gray-900 p-4 rounded-lg border">
+                        <div className="bg-white dark:bg-ink-900 p-4 rounded-lg border">
                           <h5 className="text-lg font-semibold mb-4 text-orange-600 dark:text-orange-400 flex items-center">
                             <Settings className="mr-2 h-5 w-5" />
                             Settings & Limits
@@ -1940,7 +1940,7 @@ const AdminDashboard: React.FC = () => {
                                 type="number"
                                 value={newProblem.timeLimit}
                                 onChange={(e) => setNewProblem({...newProblem, timeLimit: parseInt(e.target.value) || 2000})}
-                                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                                className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-800 dark:text-white"
                               />
                             </div>
                             <div>
@@ -1949,7 +1949,7 @@ const AdminDashboard: React.FC = () => {
                                 type="number"
                                 value={newProblem.memoryLimit}
                                 onChange={(e) => setNewProblem({...newProblem, memoryLimit: parseInt(e.target.value) || 256})}
-                                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                                className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-800 dark:text-white"
                               />
                             </div>
                             <div>
@@ -1957,7 +1957,7 @@ const AdminDashboard: React.FC = () => {
                               <select
                                 value={newProblem.visibility}
                                 onChange={(e) => setNewProblem({...newProblem, visibility: e.target.value})}
-                                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                                className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-800 dark:text-white"
                               >
                                 <option value="public">Public</option>
                                 <option value="private">Private</option>
@@ -1988,8 +1988,8 @@ const AdminDashboard: React.FC = () => {
                         </div>
 
                         {/* Editorial Section */}
-                        <div className="bg-white dark:bg-gray-900 p-4 rounded-lg border">
-                          <h5 className="text-lg font-semibold mb-4 text-teal-600 dark:text-teal-400">Editorial (Optional)</h5>
+                        <div className="bg-white dark:bg-ink-900 p-4 rounded-lg border">
+                          <h5 className="text-lg font-semibold mb-4 text-gold-600 dark:text-gold-400">Editorial (Optional)</h5>
                           <div className="space-y-4">
                             <div>
                               <label className="block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300">Written Editorial</label>
@@ -2000,7 +2000,7 @@ const AdminDashboard: React.FC = () => {
                                   ...newProblem, 
                                   editorial: { ...newProblem.editorial, written: e.target.value }
                                 })}
-                                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                                className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-800 dark:text-white"
                                 placeholder="Detailed solution explanation..."
                               />
                             </div>
@@ -2014,7 +2014,7 @@ const AdminDashboard: React.FC = () => {
                                     ...newProblem, 
                                     editorial: { ...newProblem.editorial, videoUrl: e.target.value }
                                   })}
-                                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                                  className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-800 dark:text-white"
                                   placeholder="https://youtube.com/..."
                                 />
                               </div>
@@ -2027,7 +2027,7 @@ const AdminDashboard: React.FC = () => {
                                     ...newProblem, 
                                     editorial: { ...newProblem.editorial, duration: parseInt(e.target.value) || 0 }
                                   })}
-                                  className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                                  className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-800 dark:text-white"
                                 />
                               </div>
                             </div>
@@ -2035,7 +2035,7 @@ const AdminDashboard: React.FC = () => {
                         </div>
 
                         {/* Reference Solutions */}
-                        <div className="bg-white dark:bg-gray-900 p-4 rounded-lg border">
+                        <div className="bg-white dark:bg-ink-900 p-4 rounded-lg border">
                           <h5 className="text-lg font-semibold mb-4 text-red-600 dark:text-red-400">Reference Solutions</h5>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {newProblem.referenceSolution.map((solution, index) => (
@@ -2045,7 +2045,7 @@ const AdminDashboard: React.FC = () => {
                                   <select
                                     value={solution.language}
                                     onChange={(e) => updateReferenceSolution(index, 'language', e.target.value)}
-                                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-1 focus:ring-blue-500 dark:bg-gray-800 dark:text-white"
+                                    className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-1 focus:ring-gold-500 dark:bg-ink-800 dark:text-white"
                                   >
                                     <option value="python">Python</option>
                                     <option value="cpp">C++</option>
@@ -2060,7 +2060,7 @@ const AdminDashboard: React.FC = () => {
                                     rows={8}
                                     value={solution.completeCode}
                                     onChange={(e) => updateReferenceSolution(index, 'completeCode', e.target.value)}
-                                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md focus:ring-1 focus:ring-blue-500 dark:bg-gray-700 dark:text-white font-mono"
+                                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-ink-600 rounded-md focus:ring-1 focus:ring-gold-500 dark:bg-ink-700 dark:text-white font-mono"
                                     placeholder="Complete working solution..."
                                   />
                                 </div>
@@ -2070,10 +2070,10 @@ const AdminDashboard: React.FC = () => {
                         </div>
 
                         {/* Action Buttons */}
-                        <div className="flex space-x-4 pt-6 border-t border-gray-200 dark:border-gray-700">
+                        <div className="flex space-x-4 pt-6 border-t border-gray-200 dark:border-ink-600">
                           <button
                             type="submit"
-                            className="flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors font-medium"
+                            className="flex items-center px-6 py-3 bg-gold-500 hover:bg-gold-400 text-black rounded-lg transition-colors font-medium"
                           >
                             <Save className="h-5 w-5 mr-2" />
                             Create Problem
@@ -2108,7 +2108,7 @@ const AdminDashboard: React.FC = () => {
                       </div>
                       <form onSubmit={handleUpdateProblem} className="space-y-6">
                         {/* Basic Information */}
-                        <div className="bg-white dark:bg-gray-900 p-4 rounded-lg border">
+                        <div className="bg-white dark:bg-ink-900 p-4 rounded-lg border">
                           <h5 className="text-lg font-semibold mb-4 text-yellow-600 dark:text-yellow-400">Basic Information</h5>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
@@ -2118,7 +2118,7 @@ const AdminDashboard: React.FC = () => {
                                 required
                                 value={editProblemData.title || ''}
                                 onChange={(e) => setEditProblemData({...editProblemData, title: e.target.value})}
-                                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                                className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent dark:bg-ink-800 dark:text-white"
                               />
                             </div>
                             <div>
@@ -2126,7 +2126,7 @@ const AdminDashboard: React.FC = () => {
                               <select
                                 value={editProblemData.difficulty || 'Easy'}
                                 onChange={(e) => setEditProblemData({...editProblemData, difficulty: e.target.value})}
-                                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                                className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent dark:bg-ink-800 dark:text-white"
                               >
                                 <option value="Easy">Easy</option>
                                 <option value="Medium">Medium</option>
@@ -2142,7 +2142,7 @@ const AdminDashboard: React.FC = () => {
                               rows={4}
                               value={editProblemData.description || ''}
                               onChange={(e) => setEditProblemData({...editProblemData, description: e.target.value})}
-                              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                              className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent dark:bg-ink-800 dark:text-white"
                             />
                           </div>
 
@@ -2153,7 +2153,7 @@ const AdminDashboard: React.FC = () => {
                                 type="text"
                                 value={Array.isArray(editProblemData.tags) ? editProblemData.tags.join(', ') : (editProblemData.tags || '')}
                                 onChange={(e) => setEditProblemData({...editProblemData, tags: e.target.value})}
-                                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                                className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent dark:bg-ink-800 dark:text-white"
                               />
                             </div>
                             <div>
@@ -2162,7 +2162,7 @@ const AdminDashboard: React.FC = () => {
                                 type="text"
                                 value={Array.isArray(editProblemData.companies) ? editProblemData.companies.join(', ') : (editProblemData.companies || '')}
                                 onChange={(e) => setEditProblemData({...editProblemData, companies: e.target.value})}
-                                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+                                className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent dark:bg-ink-800 dark:text-white"
                               />
                             </div>
                           </div>
@@ -2236,7 +2236,7 @@ const AdminDashboard: React.FC = () => {
                               <div className="flex space-x-2">
                                 <button 
                                   onClick={() => handleEditProblem(problem)}
-                                  className="text-blue-600 hover:text-blue-900"
+                                  className="text-gold-700 hover:text-gold-900"
                                   title="Edit Problem"
                                 >
                                   <Edit className="h-4 w-4" />
@@ -2264,7 +2264,7 @@ const AdminDashboard: React.FC = () => {
                     <h3 className="text-lg font-semibold">Manage Contests</h3>
                     <button 
                       onClick={() => setShowCreateContest(true)}
-                      className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                      className="flex items-center px-4 py-2 bg-gold-500 text-black rounded-md hover:bg-gold-400 transition-colors"
                     >
                       <Plus className="h-4 w-4 mr-2" />
                       Create Contest
@@ -2272,7 +2272,7 @@ const AdminDashboard: React.FC = () => {
                   </div>
 
                   {showCreateContest && (
-                    <div className="mb-6 p-6 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                    <div className="mb-6 p-6 bg-gray-50 dark:bg-ink-800 rounded-lg">
                       <h4 className="text-lg font-semibold mb-4">Create New Contest</h4>
                       <form onSubmit={handleCreateContest} className="space-y-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -2283,7 +2283,7 @@ const AdminDashboard: React.FC = () => {
                               required
                               value={newContest.name}
                               onChange={(e) => setNewContest({...newContest, name: e.target.value})}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             />
                           </div>
                           <div>
@@ -2293,7 +2293,7 @@ const AdminDashboard: React.FC = () => {
                               required
                               value={newContest.duration}
                               onChange={(e) => setNewContest({...newContest, duration: parseInt(e.target.value)})}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             />
                           </div>
                         </div>
@@ -2305,7 +2305,7 @@ const AdminDashboard: React.FC = () => {
                             rows={3}
                             value={newContest.description}
                             onChange={(e) => setNewContest({...newContest, description: e.target.value})}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             placeholder="Contest description..."
                           />
                         </div>
@@ -2316,7 +2316,7 @@ const AdminDashboard: React.FC = () => {
                             type="url"
                             value={newContest.bannerImage}
                             onChange={(e) => setNewContest({...newContest, bannerImage: e.target.value})}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             placeholder="https://example.com/banner.jpg"
                           />
                         </div>
@@ -2327,7 +2327,7 @@ const AdminDashboard: React.FC = () => {
                             rows={4}
                             value={newContest.rules}
                             onChange={(e) => setNewContest({...newContest, rules: e.target.value})}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             placeholder="Contest rules and guidelines..."
                           />
                         </div>
@@ -2338,7 +2338,7 @@ const AdminDashboard: React.FC = () => {
                             rows={4}
                             value={newContest.editorial}
                             onChange={(e) => setNewContest({...newContest, editorial: e.target.value})}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             placeholder="Contest editorial and explanations..."
                           />
                         </div>
@@ -2351,7 +2351,7 @@ const AdminDashboard: React.FC = () => {
                               required
                               value={newContest.startTime}
                               onChange={(e) => setNewContest({...newContest, startTime: e.target.value})}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             />
                           </div>
                           <div>
@@ -2361,7 +2361,7 @@ const AdminDashboard: React.FC = () => {
                               required
                               value={newContest.endTime}
                               onChange={(e) => setNewContest({...newContest, endTime: e.target.value})}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             />
                           </div>
                         </div>
@@ -2373,7 +2373,7 @@ const AdminDashboard: React.FC = () => {
                               type="number"
                               value={newContest.freezeTime}
                               onChange={(e) => setNewContest({...newContest, freezeTime: parseInt(e.target.value) || 0})}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                               placeholder="0"
                             />
                           </div>
@@ -2383,7 +2383,7 @@ const AdminDashboard: React.FC = () => {
                               type="text"
                               value={newContest.password}
                               onChange={(e) => setNewContest({...newContest, password: e.target.value})}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                               placeholder="Leave empty for public contest"
                             />
                           </div>
@@ -2395,7 +2395,7 @@ const AdminDashboard: React.FC = () => {
                             rows={3}
                             value={newContest.rules}
                             onChange={(e) => setNewContest({...newContest, rules: e.target.value})}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             placeholder="Contest rules and guidelines..."
                           />
                         </div>
@@ -2566,7 +2566,7 @@ const AdminDashboard: React.FC = () => {
                               required
                               value={editContestData.name || ''}
                               onChange={(e) => setEditContestData({...editContestData, name: e.target.value})}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-yellow-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-yellow-500"
                             />
                           </div>
                           <div>
@@ -2576,7 +2576,7 @@ const AdminDashboard: React.FC = () => {
                               required
                               value={editContestData.duration || ''}
                               onChange={(e) => setEditContestData({...editContestData, duration: parseInt(e.target.value)})}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-yellow-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-yellow-500"
                             />
                           </div>
                         </div>
@@ -2587,7 +2587,7 @@ const AdminDashboard: React.FC = () => {
                             rows={3}
                             value={editContestData.description || ''}
                             onChange={(e) => setEditContestData({...editContestData, description: e.target.value})}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-yellow-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-yellow-500"
                           />
                         </div>
 
@@ -2599,7 +2599,7 @@ const AdminDashboard: React.FC = () => {
                               required
                               value={editContestData.startTime ? new Date(editContestData.startTime).toISOString().slice(0, 16) : ''}
                               onChange={(e) => setEditContestData({...editContestData, startTime: e.target.value})}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-yellow-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-yellow-500"
                             />
                           </div>
                           <div>
@@ -2609,7 +2609,7 @@ const AdminDashboard: React.FC = () => {
                               required
                               value={editContestData.endTime ? new Date(editContestData.endTime).toISOString().slice(0, 16) : ''}
                               onChange={(e) => setEditContestData({...editContestData, endTime: e.target.value})}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-yellow-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-yellow-500"
                             />
                           </div>
                         </div>
@@ -2646,7 +2646,7 @@ const AdminDashboard: React.FC = () => {
                           </div>
                           <div className="flex items-center space-x-2">
                             <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                              contest.status === 'upcoming' ? 'bg-blue-100 text-blue-800' :
+                              contest.status === 'upcoming' ? 'bg-gold-100 text-gold-800' :
                               contest.status === 'ongoing' ? 'bg-green-100 text-green-800' :
                               'bg-gray-100 text-gray-800'
                             }`}>
@@ -2654,7 +2654,7 @@ const AdminDashboard: React.FC = () => {
                             </span>
                             <button 
                               onClick={() => handleEditContest(contest)}
-                              className="text-blue-600 hover:text-blue-900"
+                              className="text-gold-700 hover:text-gold-900"
                               title="Edit Contest"
                             >
                               <Edit className="h-4 w-4" />
@@ -2687,12 +2687,12 @@ const AdminDashboard: React.FC = () => {
                           </div>
                           <div className="flex items-center space-x-2">
                             {discussion.isPinned && (
-                              <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">Pinned</span>
+                              <span className="px-2 py-1 bg-gold-100 text-gold-800 text-xs rounded-full">Pinned</span>
                             )}
                             {discussion.isLocked && (
                               <span className="px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full">Locked</span>
                             )}
-                            {/* <button className="text-blue-600 hover:text-blue-900">
+                            {/* <button className="text-gold-700 hover:text-gold-900">
                               <Edit className="h-4 w-4" />
                             </button> */}
                             <button
@@ -2715,7 +2715,7 @@ const AdminDashboard: React.FC = () => {
                     <h3 className="text-lg font-semibold">Manage Announcements</h3>
                     <button 
                       onClick={() => setShowCreateAnnouncement(true)}
-                      className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                      className="flex items-center px-4 py-2 bg-gold-500 text-black rounded-md hover:bg-gold-400 transition-colors"
                     >
                       <Plus className="h-4 w-4 mr-2" />
                       Create Announcement
@@ -2723,7 +2723,7 @@ const AdminDashboard: React.FC = () => {
                   </div>
 
                   {showCreateAnnouncement && (
-                    <div className="mb-6 p-6 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                    <div className="mb-6 p-6 bg-gray-50 dark:bg-ink-800 rounded-lg">
                       <h4 className="text-lg font-semibold mb-4">Create New Announcement</h4>
                       <form onSubmit={handleCreateAnnouncement} className="space-y-4">
                         <div>
@@ -2733,7 +2733,7 @@ const AdminDashboard: React.FC = () => {
                             required
                             value={newAnnouncement.title}
                             onChange={(e) => setNewAnnouncement({...newAnnouncement, title: e.target.value})}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                           />
                         </div>
 
@@ -2744,7 +2744,7 @@ const AdminDashboard: React.FC = () => {
                             rows={4}
                             value={newAnnouncement.content}
                             onChange={(e) => setNewAnnouncement({...newAnnouncement, content: e.target.value})}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             placeholder="Announcement content (supports Markdown)"
                           />
                         </div>
@@ -2755,7 +2755,7 @@ const AdminDashboard: React.FC = () => {
                             <select
                               value={newAnnouncement.type}
                               onChange={(e) => setNewAnnouncement({...newAnnouncement, type: e.target.value})}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             >
                               <option value="general">General</option>
                               <option value="contest">Contest</option>
@@ -2770,7 +2770,7 @@ const AdminDashboard: React.FC = () => {
                             <select
                               value={newAnnouncement.priority}
                               onChange={(e) => setNewAnnouncement({...newAnnouncement, priority: e.target.value})}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             >
                               <option value="low">Low</option>
                               <option value="medium">Medium</option>
@@ -2787,7 +2787,7 @@ const AdminDashboard: React.FC = () => {
                               type="text"
                               value={newAnnouncement.tags}
                               onChange={(e) => setNewAnnouncement({...newAnnouncement, tags: e.target.value})}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                               placeholder="urgent, feature, contest"
                             />
                           </div>
@@ -2797,7 +2797,7 @@ const AdminDashboard: React.FC = () => {
                               type="url"
                               value={newAnnouncement.imageUrl}
                               onChange={(e) => setNewAnnouncement({...newAnnouncement, imageUrl: e.target.value})}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                               placeholder="https://example.com/image.jpg"
                             />
                           </div>
@@ -2810,7 +2810,7 @@ const AdminDashboard: React.FC = () => {
                               type="url"
                               value={newAnnouncement.link}
                               onChange={(e) => setNewAnnouncement({...newAnnouncement, link: e.target.value})}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                               placeholder="https://example.com/more-info"
                             />
                           </div>
@@ -2820,7 +2820,7 @@ const AdminDashboard: React.FC = () => {
                               type="datetime-local"
                               value={newAnnouncement.expiresAt}
                               onChange={(e) => setNewAnnouncement({...newAnnouncement, expiresAt: e.target.value})}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             />
                           </div>
                         </div>
@@ -2891,7 +2891,7 @@ const AdminDashboard: React.FC = () => {
 
                   {/* Edit Announcement Form */}
                   {editingAnnouncementId && editAnnouncementData && (
-                    <div className="mb-6 p-6 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                    <div className="mb-6 p-6 bg-gray-50 dark:bg-ink-800 rounded-lg">
                       <h4 className="text-lg font-semibold mb-4">Edit Announcement</h4>
                       <form onSubmit={handleUpdateAnnouncement} className="space-y-4">
                         <div>
@@ -2901,7 +2901,7 @@ const AdminDashboard: React.FC = () => {
                             required
                             value={editAnnouncementData.title}
                             onChange={e => setEditAnnouncementData({ ...editAnnouncementData, title: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                           />
                         </div>
                         <div>
@@ -2911,7 +2911,7 @@ const AdminDashboard: React.FC = () => {
                             rows={4}
                             value={editAnnouncementData.content}
                             onChange={e => setEditAnnouncementData({ ...editAnnouncementData, content: e.target.value })}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             placeholder="Announcement content (supports Markdown)"
                           />
                         </div>
@@ -2921,7 +2921,7 @@ const AdminDashboard: React.FC = () => {
                             <select
                               value={editAnnouncementData.type}
                               onChange={e => setEditAnnouncementData({ ...editAnnouncementData, type: e.target.value })}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             >
                               <option value="general">General</option>
                               <option value="contest">Contest</option>
@@ -2936,7 +2936,7 @@ const AdminDashboard: React.FC = () => {
                             <select
                               value={editAnnouncementData.priority}
                               onChange={e => setEditAnnouncementData({ ...editAnnouncementData, priority: e.target.value })}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             >
                               <option value="low">Low</option>
                               <option value="medium">Medium</option>
@@ -2949,7 +2949,7 @@ const AdminDashboard: React.FC = () => {
                         <div className="flex space-x-4">
                           <button
                             type="submit"
-                            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                            className="px-4 py-2 bg-gold-500 text-black rounded-md hover:bg-gold-400 transition-colors"
                           >
                             Update Announcement
                           </button>
@@ -2970,7 +2970,7 @@ const AdminDashboard: React.FC = () => {
                       <div
                         key={announcement._id}
                         className="group relative p-4 border border-gray-200 rounded-lg bg-white shadow-sm transition-all duration-200
-                          hover:shadow-lg hover:scale-[1.03] hover:border-blue-400"
+                          hover:shadow-lg hover:scale-[1.03] hover:border-gold-500"
                         style={{ minHeight: 140, maxHeight: 180, overflow: "hidden" }}
                       >
                         <div className="flex items-center justify-between mb-2">
@@ -2991,7 +2991,7 @@ const AdminDashboard: React.FC = () => {
                         <p className="text-xs text-gray-500 mb-2">{new Date(announcement.createdAt).toLocaleDateString()}</p>
                         <div className="absolute top-2 right-2 flex space-x-2 opacity-70 group-hover:opacity-100 transition-opacity">
                           <button
-                            className="text-blue-600 hover:text-blue-800 bg-white rounded-full p-1 shadow-sm border border-blue-100 hover:border-blue-400 transition-colors"
+                            className="text-gold-700 hover:text-gold-800 bg-white rounded-full p-1 shadow-sm border border-gold-100 hover:border-gold-500 transition-colors"
                             title="Edit"
                             onClick={() => handleEditAnnouncement(announcement)}
                           >
@@ -3016,12 +3016,12 @@ const AdminDashboard: React.FC = () => {
                 <div>
                   <div className="flex items-center justify-between mb-6">
                     <h3 className="text-lg font-semibold flex items-center">
-                      <HelpCircle className="mr-2 h-6 w-6 text-blue-600" />
+                      <HelpCircle className="mr-2 h-6 w-6 text-gold-700" />
                       Manage MCQ Questions
                     </h3>
                     <button 
                       onClick={() => setShowCreateMCQ(true)}
-                      className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                      className="flex items-center px-4 py-2 bg-gold-500 text-black rounded-md hover:bg-gold-400 transition-colors"
                     >
                       <Plus className="h-4 w-4 mr-2" />
                       Create MCQ Question
@@ -3029,7 +3029,7 @@ const AdminDashboard: React.FC = () => {
                   </div>
 
                   {showCreateMCQ && (
-                    <div className="mb-6 p-6 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                    <div className="mb-6 p-6 bg-gray-50 dark:bg-ink-800 rounded-lg">
                       <div className="flex justify-between items-center mb-4">
                         <h4 className="text-lg font-semibold">Create New MCQ Question</h4>
                         <button
@@ -3047,7 +3047,7 @@ const AdminDashboard: React.FC = () => {
                             rows={3}
                             value={newMCQ.question}
                             onChange={(e) => setNewMCQ({...newMCQ, question: e.target.value})}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             placeholder="Enter your question..."
                           />
                         </div>
@@ -3067,7 +3067,7 @@ const AdminDashboard: React.FC = () => {
                                     newOptions[index] = { ...newOptions[index], text: e.target.value };
                                     setNewMCQ({...newMCQ, options: newOptions});
                                   }}
-                                  className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                                  className="flex-1 px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                                   placeholder={`Option ${index + 1} text...`}
                                 />
                                 <button
@@ -3099,7 +3099,7 @@ const AdminDashboard: React.FC = () => {
                             <select
                               value={newMCQ.domain}
                               onChange={(e) => setNewMCQ({...newMCQ, domain: e.target.value})}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             >
                               <option value="dsa">Data Structures & Algorithms</option>
                               <option value="system-design">System Design</option>
@@ -3112,7 +3112,7 @@ const AdminDashboard: React.FC = () => {
                             <select
                               value={newMCQ.difficulty}
                               onChange={(e) => setNewMCQ({...newMCQ, difficulty: e.target.value})}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             >
                               <option value="Easy">Easy</option>
                               <option value="Medium">Medium</option>
@@ -3127,7 +3127,7 @@ const AdminDashboard: React.FC = () => {
                             type="text"
                             value={newMCQ.tags.join(', ')}
                             onChange={(e) => setNewMCQ({...newMCQ, tags: e.target.value.split(',').map(tag => tag.trim()).filter(tag => tag)})}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             placeholder="arrays, sorting, recursion"
                           />
                         </div>
@@ -3138,7 +3138,7 @@ const AdminDashboard: React.FC = () => {
                             rows={2}
                             value={newMCQ.explanation}
                             onChange={(e) => setNewMCQ({...newMCQ, explanation: e.target.value})}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             placeholder="Explain the correct answer..."
                           />
                         </div>
@@ -3179,7 +3179,7 @@ const AdminDashboard: React.FC = () => {
                       </div>
                     ) : (
                       mcqQuestions.map((mcq) => (
-                        <div key={mcq._id} className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border">
+                        <div key={mcq._id} className="bg-white dark:bg-ink-800 p-6 rounded-lg shadow border">
                           <div className="flex justify-between items-start mb-4">
                             <div className="flex-1">
                               <h4 className="font-semibold text-lg mb-2">{mcq.question}</h4>
@@ -3191,7 +3191,7 @@ const AdminDashboard: React.FC = () => {
                                 }`}>
                                   {mcq.difficulty}
                                 </span>
-                                <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">
+                                <span className="bg-gold-100 text-gold-800 px-2 py-1 rounded-full text-xs">
                                   {mcq.domain}
                                 </span>
                                 <span className={`px-2 py-1 rounded-full text-xs ${
@@ -3202,7 +3202,7 @@ const AdminDashboard: React.FC = () => {
                               </div>
                             </div>
                             <div className="flex space-x-2">
-                              <button className="text-blue-600 hover:text-blue-800 p-1">
+                              <button className="text-gold-700 hover:text-gold-800 p-1">
                                 <Edit className="h-4 w-4" />
                               </button>
                               <button 
@@ -3217,19 +3217,19 @@ const AdminDashboard: React.FC = () => {
                             {mcq.options.map((option, index) => (
                               <div key={index} className={`p-2 rounded border ${
                                 option.isCorrect 
-                                  ? 'bg-green-50 border-green-200 dark:bg-violet-900 dark:border-violet-700' 
-                                  : 'bg-gray-50 border-gray-200 dark:bg-gray-700 dark:border-gray-600'
+                                  ? 'bg-green-50 border-green-200 dark:bg-green-900/40 dark:border-green-700' 
+                                  : 'bg-gray-50 border-gray-200 dark:bg-ink-700 dark:border-ink-600'
                               }`}>
                                 <span className="font-medium text-sm">
                                   {String.fromCharCode(65 + index)}. {option.text}
-                                  {option.isCorrect && <Check className="inline h-4 w-4 ml-2 text-green-600 dark:text-violet-300" />}
+                                  {option.isCorrect && <Check className="inline h-4 w-4 ml-2 text-green-600 dark:text-green-400" />}
                                 </span>
                               </div>
                             ))}
                           </div>
                           {mcq.explanation && (
-                            <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded">
-                              <p className="text-sm text-blue-800">
+                            <div className="mt-4 p-3 bg-gold-50 border border-gold-200 rounded dark:bg-gold-500/10 dark:border-gold-500/30">
+                              <p className="text-sm text-gold-800 dark:text-gold-200">
                                 <strong>Explanation:</strong> {mcq.explanation}
                               </p>
                             </div>
@@ -3246,12 +3246,12 @@ const AdminDashboard: React.FC = () => {
                 <div>
                   <div className="flex items-center justify-between mb-6">
                     <h3 className="text-lg font-semibold flex items-center">
-                      <MessageSquare className="mr-2 h-6 w-6 text-indigo-600" />
+                      <MessageSquare className="mr-2 h-6 w-6 text-gold-700" />
                       Manage Chat Rooms
                     </h3>
                     <button 
                       onClick={() => setShowCreateChatRoom(true)}
-                      className="flex items-center px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors"
+                      className="flex items-center px-4 py-2 bg-gold-500 text-black rounded-md hover:bg-gold-400 transition-colors"
                     >
                       <Plus className="h-4 w-4 mr-2" />
                       Create Chat Room
@@ -3259,7 +3259,7 @@ const AdminDashboard: React.FC = () => {
                   </div>
 
                   {showCreateChatRoom && (
-                    <div className="mb-6 p-6 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                    <div className="mb-6 p-6 bg-gray-50 dark:bg-ink-800 rounded-lg">
                       <div className="flex justify-between items-center mb-4">
                         <h4 className="text-lg font-semibold">Create New Chat Room</h4>
                         <button
@@ -3278,7 +3278,7 @@ const AdminDashboard: React.FC = () => {
                               required
                               value={newChatRoom.name}
                               onChange={(e) => setNewChatRoom({...newChatRoom, name: e.target.value})}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                               placeholder="e.g., General Discussion"
                             />
                           </div>
@@ -3287,7 +3287,7 @@ const AdminDashboard: React.FC = () => {
                             <select
                               value={newChatRoom.type}
                               onChange={(e) => setNewChatRoom({...newChatRoom, type: e.target.value})}
-                              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             >
                               <option value="general">General</option>
                               <option value="contest">Contest</option>
@@ -3303,7 +3303,7 @@ const AdminDashboard: React.FC = () => {
                             rows={3}
                             value={newChatRoom.description}
                             onChange={(e) => setNewChatRoom({...newChatRoom, description: e.target.value})}
-                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500"
                             placeholder="Room description..."
                           />
                         </div>
@@ -3321,7 +3321,7 @@ const AdminDashboard: React.FC = () => {
                         <div className="flex space-x-4">
                           <button
                             type="submit"
-                            className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors"
+                            className="px-4 py-2 bg-gold-500 text-black rounded-md hover:bg-gold-400 transition-colors"
                           >
                             Create Room
                           </button>
@@ -3344,11 +3344,11 @@ const AdminDashboard: React.FC = () => {
                       </div>
                     ) : (
                       chatRooms.map((room) => (
-                        <div key={room._id} className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow border">
+                        <div key={room._id} className="bg-white dark:bg-ink-800 p-4 rounded-lg shadow border">
                           <div className="flex justify-between items-start mb-3">
                             <h4 className="font-semibold text-lg">{room.name}</h4>
                             <div className="flex space-x-1">
-                              <button className="text-blue-600 hover:text-blue-800 p-1">
+                              <button className="text-gold-700 hover:text-gold-800 p-1">
                                 <Edit className="h-4 w-4" />
                               </button>
                               <button 
@@ -3364,7 +3364,7 @@ const AdminDashboard: React.FC = () => {
                           )}
                           <div className="flex justify-between items-center text-sm">
                             <div className="flex space-x-2">
-                              <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs">
+                              <span className="bg-gold-100 text-gold-800 px-2 py-1 rounded text-xs">
                                 {room.type}
                               </span>
                               <span className={`px-2 py-1 rounded text-xs ${

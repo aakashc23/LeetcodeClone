@@ -100,7 +100,7 @@ const GameRoom: React.FC<GameRoomProps> = ({
                 <span
                   className={`text-sm px-2 py-1 rounded ${
                     activeGame.status === "ongoing"
-                      ? "bg-blue-100 text-blue-800"
+                      ? "bg-gold-100 text-gold-800"
                       : "bg-yellow-100 text-yellow-800"
                   }`}
                 >
@@ -149,7 +149,7 @@ const GameRoom: React.FC<GameRoomProps> = ({
                 </p>
               </div>
               <div className="text-right">
-                <div className="text-2xl font-bold text-blue-600">
+                <div className="text-2xl font-bold text-gold-700">
                   {currentPlayer?.testCasesPassed || 0}/{currentPlayer?.totalTestCases || 0}
                 </div>
                 <p className="text-sm text-gray-500">Tests passed</p>
@@ -157,7 +157,7 @@ const GameRoom: React.FC<GameRoomProps> = ({
             </div>
             <div className="w-full bg-gray-200 rounded-full h-2">
               <div
-                className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                className="bg-gold-500 h-2 rounded-full transition-all duration-300"
                 style={{
                   width: `${
                     currentPlayer?.totalTestCases
@@ -179,7 +179,7 @@ const GameRoom: React.FC<GameRoomProps> = ({
                 </p>
               </div>
               <div className="text-right">
-                <div className="text-2xl font-bold text-purple-600">
+                <div className="text-2xl font-bold text-gold-700">
                   {opponentProgress.testCasesPassed}/{opponentProgress.totalTestCases || 0}
                 </div>
                 <p className="text-sm text-gray-500">Tests passed</p>
@@ -187,7 +187,7 @@ const GameRoom: React.FC<GameRoomProps> = ({
             </div>
             <div className="w-full bg-gray-200 rounded-full h-2">
               <div
-                className="bg-purple-600 h-2 rounded-full transition-all duration-300"
+                className="bg-gold-500 h-2 rounded-full transition-all duration-300"
                 style={{
                   width: `${
                     opponentProgress.totalTestCases
@@ -255,7 +255,7 @@ const GameRoom: React.FC<GameRoomProps> = ({
               <select
                 value={language}
                 onChange={(e) => handleLanguageChange(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent"
                 disabled={gameFinished}
               >
                 <option value="cpp">C++20</option>
@@ -269,7 +269,7 @@ const GameRoom: React.FC<GameRoomProps> = ({
                 ref={textareaRef}
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                className="w-full h-96 p-4 border border-gray-300 rounded-md font-mono text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                className="w-full h-96 p-4 border border-gray-300 rounded-md font-mono text-sm focus:ring-2 focus:ring-gold-500 focus:border-transparent resize-none"
                 placeholder="Write your code here..."
                 disabled={gameFinished || !gameStarted}
               />
@@ -278,7 +278,7 @@ const GameRoom: React.FC<GameRoomProps> = ({
               <button
                 onClick={handleSubmitCode}
                 disabled={!isSubmitEnabled()}
-                className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center px-4 py-2 bg-gold-500 text-black rounded-md hover:bg-gold-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Send className="h-4 w-4 mr-2" />
                 {submitting ? "Submitting..." : "Submit"}

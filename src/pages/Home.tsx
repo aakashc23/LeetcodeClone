@@ -575,7 +575,7 @@ const Home: React.FC = () => {
         description: "Navigate through data structures",
         problems: (topicMap["tree"]?.count || 0) + (topicMap["graph"]?.count || 0),
         difficulty: "Easy to Hard",
-        color: "from-emerald-500 via-green-600 to-teal-600",
+        color: "from-emerald-500 via-green-600 to-gold-600",
         icon: <BookOpen className="h-6 w-6" />,
         filter: "Tree,Graph",
       },
@@ -593,7 +593,7 @@ const Home: React.FC = () => {
         description: "Efficient data lookup and storage",
         problems: topicMap["hash table"]?.count || 0,
         difficulty: "Easy to Hard",
-        color: "from-teal-500 via-yellow-600 to-yellow-600",
+        color: "from-gold-500 via-yellow-600 to-yellow-600",
         icon: <Trophy className="h-6 w-6" />,
         filter: "Hash Table",
       },
@@ -669,7 +669,7 @@ const Home: React.FC = () => {
       {
         name: "Microsoft",
         logo: "https://images.pexels.com/photos/159304/network-cable-ethernet-computer-159304.jpeg?auto=compress&cs=tinysrgb&w=400&h=300",
-        color: "from-yellow-600 via-yellow-500 to-teal-500",
+        color: "from-yellow-600 via-yellow-500 to-gold-500",
         bgGradient: "from-yellow-50 to-yellow-50",
         darkBgGradient: "from-yellow-900/20 to-yellow-900/20",
         borderColor: "border-yellow-200",
@@ -900,10 +900,10 @@ const Home: React.FC = () => {
             }
             @keyframes text-glow {
               0%, 100% { 
-                text-shadow: 0 0 5px rgba(59, 130, 246, 0.3), 0 0 10px rgba(59, 130, 246, 0.2);
+                text-shadow: 0 0 5px rgba(245, 197, 24, 0.3), 0 0 10px rgba(245, 197, 24, 0.2);
               }
               50% { 
-                text-shadow: 0 0 20px rgba(59, 130, 246, 0.6), 0 0 30px rgba(59, 130, 246, 0.4), 0 0 40px rgba(59, 130, 246, 0.2);
+                text-shadow: 0 0 20px rgba(245, 197, 24, 0.6), 0 0 30px rgba(245, 197, 24, 0.4), 0 0 40px rgba(245, 197, 24, 0.2);
               }
             }
             @keyframes premium-text-wave {
@@ -1186,13 +1186,13 @@ const Home: React.FC = () => {
             }
             @keyframes color-shift {
               0%, 100% { 
-                background: linear-gradient(45deg, rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1));
+                background: linear-gradient(45deg, rgba(245, 197, 24, 0.1), rgba(161, 98, 7, 0.1));
               }
               25% { 
-                background: linear-gradient(45deg, rgba(236, 72, 153, 0.1), rgba(59, 130, 246, 0.1));
+                background: linear-gradient(45deg, rgba(250, 204, 21, 0.1), rgba(245, 197, 24, 0.1));
               }
               50% { 
-                background: linear-gradient(45deg, rgba(34, 197, 94, 0.1), rgba(236, 72, 153, 0.1));
+                background: linear-gradient(45deg, rgba(34, 197, 94, 0.1), rgba(250, 204, 21, 0.1));
               }
               75% { 
                 background: linear-gradient(45deg, rgba(251, 191, 36, 0.1), rgba(34, 197, 94, 0.1));
@@ -1206,11 +1206,11 @@ const Home: React.FC = () => {
             }
             @keyframes light-hover-glow {
               0%, 100% { 
-                box-shadow: 0 10px 30px rgba(59, 130, 246, 0.1), 0 5px 15px rgba(147, 51, 234, 0.1);
+                box-shadow: 0 10px 30px rgba(245, 197, 24, 0.1), 0 5px 15px rgba(161, 98, 7, 0.1);
                 transform: translateY(0px) scale(1);
               }
               50% { 
-                box-shadow: 0 20px 50px rgba(59, 130, 246, 0.2), 0 10px 25px rgba(147, 51, 234, 0.2);
+                box-shadow: 0 20px 50px rgba(245, 197, 24, 0.2), 0 10px 25px rgba(161, 98, 7, 0.2);
                 transform: translateY(-5px) scale(1.02);
               }
             }
@@ -1224,16 +1224,16 @@ const Home: React.FC = () => {
             }
             @keyframes light-border-dance {
               0%, 100% { 
-                border-color: rgba(59, 130, 246, 0.3);
-                box-shadow: 0 0 20px rgba(59, 130, 246, 0.1);
+                border-color: rgba(245, 197, 24, 0.3);
+                box-shadow: 0 0 20px rgba(245, 197, 24, 0.1);
               }
               25% { 
-                border-color: rgba(147, 51, 234, 0.4);
-                box-shadow: 0 0 25px rgba(147, 51, 234, 0.15);
+                border-color: rgba(161, 98, 7, 0.4);
+                box-shadow: 0 0 25px rgba(161, 98, 7, 0.15);
               }
               50% { 
-                border-color: rgba(236, 72, 153, 0.4);
-                box-shadow: 0 0 30px rgba(236, 72, 153, 0.2);
+                border-color: rgba(250, 204, 21, 0.4);
+                box-shadow: 0 0 30px rgba(250, 204, 21, 0.2);
               }
               75% { 
                 border-color: rgba(34, 197, 94, 0.4);
@@ -1264,11 +1264,11 @@ const Home: React.FC = () => {
             .light-card-shimmer {
               background: linear-gradient(
                 90deg,
-                rgba(59, 130, 246, 0) 0%,
-                rgba(59, 130, 246, 0.1) 25%,
-                rgba(147, 51, 234, 0.1) 50%,
-                rgba(236, 72, 153, 0.1) 75%,
-                rgba(59, 130, 246, 0) 100%
+                rgba(245, 197, 24, 0) 0%,
+                rgba(245, 197, 24, 0.1) 25%,
+                rgba(161, 98, 7, 0.1) 50%,
+                rgba(250, 204, 21, 0.1) 75%,
+                rgba(245, 197, 24, 0) 100%
               );
               background-size: 200% 100%;
               animation: light-card-shimmer 3s infinite;
@@ -1285,7 +1285,7 @@ const Home: React.FC = () => {
             <div className="absolute top-1/2 left-1/2 w-40 h-40 bg-gradient-to-br from-green-200/15 to-yellow-200/15 light-morph rounded-full blur-xl" style={{ animationDelay: '2.5s' }}></div>
             
             {/* Additional Background Blobs */}
-            <div className="absolute top-1/4 right-1/3 w-64 h-64 bg-gradient-to-br from-yellow-200/15 to-teal-200/15 light-morph rounded-full blur-2xl" style={{ animationDelay: '7s' }}></div>
+            <div className="absolute top-1/4 right-1/3 w-64 h-64 bg-gradient-to-br from-yellow-200/15 to-gold-200/15 light-morph rounded-full blur-2xl" style={{ animationDelay: '7s' }}></div>
             <div className="absolute bottom-1/3 left-1/4 w-48 h-48 bg-gradient-to-br from-yellow-200/20 to-amber-200/20 light-morph rounded-full blur-xl" style={{ animationDelay: '3.5s' }}></div>
             <div className="absolute top-3/4 right-1/4 w-32 h-32 bg-gradient-to-br from-amber-200/20 to-amber-200/20 light-morph rounded-full blur-lg" style={{ animationDelay: '6s' }}></div>
             
@@ -1782,9 +1782,9 @@ const Home: React.FC = () => {
                   {/* Animated Reward Grid */}
                   <div className="grid grid-cols-3 gap-4 mb-6">
                     {[
-                      { name: "T-Shirts", cost: "500", color: "blue", delay: "0" },
+                      { name: "T-Shirts", cost: "500", color: "gold", delay: "0" },
                       { name: "Gift Cards", cost: "2000", color: "green", delay: "100" },
-                      { name: "Headphones", cost: "1200", color: "purple", delay: "200" }
+                      { name: "Headphones", cost: "1200", color: "gray", delay: "200" }
                     ].map((item, index) => (
                       <div 
                         key={index}
@@ -1810,7 +1810,7 @@ const Home: React.FC = () => {
                   {/* Premium Animated Button */}
                   <Link
                     to="/redeem"
-                    className="w-full relative overflow-hidden bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white font-bold py-4 px-6 rounded-xl transition-all duration-500 flex items-center justify-center group/button shadow-2xl hover:shadow-3xl transform hover:scale-105"
+                    className="w-full relative overflow-hidden bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-black font-bold py-4 px-6 rounded-xl transition-all duration-500 flex items-center justify-center group/button shadow-2xl hover:shadow-3xl transform hover:scale-105"
                   >
                     {/* Button ripple effect */}
                     <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent translate-x-[-100%] group-hover/button:translate-x-[100%] transition-transform duration-700 skew-x-12"></div>
@@ -1854,8 +1854,8 @@ const Home: React.FC = () => {
                     animation: float 4s ease-in-out infinite;
                   }
                   @keyframes trophy-glow {
-                    0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); }
-                    50% { box-shadow: 0 0 40px rgba(59, 130, 246, 0.6), 0 0 60px rgba(147, 51, 234, 0.3); }
+                    0%, 100% { box-shadow: 0 0 20px rgba(245, 197, 24, 0.3); }
+                    50% { box-shadow: 0 0 40px rgba(245, 197, 24, 0.6), 0 0 60px rgba(161, 98, 7, 0.3); }
                   }
                   .trophy-glow {
                     animation: trophy-glow 2s ease-in-out infinite;
@@ -2589,8 +2589,8 @@ const Home: React.FC = () => {
                   title: "Real-time Battles",
                   description: "Challenge others in live coding battles with anti-cheat protection",
                   link: "/game",
-                  color: "from-green-500 to-teal-500",
-                  bgColor: "from-green-500/10 to-teal-500/10",
+                  color: "from-green-500 to-gold-500",
+                  bgColor: "from-green-500/10 to-gold-500/10",
                 },
                 {
                   icon: <Users className="h-8 w-8" />,

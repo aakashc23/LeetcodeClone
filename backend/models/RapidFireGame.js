@@ -62,6 +62,8 @@ const rapidFireGameSchema = new mongoose.Schema({
     answers: [{
       questionId: { type: mongoose.Schema.Types.ObjectId, ref: 'MCQQuestion' },
       questionIndexNumber: { type: Number }, // Index of question in the game (0, 1, 2, ...)
+      questionIndex: { type: Number }, // same index; the socket handlers use this name for duplicate-answer checks
+      isSkipped: { type: Boolean, default: false },
       selectedOption: Number, // 0-3 index
       isCorrect: Boolean,
       timeSpent: Number, // seconds

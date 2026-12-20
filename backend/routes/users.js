@@ -69,7 +69,7 @@ router.get('/contest-leaderboard', async (req, res) => {
       try {
         const token = req.headers.authorization.split(' ')[1];
         console.log('[Leaderboard] Authorization header found, token:', token);
-        const jwt = await import('jsonwebtoken');
+        const { default: jwt } = await import('jsonwebtoken');
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
         console.log('[Leaderboard] Decoded JWT:', decoded);
         const userId = decoded.userId;
@@ -163,7 +163,7 @@ router.get('/game/leaderboard', async (req, res) => {
     if (req.headers.authorization) {
       try {
         const token = req.headers.authorization.split(' ')[1];
-        const jwt = await import('jsonwebtoken');
+        const { default: jwt } = await import('jsonwebtoken');
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
         const userId = decoded.userId;
         
@@ -252,7 +252,7 @@ router.get('/rapidfire-leaderboard', async (req, res) => {
     if (req.headers.authorization) {
       try {
         const token = req.headers.authorization.split(' ')[1];
-        const jwt = await import('jsonwebtoken');
+        const { default: jwt } = await import('jsonwebtoken');
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
         const userId = decoded.userId;
         

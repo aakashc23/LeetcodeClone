@@ -73,7 +73,7 @@ const ProgressCircle: React.FC<{
   percentage, 
   size = 120, 
   strokeWidth = 8, 
-  color = '#3B82F6',
+  color = '#F5C518',
   label 
 }) => {
   const radius = (size - strokeWidth) / 2;
@@ -126,7 +126,7 @@ const ActivityChart: React.FC<{ data: number[] }> = ({ data }) => {
       {data.map((value, index) => (
         <div
           key={index}
-          className="bg-gradient-to-t from-blue-500 to-blue-400 rounded-t transition-all duration-1000 ease-out"
+          className="bg-gradient-to-t from-gold-500 to-gold-400 rounded-t transition-all duration-1000 ease-out"
           style={{
             height: `${(value / maxValue) * 100}%`,
             width: '8px',
@@ -140,7 +140,7 @@ const ActivityChart: React.FC<{ data: number[] }> = ({ data }) => {
 // import { Card, CardHeader, CardContent, CardTitle } from '../components/Card'; // Adjust path if needed
 
 export const Card: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = "" }) => (
-  <div className={`bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 ${className}`}>{children}</div>
+  <div className={`bg-white dark:bg-ink-800 rounded-lg shadow-sm p-6 ${className}`}>{children}</div>
 );
 
 export const CardHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -413,7 +413,7 @@ const Profile: React.FC = () => {
       case 'Easy': return 'text-green-700 bg-green-200 dark:text-green-300 dark:bg-green-800/50';
       case 'Medium': return 'text-yellow-700 bg-yellow-200 dark:text-yellow-300 dark:bg-yellow-800/50';
       case 'Hard': return 'text-red-700 bg-red-200 dark:text-red-300 dark:bg-red-800/50';
-      default: return 'text-gray-700 bg-gray-200 dark:text-gray-300 dark:bg-gray-800/50';
+      default: return 'text-gray-700 bg-gray-200 dark:text-gray-300 dark:bg-ink-800/50';
     }
   };
 
@@ -430,15 +430,15 @@ const Profile: React.FC = () => {
     switch (status) {
       case 'accepted': return 'text-green-700 bg-green-200 dark:text-green-300 dark:bg-green-800/50';
       case 'wrong': return 'text-red-700 bg-red-200 dark:text-red-300 dark:bg-red-800/50';
-      default: return 'text-gray-700 bg-gray-200 dark:text-gray-300 dark:bg-gray-800/50';
+      default: return 'text-gray-700 bg-gray-200 dark:text-gray-300 dark:bg-ink-800/50';
     }
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-ink-900">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gold-500 mx-auto mb-4"></div>
           <p className="text-gray-600 dark:text-gray-300">Loading profile...</p>
         </div>
       </div>
@@ -447,7 +447,7 @@ const Profile: React.FC = () => {
 
   if (error || !profile) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-ink-900">
         <div className="text-center">
           <div className="w-16 h-16 bg-red-100 dark:bg-red-900 rounded-full flex items-center justify-center mx-auto mb-4">
             <User className="h-8 w-8 text-red-600 dark:text-red-400" />
@@ -456,7 +456,7 @@ const Profile: React.FC = () => {
           <p className="text-gray-600 dark:text-gray-300 mb-4">{error || 'The user you\'re looking for doesn\'t exist.'}</p>
           <button 
             onClick={fetchProfile}
-            className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"
+            className="bg-gold-500 text-black px-4 py-2 rounded-md hover:bg-gold-400 transition-colors"
           >
             Try Again
           </button>
@@ -517,15 +517,15 @@ const Profile: React.FC = () => {
             }
             @keyframes quantum-field {
               0%, 100% { 
-                background: linear-gradient(45deg, rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1));
+                background: linear-gradient(45deg, rgba(245, 197, 24, 0.1), rgba(161, 98, 7, 0.1));
                 transform: scale(1) rotate(0deg);
               }
               33% { 
-                background: linear-gradient(45deg, rgba(16, 185, 129, 0.1), rgba(59, 130, 246, 0.1));
+                background: linear-gradient(45deg, rgba(16, 185, 129, 0.1), rgba(245, 197, 24, 0.1));
                 transform: scale(1.1) rotate(120deg);
               }
               66% { 
-                background: linear-gradient(45deg, rgba(139, 92, 246, 0.1), rgba(16, 185, 129, 0.1));
+                background: linear-gradient(45deg, rgba(161, 98, 7, 0.1), rgba(16, 185, 129, 0.1));
                 transform: scale(0.9) rotate(240deg);
               }
             }
@@ -566,13 +566,13 @@ const Profile: React.FC = () => {
               <div
                 key={`neural-node-${i}`}
                 className={`neural-network absolute ${
-                  i % 7 === 0 ? 'w-2 h-2 bg-blue-400 rounded-full' :
-                  i % 7 === 1 ? 'w-1.5 h-1.5 bg-purple-400 rounded-full' :
-                  i % 7 === 2 ? 'w-2 h-2 bg-cyan-400 rounded-full' :
+                  i % 7 === 0 ? 'w-2 h-2 bg-gold-400 rounded-full' :
+                  i % 7 === 1 ? 'w-1.5 h-1.5 bg-gold-400 rounded-full' :
+                  i % 7 === 2 ? 'w-2 h-2 bg-gold-400 rounded-full' :
                   i % 7 === 3 ? 'w-1 h-1 bg-green-400 rounded-full' :
-                  i % 7 === 4 ? 'w-1.5 h-1.5 bg-teal-400 rounded-full' :
-                  i % 7 === 5 ? 'w-2 h-2 bg-indigo-400 rounded-full' :
-                  'w-1.5 h-1.5 bg-violet-400 rounded-full'
+                  i % 7 === 4 ? 'w-1.5 h-1.5 bg-gold-400 rounded-full' :
+                  i % 7 === 5 ? 'w-2 h-2 bg-gold-400 rounded-full' :
+                  'w-1.5 h-1.5 bg-gold-400 rounded-full'
                 }`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -588,9 +588,9 @@ const Profile: React.FC = () => {
               <div
                 key={`data-stream-${i}`}
                 className={`ai-data-stream absolute w-1 h-6 ${
-                  i % 4 === 0 ? 'bg-gradient-to-b from-blue-400 to-transparent' :
-                  i % 4 === 1 ? 'bg-gradient-to-b from-purple-400 to-transparent' :
-                  i % 4 === 2 ? 'bg-gradient-to-b from-cyan-400 to-transparent' :
+                  i % 4 === 0 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
+                  i % 4 === 1 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
+                  i % 4 === 2 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
                   'bg-gradient-to-b from-green-400 to-transparent'
                 }`}
                 style={{
@@ -606,9 +606,9 @@ const Profile: React.FC = () => {
               <div
                 key={`circuit-flow-${i}`}
                 className={`ai-circuit-flow absolute w-1 h-1 ${
-                  i % 4 === 0 ? 'bg-blue-400' :
-                  i % 4 === 1 ? 'bg-purple-400' :
-                  i % 4 === 2 ? 'bg-cyan-400' : 'bg-green-400'
+                  i % 4 === 0 ? 'bg-gold-400' :
+                  i % 4 === 1 ? 'bg-gold-400' :
+                  i % 4 === 2 ? 'bg-gold-400' : 'bg-green-400'
                 } rounded-full`}
                 style={{
                   top: `${Math.random() * 100}%`,
@@ -620,13 +620,13 @@ const Profile: React.FC = () => {
 
             {/* AI Constellation Orbiters */}
             <div className="absolute top-1/4 left-1/4 w-4 h-4">
-              <div className="ai-constellation w-2 h-2 bg-blue-400 rounded-full neural-network"></div>
+              <div className="ai-constellation w-2 h-2 bg-gold-400 rounded-full neural-network"></div>
             </div>
             <div className="absolute top-3/4 right-1/3 w-4 h-4">
-              <div className="ai-constellation w-2 h-2 bg-purple-400 rounded-full neural-network" style={{ animationDelay: '8s' }}></div>
+              <div className="ai-constellation w-2 h-2 bg-gold-400 rounded-full neural-network" style={{ animationDelay: '8s' }}></div>
             </div>
             <div className="absolute top-1/2 left-2/3 w-4 h-4">
-              <div className="ai-constellation w-2 h-2 bg-cyan-400 rounded-full neural-network" style={{ animationDelay: '12s' }}></div>
+              <div className="ai-constellation w-2 h-2 bg-gold-400 rounded-full neural-network" style={{ animationDelay: '12s' }}></div>
             </div>
 
             {/* AI Neural Pulse Elements */}
@@ -634,10 +634,10 @@ const Profile: React.FC = () => {
               <div
                 key={`ai-pulse-${i}`}
                 className={`ai-neural-pulse absolute ${
-                  i % 4 === 0 ? 'w-4 h-4 bg-gradient-to-br from-blue-500/40 to-cyan-500/40' :
-                  i % 4 === 1 ? 'w-3 h-3 bg-gradient-to-br from-purple-500/40 to-violet-500/40' :
-                  i % 4 === 2 ? 'w-3.5 h-3.5 bg-gradient-to-br from-green-500/40 to-teal-500/40' :
-                  'w-4 h-4 bg-gradient-to-br from-indigo-500/40 to-purple-500/40'
+                  i % 4 === 0 ? 'w-4 h-4 bg-gradient-to-br from-gold-500/40 to-gold-500/40' :
+                  i % 4 === 1 ? 'w-3 h-3 bg-gradient-to-br from-gold-500/40 to-gold-500/40' :
+                  i % 4 === 2 ? 'w-3.5 h-3.5 bg-gradient-to-br from-green-500/40 to-gold-500/40' :
+                  'w-4 h-4 bg-gradient-to-br from-gold-500/40 to-gold-500/40'
                 } rounded-full blur-sm`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -681,25 +681,25 @@ const Profile: React.FC = () => {
             }
             @keyframes ai-aurora {
               0%, 100% { 
-                background: linear-gradient(45deg, rgba(59, 130, 246, 0.12), rgba(147, 51, 234, 0.12));
+                background: linear-gradient(45deg, rgba(245, 197, 24, 0.12), rgba(161, 98, 7, 0.12));
                 transform: scale(1) rotate(0deg);
               }
               33% { 
-                background: linear-gradient(45deg, rgba(16, 185, 129, 0.12), rgba(59, 130, 246, 0.12));
+                background: linear-gradient(45deg, rgba(16, 185, 129, 0.12), rgba(245, 197, 24, 0.12));
                 transform: scale(1.05) rotate(120deg);
               }
               66% { 
-                background: linear-gradient(45deg, rgba(139, 92, 246, 0.12), rgba(16, 185, 129, 0.12));
+                background: linear-gradient(45deg, rgba(161, 98, 7, 0.12), rgba(16, 185, 129, 0.12));
                 transform: scale(0.95) rotate(240deg);
               }
             }
             @keyframes light-neural-glow {
               0%, 100% { 
-                box-shadow: 0 0 10px rgba(59, 130, 246, 0.3), 0 0 20px rgba(147, 51, 234, 0.2);
+                box-shadow: 0 0 10px rgba(245, 197, 24, 0.3), 0 0 20px rgba(161, 98, 7, 0.2);
                 opacity: 0.5; 
               }
               50% { 
-                box-shadow: 0 0 20px rgba(59, 130, 246, 0.5), 0 0 40px rgba(147, 51, 234, 0.4);
+                box-shadow: 0 0 20px rgba(245, 197, 24, 0.5), 0 0 40px rgba(161, 98, 7, 0.4);
                 opacity: 1; 
               }
             }
@@ -728,12 +728,12 @@ const Profile: React.FC = () => {
               <div
                 key={`light-neural-${i}`}
                 className={`light-neural-glow absolute ${
-                  i % 6 === 0 ? 'w-2 h-2 bg-blue-400/60 rounded-full' :
-                  i % 6 === 1 ? 'w-1.5 h-1.5 bg-purple-400/60 rounded-full' :
-                  i % 6 === 2 ? 'w-2 h-2 bg-cyan-400/60 rounded-full' :
+                  i % 6 === 0 ? 'w-2 h-2 bg-gold-400/60 rounded-full' :
+                  i % 6 === 1 ? 'w-1.5 h-1.5 bg-gold-400/60 rounded-full' :
+                  i % 6 === 2 ? 'w-2 h-2 bg-gold-400/60 rounded-full' :
                   i % 6 === 3 ? 'w-1 h-1 bg-green-400/60 rounded-full' :
-                  i % 6 === 4 ? 'w-1.5 h-1.5 bg-teal-400/60 rounded-full' :
-                  'w-2 h-2 bg-indigo-400/60 rounded-full'
+                  i % 6 === 4 ? 'w-1.5 h-1.5 bg-gold-400/60 rounded-full' :
+                  'w-2 h-2 bg-gold-400/60 rounded-full'
                 }`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -749,10 +749,10 @@ const Profile: React.FC = () => {
               <div
                 key={`light-data-${i}`}
                 className={`light-data-particle absolute w-1 h-1 ${
-                  i % 5 === 0 ? 'bg-blue-300/50' :
-                  i % 5 === 1 ? 'bg-purple-300/50' :
-                  i % 5 === 2 ? 'bg-cyan-300/50' :
-                  i % 5 === 3 ? 'bg-green-300/50' : 'bg-teal-300/50'
+                  i % 5 === 0 ? 'bg-gold-300/50' :
+                  i % 5 === 1 ? 'bg-gold-300/50' :
+                  i % 5 === 2 ? 'bg-gold-300/50' :
+                  i % 5 === 3 ? 'bg-green-300/50' : 'bg-gold-300/50'
                 } rounded-full`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -767,10 +767,10 @@ const Profile: React.FC = () => {
               <div
                 key={`light-ai-${i}`}
                 className={`light-ai-float absolute ${
-                  i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-blue-200/50 to-purple-200/50' :
-                  i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-cyan-200/50 to-teal-200/50' :
-                  i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-green-200/50 to-blue-200/50' :
-                  'w-2.5 h-2.5 bg-gradient-to-br from-indigo-200/50 to-violet-200/50'
+                  i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-gold-200/50 to-gold-200/50' :
+                  i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-gold-200/50 to-gold-200/50' :
+                  i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-green-200/50 to-gold-200/50' :
+                  'w-2.5 h-2.5 bg-gradient-to-br from-gold-200/50 to-gold-200/50'
                 } rounded-full blur-sm`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -789,17 +789,17 @@ const Profile: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Profile Sidebar */}
           <div className="lg:col-span-1">
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-6">
+            <div className="bg-white dark:bg-ink-800 rounded-lg shadow-sm p-6 mb-6">
               <div className="text-center mb-6">
                 <div className="relative w-24 h-24 mx-auto mb-4">
                   {profile.profile.avatar && !profile.profile.avatar.startsWith('default:') ? (
                     <img
                       src={profile.profile.avatar}
                       alt={profile.username}
-                      className="w-24 h-24 rounded-full object-cover border-4 border-gray-200 dark:border-gray-600"
+                      className="w-24 h-24 rounded-full object-cover border-4 border-gray-200 dark:border-ink-600"
                     />
                   ) : (
-                    <div className="w-24 h-24 bg-gradient-to-br from-orange-500 to-red-600 rounded-full flex items-center justify-center border-4 border-gray-200 dark:border-gray-600">
+                    <div className="w-24 h-24 bg-gradient-to-br from-orange-500 to-red-600 rounded-full flex items-center justify-center border-4 border-gray-200 dark:border-ink-600">
                       <span className="text-white text-2xl font-bold">
                         {profile.profile.avatar?.startsWith('default:') 
                           ? profile.profile.avatar.replace('default:', '') 
@@ -811,7 +811,7 @@ const Profile: React.FC = () => {
                   {isOwnProfile && (
                     <button
                       type="button"
-                      className="absolute bottom-0 right-0 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center hover:bg-blue-700 transition-colors shadow-lg focus:outline-none border-2 border-white dark:border-gray-800"
+                      className="absolute bottom-0 right-0 w-8 h-8 bg-gold-500 rounded-full flex items-center justify-center hover:bg-gold-400 transition-colors shadow-lg focus:outline-none border-2 border-white dark:border-ink-600"
                       onClick={() => setShowAvatarModal(true)}
                       title="Change avatar"
                     >
@@ -821,7 +821,7 @@ const Profile: React.FC = () => {
                   {/* Avatar selection modal (outside avatar box, centered) */}
                   {showAvatarModal && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60">
-                      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl p-8 max-w-md w-full relative">
+                      <div className="bg-white dark:bg-ink-800 rounded-xl shadow-2xl p-8 max-w-md w-full relative">
                         <button
                           className="absolute top-2 right-2 text-gray-500 hover:text-gray-900 dark:hover:text-white text-xl font-bold"
                           onClick={() => setShowAvatarModal(false)}
@@ -841,7 +841,7 @@ const Profile: React.FC = () => {
                           ].map((url, idx) => (
                             <button
                               key={url}
-                              className={`focus:outline-none border-2 rounded-full w-16 h-16 p-1 transition-all duration-150 ${profile.profile.avatar === url ? 'border-blue-500 ring-2 ring-blue-400' : 'border-gray-300 dark:border-gray-600 hover:border-blue-400'}`}
+                              className={`focus:outline-none border-2 rounded-full w-16 h-16 p-1 transition-all duration-150 ${profile.profile.avatar === url ? 'border-gold-500 ring-2 ring-gold-500' : 'border-gray-300 dark:border-ink-600 hover:border-gold-500'}`}
                               onClick={async () => {
                                 setImageUploading(true);
                                 try {
@@ -870,7 +870,7 @@ const Profile: React.FC = () => {
                           ))}
                         </div>
                         <button
-                          className="w-full mt-2 py-2 rounded-md bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 font-semibold hover:bg-gray-300 dark:hover:bg-gray-600 transition-all"
+                          className="w-full mt-2 py-2 rounded-md bg-gray-200 dark:bg-ink-700 text-gray-800 dark:text-gray-200 font-semibold hover:bg-gray-300 dark:hover:bg-gray-600 transition-all"
                           onClick={() => setShowAvatarModal(false)}
                           disabled={imageUploading}
                         >Cancel</button>
@@ -894,7 +894,7 @@ const Profile: React.FC = () => {
                 <div className="mb-6">
                   <button
                     onClick={() => setIsEditing(!isEditing)}
-                    className="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition-colors"
+                    className="w-full bg-gold-500 text-black py-2 rounded-md hover:bg-gold-400 transition-colors"
                   >
                     {isEditing ? 'Cancel' : 'Edit Profile'}
                   </button>
@@ -912,7 +912,7 @@ const Profile: React.FC = () => {
                         type="text"
                         value={editForm.firstName}
                         onChange={(e) => setEditForm({...editForm, firstName: e.target.value})}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-700 dark:text-white"
                       />
                     </div>
                     <div>
@@ -923,7 +923,7 @@ const Profile: React.FC = () => {
                         type="text"
                         value={editForm.lastName}
                         onChange={(e) => setEditForm({...editForm, lastName: e.target.value})}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-700 dark:text-white"
                       />
                     </div>
                   </div>
@@ -935,7 +935,7 @@ const Profile: React.FC = () => {
                       value={editForm.bio}
                       onChange={(e) => setEditForm({...editForm, bio: e.target.value})}
                       rows={3}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-700 dark:text-white"
                     />
                   </div>
                   <div>
@@ -946,7 +946,7 @@ const Profile: React.FC = () => {
                       type="text"
                       value={editForm.location}
                       onChange={(e) => setEditForm({...editForm, location: e.target.value})}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-700 dark:text-white"
                     />
                   </div>
                   <div>
@@ -957,7 +957,7 @@ const Profile: React.FC = () => {
                       type="url"
                       value={editForm.linkedIn}
                       onChange={(e) => setEditForm({...editForm, linkedIn: e.target.value})}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-700 dark:text-white"
                     />
                   </div>
                   <div>
@@ -968,7 +968,7 @@ const Profile: React.FC = () => {
                       type="url"
                       value={editForm.github}
                       onChange={(e) => setEditForm({...editForm, github: e.target.value})}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-700 dark:text-white"
                     />
                   </div>
                   <button
@@ -990,7 +990,7 @@ const Profile: React.FC = () => {
                       href={profile.profile.linkedIn}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center text-blue-600 hover:text-blue-800 transition-colors"
+                      className="flex items-center text-gold-700 hover:text-gold-800 transition-colors"
                     >
                       <Linkedin className="h-5 w-5 mr-2" />
                       LinkedIn Profile
@@ -1012,7 +1012,7 @@ const Profile: React.FC = () => {
             </div>
             
             {/* Ratings */}
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+            <div className="bg-white dark:bg-ink-800 rounded-lg shadow-sm p-6">
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Ratings & Ranks</h3>
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
@@ -1020,7 +1020,7 @@ const Profile: React.FC = () => {
                     <Trophy className="h-5 w-5 text-yellow-600 mr-2" />
                     <span className="text-gray-700">Game Rating</span>
                   </div>
-                  <span className="font-bold text-blue-600">{profile.ratings.gameRating}</span>
+                  <span className="font-bold text-gold-700">{profile.ratings.gameRating}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
@@ -1031,10 +1031,10 @@ const Profile: React.FC = () => {
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
-                    <Award className="h-5 w-5 text-purple-600 mr-2" />
+                    <Award className="h-5 w-5 text-gold-700 mr-2" />
                     <span className="text-gray-700">Contest Rating</span>
                   </div>
-                  <span className="font-bold text-purple-600">{profile.ratings.contestRating}</span>
+                  <span className="font-bold text-gold-700">{profile.ratings.contestRating}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
@@ -1057,7 +1057,7 @@ const Profile: React.FC = () => {
               </div>
             </div>
           <div className="pt-6"></div>
-            <div className="mb-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm">
+            <div className="mb-4 bg-white dark:bg-ink-800 border border-gray-200 dark:border-ink-600 rounded-lg shadow-sm">
               <div className="p-6 pb-2">
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
                   <Trophy className="h-5 w-5 mr-2 text-yellow-500" />
@@ -1068,12 +1068,12 @@ const Profile: React.FC = () => {
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <h4 className="font-semibold text-gray-900 dark:text-white flex items-center">
-                      <Award className="h-4 w-4 mr-2 text-purple-600" />
+                      <Award className="h-4 w-4 mr-2 text-gold-700" />
                       Top Contest Ratings
                     </h4>
                     <button
                       onClick={() => navigate('/contest/leaderboard')}
-                      className="text-sm text-purple-600 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-200 font-medium hover:underline transition-colors"
+                      className="text-sm text-gold-700 dark:text-gold-400 hover:text-gold-800 dark:hover:text-gold-200 font-medium hover:underline transition-colors"
                     >
                       View All
                     </button>
@@ -1081,7 +1081,7 @@ const Profile: React.FC = () => {
                   {leaderboard.topContest.map((user, idx) => (
                     <button
                       key={user._id}
-                      className="w-full flex items-center px-4 py-3 mb-2 rounded-xl border border-gray-200 dark:border-gray-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:border-blue-300 dark:hover:border-blue-500 transition-all duration-200 cursor-pointer group shadow-sm hover:shadow-md"
+                      className="w-full flex items-center px-4 py-3 mb-2 rounded-xl border border-gray-200 dark:border-ink-600 hover:bg-gold-50 dark:hover:bg-gold-900/20 hover:border-gold-300 dark:hover:border-gold-500 transition-all duration-200 cursor-pointer group shadow-sm hover:shadow-md"
                       onClick={() => navigate(`/profile/${user.username}`)}
                     >
                       <div className="flex items-center gap-3 flex-1">
@@ -1090,19 +1090,19 @@ const Profile: React.FC = () => {
                           ${idx === 0 ? 'bg-yellow-100 text-yellow-800 border-2 border-yellow-400' : 
                             idx === 1 ? 'bg-gray-100 text-gray-800 border-2 border-gray-400' : 
                             idx === 2 ? 'bg-orange-100 text-orange-800 border-2 border-orange-400' : 
-                            'bg-blue-100 text-blue-800 border border-blue-300'}
+                            'bg-gold-100 text-gold-800 border border-gold-300'}
                         `}>
                           {idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`}
                         </div>
-                        <span className="font-medium text-gray-900 dark:text-white group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors">
+                        <span className="font-medium text-gray-900 dark:text-white group-hover:text-gold-800 dark:group-hover:text-gold-300 transition-colors">
                           {user.username}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-purple-600 dark:text-purple-400 text-lg">
+                        <span className="font-bold text-gold-700 dark:text-gold-400 text-lg">
                           <AnimatedCounter end={user.ratings.contestRating} />
                         </span>
-                        <Star className="h-4 w-4 text-purple-500" />
+                        <Star className="h-4 w-4 text-gold-600" />
                       </div>
                     </button>
                   ))}
@@ -1123,14 +1123,14 @@ const Profile: React.FC = () => {
                   {leaderboard.topGame.map((user, idx) => (
                     <button
                       key={user._id}
-                      className="w-full flex items-center px-4 py-3 mb-2 rounded-xl border border-gray-200 dark:border-gray-600 hover:bg-green-50 dark:hover:bg-green-900/20 hover:border-green-300 dark:hover:border-green-500 transition-all duration-200 cursor-pointer group shadow-sm hover:shadow-md"
+                      className="w-full flex items-center px-4 py-3 mb-2 rounded-xl border border-gray-200 dark:border-ink-600 hover:bg-green-50 dark:hover:bg-green-900/20 hover:border-green-300 dark:hover:border-green-500 transition-all duration-200 cursor-pointer group shadow-sm hover:shadow-md"
                       onClick={() => navigate(`/profile/${user.username}`)}
                     >
                       <div className="flex items-center gap-3 flex-1">
                         <div className={`
                           w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm
                           ${idx === 0 ? 'bg-yellow-100 text-yellow-800 border-2 border-yellow-400 dark:bg-yellow-800/50 dark:text-yellow-300 dark:border-yellow-500' : 
-                            idx === 1 ? 'bg-gray-100 text-gray-800 border-2 border-gray-400 dark:bg-gray-800/50 dark:text-gray-300 dark:border-gray-500' : 
+                            idx === 1 ? 'bg-gray-100 text-gray-800 border-2 border-gray-400 dark:bg-ink-800/50 dark:text-gray-300 dark:border-gray-500' : 
                             idx === 2 ? 'bg-orange-100 text-orange-800 border-2 border-orange-400 dark:bg-orange-800/50 dark:text-orange-300 dark:border-orange-500' : 
                             'bg-green-200 text-green-800 border border-green-400 dark:bg-green-800/50 dark:text-green-300 dark:border-green-500'}
                         `}>
@@ -1170,7 +1170,7 @@ const Profile: React.FC = () => {
                     <button
                       key={user._id}
                       onClick={() => navigate(`/profile/${user.username}`)}
-                      className="w-full flex items-center justify-between p-2 bg-white/60 dark:bg-gray-800/40 rounded-lg hover:bg-white/80 dark:hover:bg-gray-700/60 transition-all duration-200 group hover:shadow-sm border border-red-200/30 dark:border-red-600/20"
+                      className="w-full flex items-center justify-between p-2 bg-white/60 dark:bg-ink-800/40 rounded-lg hover:bg-white/80 dark:hover:bg-gray-700/60 transition-all duration-200 group hover:shadow-sm border border-red-200/30 dark:border-red-600/20"
                     >
                       <div className="flex items-center gap-3 flex-1">
                         <div className={`
@@ -1211,14 +1211,14 @@ const Profile: React.FC = () => {
             {/* Enhanced Interactive Dashboard */}
             <div className="mb-8">
               <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
-                <TrendingUp className="h-6 w-6 mr-2 text-blue-600 dark:text-blue-400" />
+                <TrendingUp className="h-6 w-6 mr-2 text-gold-700 dark:text-gold-400" />
                 Performance Dashboard
               </h3>
               
               {/* Main Stats Grid with Animations */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
                 {/* Problems Solved Card */}
-                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                <div className="bg-white dark:bg-ink-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-ink-600 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center space-x-2">
                       <div className="p-2 bg-green-200 dark:bg-green-800/40 rounded-lg">
@@ -1266,11 +1266,11 @@ const Profile: React.FC = () => {
                 </div>
 
                 {/* Accuracy Card */}
-                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                <div className="bg-white dark:bg-ink-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-ink-600 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center space-x-2">
-                      <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                        <Target className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                      <div className="p-2 bg-gold-100 dark:bg-gold-900/30 rounded-lg">
+                        <Target className="h-6 w-6 text-gold-700 dark:text-gold-400" />
                       </div>
                       <h4 className="text-lg font-semibold text-gray-900 dark:text-white">Accuracy</h4>
                     </div>
@@ -1279,7 +1279,7 @@ const Profile: React.FC = () => {
                     <ProgressCircle 
                       percentage={profile.stats.accuracy || 0} 
                       size={120}
-                      color="#3B82F6"
+                      color="#F5C518"
                       label="Success Rate"
                     />
                   </div>
@@ -1300,20 +1300,20 @@ const Profile: React.FC = () => {
                 </div>
 
                 {/* Rapid Fire Rating Card */}
-                <div className="bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 rounded-xl shadow-lg p-6 border border-purple-200 dark:border-purple-800 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                <div className="bg-gradient-to-br from-gold-50 to-gold-50 dark:from-gold-900/20 dark:to-gold-900/20 rounded-xl shadow-lg p-6 border border-gold-200 dark:border-gold-700 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center space-x-2">
-                      <div className="p-2 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-lg shadow-lg">
+                      <div className="p-2 bg-gradient-to-br from-gold-500 to-gold-500 rounded-lg shadow-lg">
                         <Zap className="h-6 w-6 text-white" />
                       </div>
                       <h4 className="text-lg font-semibold text-gray-900 dark:text-white">Rapid Fire Rating</h4>
                     </div>
-                    <div className="px-3 py-1 bg-gradient-to-r from-purple-500 to-indigo-500 text-white text-xs font-bold rounded-full uppercase tracking-wide">
+                    <div className="px-3 py-1 bg-gradient-to-r from-gold-500 to-gold-500 text-black text-xs font-bold rounded-full uppercase tracking-wide">
                       MCQ
                     </div>
                   </div>
                   <div className="text-center">
-                    <div className="text-4xl font-bold bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent mb-2">
+                    <div className="text-4xl font-bold bg-gradient-to-r from-gold-500 to-gold-500 bg-clip-text text-transparent mb-2">
                       <AnimatedCounter end={profile.ratings.rapidFireRating} />
                     </div>
                     <div className="text-sm text-gray-600 dark:text-gray-400 mb-4">
@@ -1330,11 +1330,11 @@ const Profile: React.FC = () => {
                 </div>
 
                 {/* Recent Activity */}
-                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                <div className="bg-white dark:bg-ink-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-ink-600 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center space-x-2">
-                      <div className="p-2 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg">
-                        <Activity className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+                      <div className="p-2 bg-gold-100 dark:bg-gold-900/30 rounded-lg">
+                        <Activity className="h-6 w-6 text-gold-700 dark:text-gold-400" />
                       </div>
                       <h4 className="text-lg font-semibold text-gray-900 dark:text-white">Weekly Activity</h4>
                     </div>
@@ -1352,7 +1352,7 @@ const Profile: React.FC = () => {
                     ]} />
                   </div>
                   <div className="text-center">
-                    <div className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+                    <div className="text-2xl font-bold text-gold-700 dark:text-gold-400">
                       <AnimatedCounter end={Math.min(profile.stats.totalSubmissions, 50) || Math.floor(Math.random() * 30) + 5} />
                     </div>
                     <p className="text-sm text-gray-600 dark:text-gray-400">Submissions this week</p>
@@ -1360,17 +1360,17 @@ const Profile: React.FC = () => {
                 </div>
 
                 {/* Contest Rating Detailed */}
-                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                <div className="bg-white dark:bg-ink-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-ink-600 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center space-x-2">
-                      <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
-                        <Trophy className="h-6 w-6 text-purple-600 dark:text-purple-400" />
+                      <div className="p-2 bg-gold-100 dark:bg-gold-900/30 rounded-lg">
+                        <Trophy className="h-6 w-6 text-gold-700 dark:text-gold-400" />
                       </div>
                       <h4 className="text-lg font-semibold text-gray-900 dark:text-white">Contest Rating</h4>
                     </div>
                   </div>
                   <div className="text-center">
-                    <div className="text-3xl font-bold text-purple-600 dark:text-purple-400 mb-2">
+                    <div className="text-3xl font-bold text-gold-700 dark:text-gold-400 mb-2">
                       <AnimatedCounter end={profile.ratings?.contestRating || 1200} />
                     </div>
                     <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">Current Rating</p>
@@ -1383,7 +1383,7 @@ const Profile: React.FC = () => {
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600 dark:text-gray-400">Best Rank</span>
-                        <span className="font-semibold text-purple-600 dark:text-purple-400">
+                        <span className="font-semibold text-gold-700 dark:text-gold-400">
                           {(() => {
                             if (!profile.contestHistory || profile.contestHistory.length === 0) return 'N/A';
                             // Filter out ranks that are 0 or less
@@ -1398,7 +1398,7 @@ const Profile: React.FC = () => {
                 </div>
 
                 {/* Game Rating Detailed */}
-                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                <div className="bg-white dark:bg-ink-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-ink-600 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center space-x-2">
                       <div className="p-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg">
@@ -1441,7 +1441,7 @@ const Profile: React.FC = () => {
                   {profile.recentActivities.slice(0, 5).map((activity, index) => (
                     <div key={index} className="flex items-center justify-between py-2 border-b border-gray-100">
                       <div className="flex items-center">
-                        <Activity className="h-4 w-4 text-blue-500 mr-3" />
+                        <Activity className="h-4 w-4 text-gold-600 mr-3" />
                         <div>
                           <p className="text-sm font-medium text-gray-900">{activity.message}</p>
                           <p className="text-xs text-gray-500">{activity.type}</p>
@@ -1479,7 +1479,7 @@ const Profile: React.FC = () => {
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-2">
                         <div 
-                          className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                          className="bg-gold-500 h-2 rounded-full transition-all duration-300"
                           style={{ width: `${(topic.solved / topic.total) * 100}%` }}
                         ></div>
                       </div>
@@ -1521,7 +1521,7 @@ const Profile: React.FC = () => {
                   {profile.submissions.slice(Math.max(0,profile.submissions.length-5),profile.submissions.length).reverse().map((submission, index) => (
                     <div key={index} className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg">
                       <div className="flex items-center">
-                        <Code className="h-4 w-4 text-blue-500 mr-3" />
+                        <Code className="h-4 w-4 text-gold-600 mr-3" />
                         <div>
                           <span className="font-medium text-gray-900">{submission.language}</span>
                           <div className="text-xs text-gray-500">
@@ -1619,7 +1619,7 @@ const Profile: React.FC = () => {
                             <div className="text-sm text-gray-600">Rank #{contest.rank}</div>
                           </div>
                           <div className="text-right">
-                            <div className="font-medium text-blue-600">{contest.score} pts</div>
+                            <div className="font-medium text-gold-700">{contest.score} pts</div>
                             <div className="text-xs text-gray-500">
                               {new Date(contest.date).toLocaleDateString()}
                             </div>

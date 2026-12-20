@@ -61,7 +61,12 @@ router.get('/domain/:domain', authenticateToken, async (req, res) => {
     ]);
 
     console.log('✅ Retrieved domain questions:', questions.length);
-    res.json(questions);
+    if (req.user.role === 'admin') return res.json(questions);
+    // Non-admins must never receive the answer key
+    res.json(questions.map(({ explanation, options = [], ...q }) => ({
+      ...q,
+      options: options.map(({ isCorrect, ...o }) => o)
+    })));
 
   } catch (error) {
     console.error('❌ Get domain MCQ questions error:', error);

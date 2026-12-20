@@ -98,8 +98,10 @@ const updateContestStatusesAndRatings = async () => {
     }
 
     // Find contests that just ended and need rating updates
+    // (GET /api/contests may already have flipped the stored status to "ended" without finalizing ratings,
+    //  so key off ratingsFinalized rather than status === "ongoing")
     const endingContests = await Contest.find({
-      status: "ongoing",
+      ratingsFinalized: { $ne: true },
       endTime: { $lte: now },
     }).populate("participants.user");
 
@@ -132,10 +134,8 @@ const updateContestStatusesAndRatings = async () => {
         const user = await User.findById(participant.user._id);
         
         if (user) {
-          // Update contest rating
           const oldRating = user.ratings.contestRating || 1200;
           const newRating = Math.max(800, oldRating + ratingChanges[i]); // Minimum 800 rating
-          user.ratings.contestRating = newRating;
 
           // Ensure contestHistory array exists
           if (!Array.isArray(user.contestHistory)) {
@@ -148,6 +148,8 @@ const updateContestStatusesAndRatings = async () => {
           );
 
           if (!alreadyExists) {
+            // Apply the rating change only once per contest
+            user.ratings.contestRating = newRating;
             user.contestHistory.push({
               contest: contest._id,
               rank: participant.rank,
@@ -180,7 +182,7 @@ const updateContestStatusesAndRatings = async () => {
     // Finally, update all ended contests status
     const endedContests = await Contest.updateMany(
       {
-        status: "ongoing",
+        ratingsFinalized: { $ne: true },
         endTime: { $lte: now },
       },
       { status: "ended", ratingsFinalized: true },

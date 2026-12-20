@@ -95,9 +95,31 @@ const getRandomQuestions = async () => {
 };
 
 // Create random rapid fire match
-router.post('/random', authenticateToken, async (req, res) => {
+// Serialise random matchmaking (single-process) so two simultaneous requests pair up instead of
+// each creating its own waiting game.
+let randomMatchQueue = Promise.resolve();
+router.post('/random', authenticateToken, (req, res) => {
+  const run = randomMatchQueue.then(() => randomMatchHandler(req, res)).catch((e) => {
+    console.error('❌ Rapid fire matchmaking queue error:', e);
+    if (!res.headersSent) res.status(500).json({ message: 'Failed to create rapid fire match' });
+  });
+  randomMatchQueue = run;
+});
+
+const randomMatchHandler = async (req, res) => {
   try {
     console.log('🎯 Creating random rapid fire match for user:', req.user.id);
+
+    // Expire abandoned games so players aren't stuck in them forever (or matched into a dead lobby)
+    const now = Date.now();
+    await RapidFireGame.updateMany(
+      { status: 'waiting', createdAt: { $lt: new Date(now - 10 * 60 * 1000) } },
+      { $set: { status: 'cancelled' } }
+    );
+    await RapidFireGame.updateMany(
+      { status: 'ongoing', startTime: { $lt: new Date(now - 5 * 60 * 1000) } },
+      { $set: { status: 'abandoned' } }
+    );
 
     // Check if user is already in a game
     const existingGame = await RapidFireGame.findOne({
@@ -113,6 +135,7 @@ router.post('/random', authenticateToken, async (req, res) => {
     // Look for waiting games
     let game = await RapidFireGame.findOne({
       status: 'waiting',
+      gameMode: 'random', // never drop a random match into someone's private friend room
       'players.1': { $exists: false } // Less than 2 players
     }).populate('players.user', 'username profile.avatar ratings.rapidFireRating');
 
@@ -190,9 +213,12 @@ router.post('/random', authenticateToken, async (req, res) => {
 
   } catch (error) {
     console.error('❌ Random rapid fire match error:', error);
+    if (/No active questions/.test(error?.message || '')) {
+      return res.status(503).json({ message: 'No Rapid Fire questions are available yet. Ask an admin to add MCQ questions.' });
+    }
     res.status(500).json({ message: 'Failed to create rapid fire match' });
   }
-});
+};
 
 // Create rapid fire room
 router.post('/room', authenticateToken, async (req, res) => {
@@ -233,6 +259,9 @@ router.post('/room', authenticateToken, async (req, res) => {
 
   } catch (error) {
     console.error('❌ Rapid fire room creation error:', error);
+    if (/No active questions/.test(error?.message || '')) {
+      return res.status(503).json({ message: 'No Rapid Fire questions are available yet. Ask an admin to add MCQ questions.' });
+    }
     res.status(500).json({ message: 'Failed to create rapid fire room' });
   }
 });
@@ -288,6 +317,22 @@ router.post('/room/:roomCode/join', authenticateToken, async (req, res) => {
   }
 });
 
+// Strip answer-revealing fields from populated questions so players can't read answers from the REST payload mid-game.
+const hideAnswers = (game, requester) => {
+  const obj = game.toObject ? game.toObject() : game;
+  if (obj.status === 'finished' || requester?.role === 'admin') return obj;
+  obj.questionSet = (obj.questionSet || []).map((q) => {
+    if (!q || typeof q !== 'object') return q;
+    const { explanation, ...rest } = q;
+    return { ...rest, options: (q.options || []).map(({ isCorrect, ...o }) => o) };
+  });
+  obj.players = (obj.players || []).map((p) => ({
+    ...p,
+    answers: (p.answers || []).map(({ isCorrect, ...a }) => a)
+  }));
+  return obj;
+};
+
 // Get rapid fire game by ID
 router.get('/:gameId', authenticateToken, async (req, res) => {
   try {
@@ -303,7 +348,7 @@ router.get('/:gameId', authenticateToken, async (req, res) => {
     }
 
     console.log('✅ Retrieved rapid fire game:', game._id);
-    res.json(game);
+    res.json(hideAnswers(game, req.user));
 
   } catch (error) {
     console.error('❌ Get rapid fire game error:', error);
@@ -656,7 +701,7 @@ router.get('/game/:gameId', authenticateToken, async (req, res) => {
     }
 
     console.log('✅ Retrieved rapid fire game:', game._id, 'Status:', game.status);
-    res.json(game);
+    res.json(hideAnswers(game, req.user));
 
   } catch (error) {
     console.error('❌ Get rapid fire game error:', error);

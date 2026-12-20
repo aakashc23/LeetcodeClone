@@ -246,7 +246,7 @@ const ConsoleOutput = forwardRef<HTMLDivElement, ConsoleOutputProps>(({
               {/* Empty state - Please run the code */}
               {!running && !submitting && !runResult && !submissionResult && (
                 <div className="text-center py-8">
-                  <div className="bg-gray-100 dark:bg-gray-700 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-4">
+                  <div className="bg-gray-100 dark:bg-ink-700 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-4">
                     <Code className="h-6 w-6 text-gray-400" />
                   </div>
                   <h4 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">You must run your code first</h4>
@@ -515,13 +515,13 @@ export default ConsoleOutput;
 //                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 //                           <div>
 //                             <div className="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1">Input:</div>
-//                             <pre className="bg-white dark:bg-ink-800 p-3 rounded border border-gray-200 dark:border-gray-600 text-sm font-mono text-gray-800 dark:text-gray-200 overflow-x-auto">
+//                             <pre className="bg-white dark:bg-ink-800 p-3 rounded border border-gray-200 dark:border-ink-600 text-sm font-mono text-gray-800 dark:text-gray-200 overflow-x-auto">
 //                               {testCase.input}
 //                             </pre>
 //                           </div>
 //                           <div>
 //                             <div className="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1">Expected Output:</div>
-//                             <pre className="bg-white dark:bg-ink-800 p-3 rounded border border-gray-200 dark:border-gray-600 text-sm font-mono text-gray-800 dark:text-gray-200 overflow-x-auto">
+//                             <pre className="bg-white dark:bg-ink-800 p-3 rounded border border-gray-200 dark:border-ink-600 text-sm font-mono text-gray-800 dark:text-gray-200 overflow-x-auto">
 //                               {testCase.output}
 //                             </pre>
 //                           </div>
@@ -772,7 +772,7 @@ export default ConsoleOutput;
 //               </div>
 
 //               <div className="text-center py-6">
-//                 <div className="bg-gray-100 dark:bg-gray-700 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
+//                 <div className="bg-gray-100 dark:bg-ink-700 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
 //                   <Code className="h-6 w-6 text-gray-400" />
 //                 </div>
 //                 <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-1">Ready to test?</h4>
@@ -784,7 +784,7 @@ export default ConsoleOutput;
 //           {/* Empty state when no test cases */}
 //           {!runResult && !submissionResult && !running && !submitting && publicTestCases.length === 0 && (
 //             <div className="text-center py-12">
-//               <div className="bg-gray-100 dark:bg-gray-700 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+//               <div className="bg-gray-100 dark:bg-ink-700 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
 //                 <Code className="h-8 w-8 text-gray-400" />
 //               </div>
 //               <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">Ready to test your code?</h3>

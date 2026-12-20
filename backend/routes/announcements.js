@@ -60,6 +60,7 @@ router.post("/", authenticateToken, requireAdmin, async (req, res) => {
     res.status(201).json(announcement)
   } catch (error) {
     console.error("❌ Create announcement error:", error)
+    if (error.name === "ValidationError") return res.status(400).json({ message: error.message })
     console.error("📊 Error details:", {
       name: error.name,
       message: error.message,
@@ -86,6 +87,7 @@ router.get("/:id", async (req, res) => {
     res.json(announcement)
   } catch (error) {
     console.error("❌ Error fetching announcement:", error)
+    if (error.name === "CastError") return res.status(404).json({ message: "Announcement not found" })
     res.status(500).json({ message: "Server error" })
   }
 })
@@ -111,6 +113,7 @@ router.put("/:id", authenticateToken, requireAdmin, async (req, res) => {
     res.json(announcement)
   } catch (error) {
     console.error("❌ Update announcement error:", error)
+    if (error.name === "ValidationError" || error.name === "CastError") return res.status(400).json({ message: error.message })
     console.error("📊 Error details:", {
       name: error.name,
       message: error.message,

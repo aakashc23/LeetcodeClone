@@ -657,7 +657,7 @@ const ProblemDetail: React.FC = () => {
         duration: 7000,
         style: {
           borderRadius: "10px",
-          background: "#1f2937",
+          background: "#0A0A0A",
           color: "#fff",
         },
       });
@@ -1167,7 +1167,17 @@ const ProblemDetail: React.FC = () => {
     }
   }
 
+  // Normalise backend status strings (e.g. "accepted", "wrong") to display labels
+  const formatStatus = (status: string) => {
+    const k = String(status || "").trim().toLowerCase()
+    if (k === "accepted" || k === "success") return "Accepted"
+    if (k === "wrong" || k === "wrong answer" || k === "failed") return "Wrong Answer"
+    if (!k) return ""
+    return k.replace(/\b\w/g, (c) => c.toUpperCase())
+  }
+
   const getStatusColor = (status: string) => {
+    status = formatStatus(status)
     switch (status) {
       case "Accepted":
       case "Success":
@@ -1179,11 +1189,12 @@ const ProblemDetail: React.FC = () => {
       case "Error":
         return "text-red-600 dark:text-red-400"
       default:
-        return "text-gray-600 dark:text-gray-400"
+        return "text-amber-600 dark:text-amber-400"
     }
   }
 
   const getStatusIcon = (status: string) => {
+    status = formatStatus(status)
     switch (status) {
       case "Accepted":
       case "Success":
@@ -1195,7 +1206,7 @@ const ProblemDetail: React.FC = () => {
       case "Error":
         return <XCircle className="h-4 w-4 text-red-600 dark:text-red-400" />
       default:
-        return <Clock className="h-4 w-4 text-gray-600 dark:text-gray-400" />
+        return <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
     }
   }
 
@@ -1345,7 +1356,7 @@ const ProblemDetail: React.FC = () => {
               {selectedSubmission && (
                 <div className="mt-3 p-3 bg-gold-50 dark:bg-gold-500/10 border border-gold-300 dark:border-gold-500/30 rounded-lg">
                   <p className="text-gold-800 dark:text-gold-400 text-sm">
-                    📝 Viewing code from submission: {selectedSubmission.status} (
+                    📝 Viewing code from submission: {formatStatus(selectedSubmission.status)} (
                     {new Date(selectedSubmission.date).toLocaleDateString()})
                   </p>
                 </div>
@@ -2187,7 +2198,7 @@ const ProblemDetail: React.FC = () => {
                       : "border-transparent text-gray-700 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600"
                   }`}
                 >
-                  <span>{submission.status}</span>
+                  <span>{formatStatus(submission.status)}</span>
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
@@ -2238,7 +2249,7 @@ const ProblemDetail: React.FC = () => {
 
                 <h3 className="text-lg font-semibold mb-2 text-gray-900 dark:text-gray-100">Constraints</h3>
                 <div 
-                className="bg-gray-100 dark:bg-ink-800 p-4 rounded-lg border border-gray-200 dark:border-ink-600 shadow-sm mb-6"
+                className="bg-gray-100 dark:bg-ink-800 p-4 rounded-lg border border-gray-200 dark:border-ink-600 shadow-sm mb-6 whitespace-pre-line"
                 dangerouslySetInnerHTML={{ __html: problem.constraints }} />
 
                 <h3 className="text-lg font-semibold mb-2 text-gray-900 dark:text-gray-100 mt-6">Tags</h3>
@@ -2323,7 +2334,7 @@ const ProblemDetail: React.FC = () => {
                               <div className="flex items-center space-x-2">
                                 {getStatusIcon(activeSubmission.status)}
                                 <span className={`font-semibold text-lg ${getStatusColor(activeSubmission.status)}`}>
-                                  {activeSubmission.status}
+                                  {formatStatus(activeSubmission.status)}
                                 </span>
                               </div>
                               <div className="flex items-center space-x-4 text-sm text-gray-600 dark:text-gray-400">
@@ -2365,7 +2376,7 @@ const ProblemDetail: React.FC = () => {
                               <div className="flex items-center space-x-2">
                                 {getStatusIcon(submission.status)}
                                 <span className={`font-semibold text-lg ${getStatusColor(submission.status)}`}>
-                                  {submission.status}
+                                  {formatStatus(submission.status)}
                                 </span>
                               </div>
                               <span className="text-sm text-gray-600 dark:text-gray-400">
@@ -2377,10 +2388,6 @@ const ProblemDetail: React.FC = () => {
                                 <Clock className="h-4 w-4 mr-1 opacity-70" /> Runtime:{" "}
                                 <span className="ml-1 font-medium">{submission.runtime}ms</span>
                           </div>
-                              <div className="flex items-center">
-                                <Clock className="h-4 w-4 mr-1 opacity-70" /> Runtime:{" "}
-                                <span className="ml-1 font-medium">{submission.runtime}ms</span>
-                              </div>
                               <div className="flex items-center">
                                 <Memory className="h-4 w-4 mr-1 opacity-70" /> Memory:{" "}
                                 <span className="ml-1 font-medium">{submission.memory}MB</span>
@@ -2779,7 +2786,7 @@ const ProblemDetail: React.FC = () => {
             {selectedSubmission && (
               <div className="mt-3 p-3 bg-gold-50 dark:bg-gold-500/10 border border-gold-300 dark:border-gold-500/30 rounded-lg">
                 <p className="text-gold-800 dark:text-gold-400 text-sm">
-                  📝 Viewing code from submission: {selectedSubmission.status} (
+                  📝 Viewing code from submission: {formatStatus(selectedSubmission.status)} (
                   {new Date(selectedSubmission.date).toLocaleDateString()})
                 </p>
               </div>

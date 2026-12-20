@@ -18,7 +18,7 @@ export const Confetti: React.FC<ConfettiProps> = ({ show, onComplete }) => {
 
   useEffect(() => {
     if (show) {
-      const colors = ['bg-yellow-400', 'bg-red-400', 'bg-blue-400', 'bg-green-400', 'bg-purple-400', 'bg-pink-400', 'bg-indigo-400', 'bg-orange-400'];
+      const colors = ['bg-yellow-400', 'bg-red-400', 'bg-gold-400', 'bg-green-400', 'bg-gold-400', 'bg-gold-400', 'bg-gold-400', 'bg-orange-400'];
       const newParticles = Array.from({ length: 50 }, (_, i) => ({
         id: i,
         left: Math.random() * 100,

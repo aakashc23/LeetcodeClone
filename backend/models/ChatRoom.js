@@ -17,6 +17,7 @@ const chatRoomSchema = new mongoose.Schema(
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     lastActivity: { type: Date, default: Date.now },
     messageCount: { type: Number, default: 0 },
+    isDemo: { type: Boolean, default: false },
   },
   { timestamps: true },
 )

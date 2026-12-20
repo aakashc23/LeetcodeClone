@@ -173,13 +173,16 @@ router.get('/search', async (req, res) => {
       return res.status(400).json({ message: 'Search query is required' });
     }
 
-    const searchTerm = q.trim();
+    const searchTerm = String(q).trim();
     const query = { isPublished: true, visibility: 'public' };
+    // Escape regex metacharacters so searches like "C++" or "(" don't throw
+    const safeTerm = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-    // Create search conditions for title, description, and serial number
+    // Create search conditions for title, description, tags and serial number
     const searchConditions = [
-      { title: { $regex: searchTerm, $options: 'i' } },
-      { description: { $regex: searchTerm, $options: 'i' } }
+      { title: { $regex: safeTerm, $options: 'i' } },
+      { description: { $regex: safeTerm, $options: 'i' } },
+      { tags: { $regex: safeTerm, $options: 'i' } }
     ];
 
     // Check if search term is a number (for serial number search)
@@ -371,6 +374,9 @@ router.get('/:id', async (req, res) => {
   console.log('🆔 Problem ID:', req.params.id);
   
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: 'Problem not found' });
+    }
     const problem = await Problem.findById(req.params.id)
       .populate('createdBy', 'username');
 
@@ -396,6 +402,14 @@ router.get('/:id', async (req, res) => {
     res.status(500).json({ message: 'Server error', error: error.message });
   }
 });
+
+// Map a failed Judge0 execution to a descriptive status label
+function failureStatus(j0) {
+  if (j0.serviceUnavailable) return 'Service Unavailable';
+  if (j0.statusId === 5) return 'Time Limit Exceeded';
+  if (j0.statusId === 6 || j0.error === 'Unsupported language') return 'Compilation Error';
+  return j0.statusId ? 'Runtime Error' : 'Compilation Error';
+}
 
 // Run code (test with public test cases only)
 router.post('/:id/run', authenticateToken, async (req, res) => {
@@ -426,8 +440,9 @@ router.post('/:id/run', authenticateToken, async (req, res) => {
     
     if (!judge0Response.success) {
       console.log('❌ Judge0 execution failed:', judge0Response.error);
-      return res.status(400).json({
-        status: 'Compilation Error',
+      return res.status(judge0Response.serviceUnavailable ? 503 : 400).json({
+        status: failureStatus(judge0Response),
+        message: judge0Response.serviceUnavailable ? judge0Response.error : undefined,
         error: judge0Response.error,
         testResults: judge0Response.testResults || []
       });
@@ -478,8 +493,9 @@ router.post('/:id/submit', authenticateToken, async (req, res) => {
     
     if (!judge0Response.success) {
       console.log('❌ Judge0 execution failed:', judge0Response.error);
-      return res.status(400).json({
-        status: 'Compilation Error',
+      return res.status(judge0Response.serviceUnavailable ? 503 : 400).json({
+        status: failureStatus(judge0Response),
+        message: judge0Response.serviceUnavailable ? judge0Response.error : undefined,
         error: judge0Response.error,
         passedTests: 0,
         totalTests: problem.testCases.length
@@ -645,8 +661,10 @@ async function executeCodeWithJudge0(code, language, testCases, isRun = false) {
         // Handle direct response with results
         const actualOutput = result.stdout ? result.stdout.trim() : '';
         const expectedOutput = testCase.output.trim();
-        const hasError = result.stderr || result.compile_output;
         const statusId = result.status?.id || result.status_id || 3; // Default to accepted if no status
+        // Judge0 reports failures through the status id (5 = TLE, 6 = compile error, 7+ = runtime/internal).
+        // stderr / compile_output can be non-empty on a successful run (warnings, JVM notices), so don't use them alone.
+        const hasError = statusId >= 5;
         const passed = !hasError && actualOutput === expectedOutput && statusId === 3;
 
         testResults.push({
@@ -661,11 +679,12 @@ async function executeCodeWithJudge0(code, language, testCases, isRun = false) {
         });
 
         // If compilation error or runtime error, break early
-        if (hasError || statusId === 6 || statusId === 5) { // Compilation Error or Time Limit Exceeded
+        if (hasError) { // Compilation Error or Time Limit Exceeded
           console.log('❌ Compilation/Runtime error:', result.stderr || result.compile_output);
           return { 
             success: false, 
             error: result.stderr || result.compile_output || 'Compilation/Runtime Error',
+            statusId,
             testResults 
           };
         }
@@ -673,6 +692,16 @@ async function executeCodeWithJudge0(code, language, testCases, isRun = false) {
       } catch (error) {
         console.error(`❌ Judge0 execution error for test case ${i + 1}:`, error.message);
         
+        // The local "simulation" fallback marks code as correct without running it,
+        // so it is opt-in only (ALLOW_LOCAL_SIMULATION=true). Otherwise report an outage.
+        if (process.env.ALLOW_LOCAL_SIMULATION !== 'true') {
+          return {
+            success: false,
+            error: 'Code execution service is temporarily unavailable. Please try again in a moment.',
+            serviceUnavailable: true,
+            testResults
+          };
+        }
         // ✅ IMPROVED FALLBACK: Use smarter local execution
         console.log('🔄 Falling back to smart local execution');
         try {

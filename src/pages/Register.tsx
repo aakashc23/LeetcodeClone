@@ -126,7 +126,7 @@ const StarField: React.FC = () => {
       <div
         className="absolute top-1/4 right-1/4 w-64 h-64 rounded-full opacity-10"
         style={{
-          background: 'radial-gradient(circle, rgba(147, 51, 234, 0.3) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, rgba(161, 98, 7, 0.3) 0%, transparent 70%)',
           animation: 'spin 30s linear infinite',
         }}
       />

@@ -450,10 +450,10 @@ const SmartCodeEditor: React.FC<SmartCodeEditorProps> = ({
   return (
     <div className="relative">
       {/* Top bar with Run/Submit buttons */}
-      <div className="w-full h-14 bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-2 rounded-t-md" style={{ minHeight: '56px' }}>
+      <div className="w-full h-14 bg-gray-100 dark:bg-ink-800 flex items-center justify-center mb-2 rounded-t-md" style={{ minHeight: '56px' }}>
         <div className="flex items-center justify-center gap-6">
           <button
-            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-lg shadow transition-all duration-150"
+            className="bg-gold-500 hover:bg-gold-400 text-black font-semibold px-6 py-2 rounded-lg shadow transition-all duration-150"
             style={{ marginRight: '12px' }}
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('runCode'))}
@@ -477,7 +477,7 @@ const SmartCodeEditor: React.FC<SmartCodeEditorProps> = ({
         className={`
           w-full h-96 p-4 border border-gray-300 rounded-b-md 
           font-mono text-sm resize-none
-          focus:ring-2 focus:ring-blue-500 focus:border-transparent
+          focus:ring-2 focus:ring-gold-500 focus:border-transparent
           ${className}
         `}
         style={{
@@ -511,7 +511,7 @@ const SmartCodeEditor: React.FC<SmartCodeEditorProps> = ({
             <div
               key={index}
               className={`p-3 cursor-pointer border-b border-gray-100 last:border-b-0 ${
-                index === selectedSuggestion ? 'bg-blue-50 border-blue-200' : 'hover:bg-gray-50'
+                index === selectedSuggestion ? 'bg-gold-50 border-gold-200' : 'hover:bg-gray-50'
               }`}
               onClick={() => insertSuggestion(suggestion)}
             >

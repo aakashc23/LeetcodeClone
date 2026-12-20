@@ -94,7 +94,7 @@ const LightThemeBackground: React.FC = () => {
             cx={Math.random() * 1920}
             cy={Math.random() * 1080}
             r={Math.random() * 8 + 2}
-            fill={['#f59e0b', '#ef4444', '#10b981', '#3b82f6', '#8b5cf6'][Math.floor(Math.random() * 5)]}
+            fill={['#f59e0b', '#ef4444', '#10b981', '#FACC15', '#FDE047'][Math.floor(Math.random() * 5)]}
             opacity="0.1"
           >
             <animateTransform
@@ -137,7 +137,7 @@ const LightThemeBackground: React.FC = () => {
 
 // Background component that only depends on dark mode
 const LoginBackground: React.FC<{ isDark: boolean }> = ({ isDark }) => (
-  <div className="absolute inset-0 w-full h-full z-0 bg-white dark:bg-gray-900">
+  <div className="absolute inset-0 w-full h-full z-0 bg-white dark:bg-ink-900">
     {isDark ? <Galaxy /> : <LightThemeBackground />}
   </div>
 );
@@ -344,7 +344,7 @@ const Login: React.FC = () => {
                   type="button"
                   onClick={() => window.location.href = `${API_URL}/auth/google`}
                   sound="interaction.confirm"
-                  className="w-full flex justify-center py-3 px-4 border border-gray-300 dark:border-ink-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-200 bg-white/90 dark:bg-gray-900/90 hover:bg-gray-50 dark:hover:bg-gray-800/90 transition-all duration-200 backdrop-blur-sm transform hover:scale-105 active:scale-95"
+                  className="w-full flex justify-center py-3 px-4 border border-gray-300 dark:border-ink-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-200 bg-white/90 dark:bg-ink-900/90 hover:bg-gray-50 dark:hover:bg-gray-800/90 transition-all duration-200 backdrop-blur-sm transform hover:scale-105 active:scale-95"
                 >
                   <svg className="h-5 w-5 mr-2" viewBox="0 0 48 48">
                     <g>
@@ -363,10 +363,10 @@ const Login: React.FC = () => {
             <div className="mt-6">
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-gray-300 dark:border-gray-700" />
+                  <div className="w-full border-t border-gray-300 dark:border-ink-600" />
                 </div>
                 <div className="relative flex justify-center text-sm">
-                  <span className="px-2 bg-white/90 dark:bg-gray-800/90 text-gray-500 dark:text-gray-300 backdrop-blur-sm">New to CodeThrone?</span>
+                  <span className="px-2 bg-white/90 dark:bg-ink-800/90 text-gray-500 dark:text-gray-300 backdrop-blur-sm">New to CodeThrone?</span>
                 </div>
               </div>
 

@@ -238,14 +238,14 @@ const EditDocumentTab: React.FC<EditDocumentTabProps> = ({ documentId, onBack })
       case 'Beginner': return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 border-green-200 dark:border-green-800';
       case 'Intermediate': return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 border-yellow-200 dark:border-yellow-800';
       case 'Advanced': return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200 border-red-200 dark:border-red-800';
-      default: return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200 border-gray-200 dark:border-gray-600';
+      default: return 'bg-gray-100 text-gray-800 dark:bg-ink-700 dark:text-gray-200 border-gray-200 dark:border-ink-600';
     }
   };
 
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gold-500"></div>
       </div>
     );
   }
@@ -278,7 +278,7 @@ const EditDocumentTab: React.FC<EditDocumentTabProps> = ({ documentId, onBack })
             onClick={() => setPreviewMode(!previewMode)}
             className={`px-4 py-2 rounded-lg border transition-colors ${
               previewMode
-                ? 'bg-blue-600 border-blue-600 text-white'
+                ? 'bg-gold-500 border-gold-500 text-black'
                 : isDark
                   ? 'border-gray-600 text-gray-300 hover:bg-gray-700'
                   : 'border-gray-300 text-gray-700 hover:bg-gray-50'
@@ -329,7 +329,7 @@ const EditDocumentTab: React.FC<EditDocumentTabProps> = ({ documentId, onBack })
                 isDark
                   ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
                   : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
-              } focus:ring-2 focus:ring-blue-500 focus:border-blue-500`}
+              } focus:ring-2 focus:ring-gold-500 focus:border-gold-500`}
             />
           </div>
 
@@ -347,7 +347,7 @@ const EditDocumentTab: React.FC<EditDocumentTabProps> = ({ documentId, onBack })
                 isDark
                   ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
                   : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
-              } focus:ring-2 focus:ring-blue-500 focus:border-blue-500`}
+              } focus:ring-2 focus:ring-gold-500 focus:border-gold-500`}
             />
           </div>
 
@@ -384,7 +384,7 @@ const EditDocumentTab: React.FC<EditDocumentTabProps> = ({ documentId, onBack })
                           );
                         case 'codeBlock':
                           return (
-                            <pre key={index} className="bg-gray-100 dark:bg-gray-800 p-4 rounded-lg overflow-x-auto">
+                            <pre key={index} className="bg-gray-100 dark:bg-ink-800 p-4 rounded-lg overflow-x-auto">
                               <code>{block.content}</code>
                             </pre>
                           );
@@ -437,7 +437,7 @@ const EditDocumentTab: React.FC<EditDocumentTabProps> = ({ documentId, onBack })
                     isDark
                       ? 'bg-gray-700 border-gray-600 text-white'
                       : 'bg-white border-gray-300 text-gray-900'
-                  } focus:ring-2 focus:ring-blue-500 focus:border-blue-500`}
+                  } focus:ring-2 focus:ring-gold-500 focus:border-gold-500`}
                 >
                   <option value="">Select a subject</option>
                   {(subjects || []).map((subject) => (
@@ -489,11 +489,11 @@ const EditDocumentTab: React.FC<EditDocumentTabProps> = ({ documentId, onBack })
                         isDark
                           ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
                           : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
-                      } focus:ring-2 focus:ring-blue-500 focus:border-blue-500`}
+                      } focus:ring-2 focus:ring-gold-500 focus:border-gold-500`}
                     />
                     <button
                       onClick={addTag}
-                      className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                      className="px-3 py-2 bg-gold-500 text-black rounded-lg hover:bg-gold-400 transition-colors"
                     >
                       <Plus className="h-4 w-4" />
                     </button>
@@ -504,13 +504,13 @@ const EditDocumentTab: React.FC<EditDocumentTabProps> = ({ documentId, onBack })
                       {formData.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 text-sm rounded-full"
+                          className="inline-flex items-center gap-1 px-2 py-1 bg-gold-100 text-gold-800 dark:bg-gold-900 dark:text-gold-200 text-sm rounded-full"
                         >
                           <Tag className="h-3 w-3" />
                           {tag}
                           <button
                             onClick={() => removeTag(tag)}
-                            className="p-0.5 hover:bg-blue-200 dark:hover:bg-blue-800 rounded-full"
+                            className="p-0.5 hover:bg-gold-200 dark:hover:bg-gold-400 rounded-full"
                           >
                             <X className="h-3 w-3" />
                           </button>
@@ -522,13 +522,13 @@ const EditDocumentTab: React.FC<EditDocumentTabProps> = ({ documentId, onBack })
               </div>
 
               {/* Publishing Options */}
-              <div className="space-y-3 pt-4 border-t border-gray-200 dark:border-gray-700">
+              <div className="space-y-3 pt-4 border-t border-gray-200 dark:border-ink-600">
                 <label className="flex items-center gap-3">
                   <input
                     type="checkbox"
                     checked={formData.isPublished}
                     onChange={(e) => handleInputChange('isPublished', e.target.checked)}
-                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                    className="w-4 h-4 text-gold-700 bg-gray-100 border-gray-300 rounded focus:ring-gold-500 dark:focus:ring-gold-500 dark:ring-offset-gray-800 focus:ring-2 dark:bg-ink-700 dark:border-ink-600"
                   />
                   <span className="text-sm text-gray-700 dark:text-gray-300">
                     Published
@@ -540,7 +540,7 @@ const EditDocumentTab: React.FC<EditDocumentTabProps> = ({ documentId, onBack })
                     type="checkbox"
                     checked={formData.isFeatured}
                     onChange={(e) => handleInputChange('isFeatured', e.target.checked)}
-                    className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                    className="w-4 h-4 text-gold-700 bg-gray-100 border-gray-300 rounded focus:ring-gold-500 dark:focus:ring-gold-500 dark:ring-offset-gray-800 focus:ring-2 dark:bg-ink-700 dark:border-ink-600"
                   />
                   <span className="text-sm text-gray-700 dark:text-gray-300 flex items-center gap-1">
                     <Star className="h-3 w-3" />
@@ -559,7 +559,7 @@ const EditDocumentTab: React.FC<EditDocumentTabProps> = ({ documentId, onBack })
               <button
                 onClick={() => handleUpdate()}
                 disabled={saving}
-                className={`w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2`}
+                className={`w-full px-4 py-2 bg-gold-500 text-black rounded-lg hover:bg-gold-400 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2`}
               >
                 {saving ? (
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>

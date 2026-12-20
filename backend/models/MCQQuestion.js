@@ -69,6 +69,9 @@ const mcqQuestionSchema = new mongoose.Schema({
     default: 0
   },
 
+  // Demo-data marker (set only by services/demoData.js; removeDemoData deletes just these)
+  isDemo: { type: Boolean, default: false },
+
   // Status
   isActive: {
     type: Boolean,

@@ -41,12 +41,12 @@ const SubmissionCalendar: React.FC<SubmissionCalendarProps> = ({ submissions }) 
   // Get color class based on intensity (GitHub style)
   const getIntensityColor = (intensity: number) => {
     switch (intensity) {
-      case 0: return 'bg-gray-100 dark:bg-gray-800 border-gray-200 dark:border-gray-700';
+      case 0: return 'bg-gray-100 dark:bg-ink-800 border-gray-200 dark:border-ink-600';
       case 1: return 'bg-green-300 dark:bg-green-400/30 border-green-400 dark:border-green-400/50';
       case 2: return 'bg-green-400 dark:bg-green-300/40 border-green-500 dark:border-green-300/70';
       case 3: return 'bg-green-500 dark:bg-green-300/50 border-green-600 dark:border-green-300/90';
       case 4: return 'bg-green-600 dark:bg-green-200/60 border-green-700 dark:border-green-200/100';
-      default: return 'bg-gray-100 dark:bg-gray-800 border-gray-200 dark:border-gray-700';
+      default: return 'bg-gray-100 dark:bg-ink-800 border-gray-200 dark:border-ink-600';
     }
   };
 
@@ -143,7 +143,7 @@ const SubmissionCalendar: React.FC<SubmissionCalendarProps> = ({ submissions }) 
   }, [submissions]);
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+    <div className="bg-white dark:bg-ink-900 rounded-lg p-6 border border-gray-200 dark:border-ink-600">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div>
@@ -158,10 +158,10 @@ const SubmissionCalendar: React.FC<SubmissionCalendarProps> = ({ submissions }) 
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(Number(e.target.value))}
-              className="appearance-none bg-transparent border border-gray-300 dark:border-gray-600 rounded px-3 py-1 pr-8 focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 dark:text-gray-100"
+              className="appearance-none bg-transparent border border-gray-300 dark:border-ink-600 rounded px-3 py-1 pr-8 focus:outline-none focus:ring-2 focus:ring-gold-500 text-gray-900 dark:text-gray-100"
             >
               {availableYears.map(year => (
-                <option key={year} value={year} className="bg-white dark:bg-gray-800">
+                <option key={year} value={year} className="bg-white dark:bg-ink-800">
                   {year}
                 </option>
               ))}

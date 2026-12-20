@@ -149,20 +149,20 @@ const InterviewRoom: React.FC<{ socket: Socket }> = ({ socket }) => {
     if (m.screen) m.stopScreen(); else await m.startScreen()
   }
   const btn = "inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
-  const ctrl = (active: boolean) => `${btn} ${active ? "bg-blue-600 text-white hover:bg-blue-700" : "bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600"}`
-  const card = "rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800"
+  const ctrl = (active: boolean) => `${btn} ${active ? "bg-gold-500 text-black hover:bg-gold-400" : "bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-ink-700 dark:text-gray-100 dark:hover:bg-gray-600"}`
+  const card = "rounded-xl border border-gray-200 bg-white p-6 dark:border-ink-600 dark:bg-ink-800"
 
   if (role === "none") {
     return (
       <div className="grid gap-4 md:grid-cols-2">
         <div className={card}>
-          <Users className="mb-2 h-8 w-8 text-purple-500" />
+          <Users className="mb-2 h-8 w-8 text-gold-600" />
           <h2 className="mb-1 text-lg font-semibold text-gray-900 dark:text-white">I'm the interviewer</h2>
           <p className="mb-4 text-sm text-gray-600 dark:text-gray-300">Create a room and share the code. You'll see every candidate's screen live — whichever platform they use for the interview.</p>
-          <button onClick={createRoom} className={`${btn} bg-purple-600 text-white hover:bg-purple-700`}>Create room</button>
+          <button onClick={createRoom} className={`${btn} bg-gold-500 text-black hover:bg-gold-400`}>Create room</button>
         </div>
         <form onSubmit={joinRoom} className={card}>
-          <MonitorUp className="mb-2 h-8 w-8 text-blue-500" />
+          <MonitorUp className="mb-2 h-8 w-8 text-gold-600" />
           <h2 className="mb-1 text-lg font-semibold text-gray-900 dark:text-white">I'm a candidate</h2>
           <p className="mb-4 text-sm text-gray-600 dark:text-gray-300">Enter the room code. You'll be asked to share your screen (and optionally camera/mic). Only the interviewer sees it.</p>
           <input
@@ -170,9 +170,9 @@ const InterviewRoom: React.FC<{ socket: Socket }> = ({ socket }) => {
             onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
             maxLength={6}
             placeholder="ROOM CODE"
-            className="mb-3 w-full rounded border border-gray-300 bg-white px-3 py-2 font-mono tracking-widest dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+            className="mb-3 w-full rounded border border-gray-300 bg-white px-3 py-2 font-mono tracking-widest dark:border-ink-600 dark:bg-ink-700 dark:text-white"
           />
-          <button disabled={joinCode.trim().length < 4} className={`${btn} bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50`}>Join &amp; share screen</button>
+          <button disabled={joinCode.trim().length < 4} className={`${btn} bg-gold-500 text-black hover:bg-gold-400 disabled:opacity-50`}>Join &amp; share screen</button>
         </form>
         {error && <p className="text-sm text-red-500 md:col-span-2" role="alert">{error}</p>}
       </div>
@@ -242,7 +242,7 @@ const InterviewRoom: React.FC<{ socket: Socket }> = ({ socket }) => {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {candidates.map((c) => (
-            <div key={c.socketId} className="rounded-xl border border-gray-200 bg-white p-2 dark:border-gray-700 dark:bg-gray-800">
+            <div key={c.socketId} className="rounded-xl border border-gray-200 bg-white p-2 dark:border-ink-600 dark:bg-ink-800">
               <div className="relative">
                 <VideoTile stream={c.media.screen} contain className="aspect-video" placeholder={c.state === "connected" ? "Not sharing a screen" : "Connecting…"} />
                 {c.media.camera && <VideoTile stream={c.media.camera} className="absolute bottom-2 right-2 h-20 w-32 border border-white/30" />}

@@ -5,7 +5,7 @@ import axios from 'axios';
 import { useTheme } from '../contexts/ThemeContext';
 import { showError } from '../utils/toast';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { API_URL } from '../config/api';
 
 interface LeaderboardEntry {
   _id: string;
@@ -132,7 +132,7 @@ const GameLeaderboard: React.FC = () => {
       <div className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-100'} p-4 sm:p-6 lg:p-8`}>
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-center min-h-[400px]">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gold-500"></div>
             <span className="ml-4 text-lg text-gray-600 dark:text-gray-400">Loading leaderboard...</span>
           </div>
         </div>
@@ -149,7 +149,7 @@ const GameLeaderboard: React.FC = () => {
               <p className="text-lg text-red-600 dark:text-red-400 mb-4">{error}</p>
               <button 
                 onClick={fetchLeaderboard}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="px-4 py-2 bg-gold-500 text-black rounded-lg hover:bg-gold-400 transition-colors"
               >
                 Try Again
               </button>
@@ -209,8 +209,8 @@ const GameLeaderboard: React.FC = () => {
               }}
               className={`w-full pl-10 pr-10 py-2 rounded-lg border ${
                 isDark 
-                  ? 'bg-gray-800 border-gray-700 text-white placeholder-gray-500 focus:border-blue-500 focus:ring-1 focus:ring-blue-500' 
-                  : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500 focus:border-blue-500 focus:ring-1 focus:ring-blue-500'
+                  ? 'bg-gray-800 border-gray-700 text-white placeholder-gray-500 focus:border-gold-500 focus:ring-1 focus:ring-gold-500' 
+                  : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500 focus:border-gold-500 focus:ring-1 focus:ring-gold-500'
               } shadow-sm`}
             />
             {searchTerm && (
@@ -238,7 +238,7 @@ const GameLeaderboard: React.FC = () => {
         {/* Current User Rank */}
         {userRank && (
           <div className={`mb-6 rounded-lg overflow-hidden border ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} shadow-md`}>
-            <div className={`px-4 py-3 ${isDark ? 'bg-blue-900/30' : 'bg-blue-50'}`}>
+            <div className={`px-4 py-3 ${isDark ? 'bg-gold-900/30' : 'bg-gold-50'}`}>
               <h2 className={`font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>Your Ranking</h2>
             </div>
             <div className="p-4">
@@ -266,7 +266,7 @@ const GameLeaderboard: React.FC = () => {
 
         {/* Leaderboard */}
         <div className={`rounded-lg overflow-hidden border ${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} shadow-md`}>
-          <div className={`px-6 py-3 ${isDark ? 'bg-gradient-to-r from-blue-900 to-indigo-900 text-white' : 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white'}`}>
+          <div className={`px-6 py-3 ${isDark ? 'bg-gradient-to-r from-gold-900 to-gold-900 text-white' : 'bg-gradient-to-r from-gold-500 to-gold-500 text-white'}`}>
             <h2 className="text-lg font-semibold flex items-center">
               <Trophy className="h-5 w-5 mr-2" />
               Rankings
@@ -319,10 +319,10 @@ const GameLeaderboard: React.FC = () => {
                               <img
                                 src={user.avatar}
                                 alt={user.username}
-                                className="h-10 w-10 rounded-full object-cover border-2 border-gray-200 dark:border-gray-700"
+                                className="h-10 w-10 rounded-full object-cover border-2 border-gray-200 dark:border-ink-600"
                               />
                             ) : (
-                              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center border-2 border-gray-200 dark:border-gray-700">
+                              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-gold-400 to-gold-500 flex items-center justify-center border-2 border-gray-200 dark:border-ink-600">
                                 <span className="font-bold text-white">
                                   {user.username.charAt(0).toUpperCase()}
                                 </span>
@@ -335,7 +335,7 @@ const GameLeaderboard: React.FC = () => {
                             </div>
                             <div className="text-xs text-gray-500">
                               {userRank && user._id === userRank._id && (
-                                <span className="text-blue-500 font-medium">You</span>
+                                <span className="text-gold-600 font-medium">You</span>
                               )}
                             </div>
                           </div>
@@ -370,7 +370,7 @@ const GameLeaderboard: React.FC = () => {
                       
                       <td className="px-4 py-3 text-right whitespace-nowrap">
                         <span className={`font-bold ${
-                          isDark ? 'text-blue-400' : 'text-blue-600'
+                          isDark ? 'text-gold-400' : 'text-gold-700'
                         }`}>
                           {user.ratings.gameRating}
                         </span>

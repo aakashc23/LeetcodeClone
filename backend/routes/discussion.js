@@ -67,6 +67,9 @@ router.get('/', async (req, res) => {
 // GET discussion by ID
 router.get('/:id', async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: 'Discussion not found' });
+    }
     const discussion = await Discussion.findById(req.params.id)
       .populate('author', 'username')
       .populate('comments.author', 'username')
@@ -85,7 +88,15 @@ router.get('/:id', async (req, res) => {
 // POST create discussion
 router.post('/', authenticateToken, async (req, res) => {
   try {
-    const body = { ...req.body };
+    // Whitelist client-controllable fields (no votes/comments/isPinned/isLocked injection)
+    const body = {};
+    for (const k of ['title', 'content', 'tags']) {
+      if (req.body[k] !== undefined) body[k] = req.body[k];
+    }
+    body.problem = req.body.problem;
+    if (req.user.role === 'admin') {
+      for (const k of ['isPinned', 'isLocked']) if (req.body[k] !== undefined) body[k] = req.body[k];
+    }
     if (body.problem !== undefined && body.problem !== null && body.problem !== '') {
       if (!mongoose.Types.ObjectId.isValid(body.problem) || !(await Problem.exists({ _id: body.problem }))) {
         return res.status(400).json({ message: 'Invalid problem' });
@@ -104,6 +115,7 @@ router.post('/', authenticateToken, async (req, res) => {
 
     res.status(201).json(discussion);
   } catch (error) {
+    if (error.name === 'ValidationError') return res.status(400).json({ message: error.message });
     res.status(500).json({ message: 'Server error', error: error.message });
   }
 });
@@ -121,6 +133,9 @@ router.post('/:id/comments', authenticateToken, async (req, res) => {
       return res.status(403).json({ message: 'Discussion is locked' });
     }
 
+    if (typeof req.body.content !== 'string' || !req.body.content.trim()) {
+      return res.status(400).json({ message: 'Comment content is required' });
+    }
     const comment = {
       content: req.body.content,
       author: req.user._id,

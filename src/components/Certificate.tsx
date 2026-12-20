@@ -122,14 +122,14 @@ const Certificate: React.FC<CertificateProps> = ({ certificateData, onDownload }
         : 'bg-white border-gray-200 text-gray-900'
     } shadow-2xl`}>
       <div className="text-center mb-6">
-        <div className="inline-block p-6 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg text-white mb-4">
+        <div className="inline-block p-6 bg-gradient-to-r from-gold-500 to-gold-500 rounded-lg text-black mb-4">
           <h2 className="text-2xl font-bold mb-2">🎉 Congratulations! 🎉</h2>
           <p className="text-lg">You've completed 100% of {certificateData.company} problems!</p>
         </div>
       </div>
 
       {/* Certificate Preview */}
-      <div className={`bg-gradient-to-br from-blue-500 to-purple-600 p-8 rounded-lg text-white mb-6 ${
+      <div className={`bg-gradient-to-br from-gold-500 to-gold-500 p-8 rounded-lg text-white mb-6 ${
         isDark ? 'shadow-gray-700' : 'shadow-gray-300'
       } shadow-lg`}>
         <div className="border-4 border-white p-6 rounded-lg bg-white/10 backdrop-blur-sm">
@@ -173,8 +173,8 @@ const Certificate: React.FC<CertificateProps> = ({ certificateData, onDownload }
           onClick={downloadAsPNG}
           className={`inline-flex items-center px-6 py-3 rounded-lg font-semibold text-lg transition-all duration-300 ${
             isDark
-              ? 'bg-blue-600 hover:bg-blue-700 text-white'
-              : 'bg-blue-600 hover:bg-blue-700 text-white'
+              ? 'bg-gold-500 hover:bg-gold-400 text-black'
+              : 'bg-gold-500 hover:bg-gold-400 text-black'
           } shadow-lg hover:shadow-xl transform hover:scale-105`}
         >
           <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">

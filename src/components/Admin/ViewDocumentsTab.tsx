@@ -85,7 +85,7 @@ const ViewDocumentsTab: React.FC<ViewDocumentsTabProps> = () => {
     name: '',
     description: '',
     icon: '📚',
-    color: '#3B82F6'
+    color: '#F5C518'
   });
 
   // Fetch subjects
@@ -148,7 +148,7 @@ const ViewDocumentsTab: React.FC<ViewDocumentsTabProps> = () => {
           name: '',
           description: '',
           icon: '📚',
-          color: '#3B82F6'
+          color: '#F5C518'
         });
         alert('Subject created successfully!');
       }
@@ -190,7 +190,7 @@ const ViewDocumentsTab: React.FC<ViewDocumentsTabProps> = () => {
       case 'Beginner': return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
       case 'Intermediate': return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200';
       case 'Advanced': return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
-      default: return 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200';
+      default: return 'bg-gray-100 text-gray-800 dark:bg-ink-700 dark:text-gray-200';
     }
   };
 
@@ -215,7 +215,7 @@ const ViewDocumentsTab: React.FC<ViewDocumentsTabProps> = () => {
         
         <button
           onClick={() => setShowCreateSubject(true)}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
+          className="bg-gold-500 hover:bg-gold-400 text-black px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
         >
           <Plus className="h-4 w-4" />
           Add Subject
@@ -232,8 +232,8 @@ const ViewDocumentsTab: React.FC<ViewDocumentsTabProps> = () => {
               key={subject._id}
               className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
                 selectedSubject === subject._id
-                  ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20'
-                  : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'
+                  ? 'border-gold-500 bg-gold-50 dark:bg-gold-900/20'
+                  : 'border-gray-200 dark:border-ink-600 hover:border-gray-300 dark:hover:border-gray-600'
               }`}
               onClick={() => setSelectedSubject(selectedSubject === subject._id ? 'all' : subject._id)}
             >
@@ -272,7 +272,7 @@ const ViewDocumentsTab: React.FC<ViewDocumentsTabProps> = () => {
                   isDark
                     ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
                     : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
-                } focus:ring-2 focus:ring-blue-500 focus:border-blue-500`}
+                } focus:ring-2 focus:ring-gold-500 focus:border-gold-500`}
               />
             </div>
           </div>
@@ -285,7 +285,7 @@ const ViewDocumentsTab: React.FC<ViewDocumentsTabProps> = () => {
               isDark
                 ? 'bg-gray-700 border-gray-600 text-white'
                 : 'bg-white border-gray-300 text-gray-900'
-            } focus:ring-2 focus:ring-blue-500 focus:border-blue-500`}
+            } focus:ring-2 focus:ring-gold-500 focus:border-gold-500`}
           >
             <option value="all">All Difficulties</option>
             <option value="Beginner">Beginner</option>
@@ -302,7 +302,7 @@ const ViewDocumentsTab: React.FC<ViewDocumentsTabProps> = () => {
                 isDark
                   ? 'bg-gray-700 border-gray-600 text-white'
                   : 'bg-white border-gray-300 text-gray-900'
-              } focus:ring-2 focus:ring-blue-500 focus:border-blue-500`}
+              } focus:ring-2 focus:ring-gold-500 focus:border-gold-500`}
             >
               <option value="createdAt">Created Date</option>
               <option value="updatedAt">Updated Date</option>
@@ -338,7 +338,7 @@ const ViewDocumentsTab: React.FC<ViewDocumentsTabProps> = () => {
       {/* Documents Display */}
       {loading ? (
         <div className="flex items-center justify-center py-12">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gold-500"></div>
           <span className="ml-3 text-gray-600 dark:text-gray-400">Loading documents...</span>
         </div>
       ) : (
@@ -382,7 +382,7 @@ const ViewDocumentsTab: React.FC<ViewDocumentsTabProps> = () => {
                       {document.tags.slice(0, 3).map((tag) => (
                         <span
                           key={tag}
-                          className="px-2 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 
+                          className="px-2 py-1 bg-gold-100 text-gold-800 dark:bg-gold-900 dark:text-gold-200 
                             text-xs rounded-full"
                         >
                           #{tag}
@@ -417,7 +417,7 @@ const ViewDocumentsTab: React.FC<ViewDocumentsTabProps> = () => {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center justify-between pt-3 border-t border-gray-200 dark:border-gray-700">
+                  <div className="flex items-center justify-between pt-3 border-t border-gray-200 dark:border-ink-600">
                     <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                       <User className="h-3 w-3" />
                       {document.createdBy.username}
@@ -425,7 +425,7 @@ const ViewDocumentsTab: React.FC<ViewDocumentsTabProps> = () => {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => window.open(`/admin/document/${document._id}`, '_blank')}
-                        className="p-1 text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900 rounded"
+                        className="p-1 text-gold-700 hover:bg-gold-100 dark:hover:bg-gold-400 rounded"
                         title="View Document"
                       >
                         <Eye className="h-4 w-4" />
@@ -452,7 +452,7 @@ const ViewDocumentsTab: React.FC<ViewDocumentsTabProps> = () => {
           ) : (
             /* List View */
             <div className={`${isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'} rounded-lg border overflow-hidden`}>
-              <div className="divide-y divide-gray-200 dark:divide-gray-700">
+              <div className="divide-y divide-gray-200 dark:divide-ink-600">
                 {documents.map((document) => (
                   <div key={document._id} className="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
                     <div className="flex items-center justify-between">
@@ -495,7 +495,7 @@ const ViewDocumentsTab: React.FC<ViewDocumentsTabProps> = () => {
                       <div className="flex items-center gap-2 ml-4">
                         <button
                           onClick={() => window.open(`/admin/document/${document._id}`, '_blank')}
-                          className="p-2 text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-900 rounded"
+                          className="p-2 text-gold-700 hover:bg-gold-100 dark:hover:bg-gold-400 rounded"
                           title="View Document"
                         >
                           <Eye className="h-4 w-4" />
@@ -530,8 +530,8 @@ const ViewDocumentsTab: React.FC<ViewDocumentsTabProps> = () => {
                 disabled={currentPage === 1}
                 className={`px-3 py-2 rounded-lg ${
                   currentPage === 1
-                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed dark:bg-gray-700 dark:text-gray-500'
-                    : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600'
+                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed dark:bg-ink-700 dark:text-gray-500'
+                    : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 dark:bg-ink-700 dark:border-ink-600 dark:text-gray-300 dark:hover:bg-gray-600'
                 }`}
               >
                 Previous
@@ -546,8 +546,8 @@ const ViewDocumentsTab: React.FC<ViewDocumentsTabProps> = () => {
                 disabled={currentPage === totalPages}
                 className={`px-3 py-2 rounded-lg ${
                   currentPage === totalPages
-                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed dark:bg-gray-700 dark:text-gray-500'
-                    : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-600'
+                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed dark:bg-ink-700 dark:text-gray-500'
+                    : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 dark:bg-ink-700 dark:border-ink-600 dark:text-gray-300 dark:hover:bg-gray-600'
                 }`}
               >
                 Next
@@ -576,7 +576,7 @@ const ViewDocumentsTab: React.FC<ViewDocumentsTabProps> = () => {
                     isDark
                       ? 'bg-gray-700 border-gray-600 text-white'
                       : 'bg-white border-gray-300 text-gray-900'
-                  } focus:ring-2 focus:ring-blue-500 focus:border-blue-500`}
+                  } focus:ring-2 focus:ring-gold-500 focus:border-gold-500`}
                   placeholder="Enter subject name"
                 />
               </div>
@@ -593,7 +593,7 @@ const ViewDocumentsTab: React.FC<ViewDocumentsTabProps> = () => {
                     isDark
                       ? 'bg-gray-700 border-gray-600 text-white'
                       : 'bg-white border-gray-300 text-gray-900'
-                  } focus:ring-2 focus:ring-blue-500 focus:border-blue-500`}
+                  } focus:ring-2 focus:ring-gold-500 focus:border-gold-500`}
                   placeholder="Enter subject description"
                 />
               </div>
@@ -611,7 +611,7 @@ const ViewDocumentsTab: React.FC<ViewDocumentsTabProps> = () => {
                       isDark
                         ? 'bg-gray-700 border-gray-600 text-white'
                         : 'bg-white border-gray-300 text-gray-900'
-                    } focus:ring-2 focus:ring-blue-500 focus:border-blue-500`}
+                    } focus:ring-2 focus:ring-gold-500 focus:border-gold-500`}
                     placeholder="📚"
                   />
                 </div>
@@ -640,7 +640,7 @@ const ViewDocumentsTab: React.FC<ViewDocumentsTabProps> = () => {
               <button
                 onClick={handleCreateSubject}
                 disabled={!newSubject.name.trim()}
-                className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white px-4 py-2 rounded-lg"
+                className="bg-gold-500 hover:bg-gold-400 disabled:bg-gray-400 text-black px-4 py-2 rounded-lg"
               >
                 Create Subject
               </button>

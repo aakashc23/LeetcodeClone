@@ -11,6 +11,33 @@ const activeRapidFireGames = new Map();
 const GAME_DURATION = 120; // 120 seconds
 const TOTAL_QUESTIONS = 10;
 
+// Per-game async mutex: both players answer at nearly the same moment, and concurrent save() calls on the same
+// RapidFireGame document fail with a VersionError (the answer is lost). Serialising per game id avoids that.
+const gameLocks = new Map();
+const withGameLock = (gameId, fn) => {
+  const key = String(gameId);
+  const prev = gameLocks.get(key) || Promise.resolve();
+  const run = prev.catch(() => {}).then(fn);
+  const tail = run.catch(() => {});
+  gameLocks.set(key, tail);
+  tail.then(() => { if (gameLocks.get(key) === tail) gameLocks.delete(key); });
+  return run;
+};
+
+// Strip answer-revealing fields before a question is sent to a client (answers are revealed only via 'answer-result').
+const sanitizeQuestion = (q) => {
+  if (!q) return q;
+  const { explanation, correctAnswer, answer, correctOption, correctOptionIndex, ...rest } = q;
+  return {
+    ...rest,
+    options: (q.options || []).map((o) => {
+      const { isCorrect, explanation: _e, ...opt } = o || {};
+      return opt;
+    })
+  };
+};
+const sanitizeQuestions = (qs) => (qs || []).map(sanitizeQuestion);
+
 // BULLETPROOF helper function to fetch questions independently
 const fetchQuestionsForGame = async (questionIds) => {
   try {
@@ -71,7 +98,8 @@ const calculateEloRatingChange = (playerRating, opponentRating, result, kFactor 
 };
 
 // BULLETPROOF: End game function
-const endRapidFireGame = async (gameId, io) => {
+const endRapidFireGame = (gameId, io) => withGameLock(gameId, () => endRapidFireGameUnlocked(gameId, io));
+const endRapidFireGameUnlocked = async (gameId, io) => {
   try {
     console.log('🏁 BULLETPROOF: Ending rapid fire game:', gameId);
 
@@ -80,6 +108,17 @@ const endRapidFireGame = async (gameId, io) => {
 
     if (!game) {
       console.error('❌ Game not found for ending:', gameId);
+      return;
+    }
+
+    // Idempotency: the server timer, the 1s/2s sync intervals, both clients' timeout events and "all answered"
+    // can all end the same game. Only the first caller may finish it and apply ratings/stats.
+    const claimed = await RapidFireGame.findOneAndUpdate(
+      { _id: gameId, status: { $ne: 'finished' } },
+      { $set: { status: 'finished' } }
+    );
+    if (!claimed) {
+      console.log('ℹ️ Rapid fire game already finished, skipping duplicate end:', gameId);
       return;
     }
 
@@ -97,7 +136,7 @@ const endRapidFireGame = async (gameId, io) => {
       
       if (winners.length === 1) {
         game.winner = winners[0].user._id;
-        game.result = 'winner';
+        game.result = 'win';
       } else {
         game.result = 'draw';
       }
@@ -163,10 +202,22 @@ const endRapidFireGame = async (gameId, io) => {
         
         // Update recentGameForm for form tracking
         if (!player1User.recentGameForm) player1User.recentGameForm = [];
-        const gameResult = isDraw ? 'draw' : (player1.score > player2.score ? 'win' : 'loss');
+        const gameResult = isDraw ? 'D' : (player1.score > player2.score ? 'W' : 'L'); // User.recentGameForm enum is W/L/D
         player1User.recentGameForm.unshift({
           gameType: 'rapidfire',
           result: gameResult,
+          date: new Date(),
+          ratingChange: player1Change
+        });
+        if (!player1User.rapidFireHistory) player1User.rapidFireHistory = [];
+        player1User.rapidFireHistory.push({
+          opponent: player2.user._id,
+          result: isDraw ? 'draw' : (gameResult === 'W' ? 'win' : 'lose'),
+          ratingChange: player1Change,
+          score: player1.score,
+          correctAnswers: player1.correctAnswers || 0,
+          wrongAnswers: player1.wrongAnswers || 0,
+          totalQuestions: game.totalQuestions,
           date: new Date()
         });
         // Keep only last 10 games
@@ -206,10 +257,22 @@ const endRapidFireGame = async (gameId, io) => {
         
         // Update recentGameForm for form tracking
         if (!player2User.recentGameForm) player2User.recentGameForm = [];
-        const gameResult = isDraw ? 'draw' : (player2.score > player1.score ? 'win' : 'loss');
+        const gameResult = isDraw ? 'D' : (player2.score > player1.score ? 'W' : 'L'); // User.recentGameForm enum is W/L/D
         player2User.recentGameForm.unshift({
           gameType: 'rapidfire',
           result: gameResult,
+          date: new Date(),
+          ratingChange: player2Change
+        });
+        if (!player2User.rapidFireHistory) player2User.rapidFireHistory = [];
+        player2User.rapidFireHistory.push({
+          opponent: player1.user._id,
+          result: isDraw ? 'draw' : (gameResult === 'W' ? 'win' : 'lose'),
+          ratingChange: player2Change,
+          score: player2.score,
+          correctAnswers: player2.correctAnswers || 0,
+          wrongAnswers: player2.wrongAnswers || 0,
+          totalQuestions: game.totalQuestions,
           date: new Date()
         });
         // Keep only last 10 games
@@ -364,6 +427,12 @@ const setupRapidFireSocket = (io) => {
           return;
         }
 
+        // Only the players of a game may join its room (no spectating / question sniffing)
+        if (!gameData.players.some((p) => (p.user?._id || p.user).toString() === socket.userId)) {
+          socket.emit('error', { message: 'You are not part of this game' });
+          return;
+        }
+
         // Fetch questions
         const questions = await fetchQuestionsForGame(gameData.questionSet);
         
@@ -381,18 +450,21 @@ const setupRapidFireSocket = (io) => {
 
         console.log('🔗 BULLETPROOF: User joined rapid fire room:', `rapidfire-${gameId}`);
 
-        // Store questions in memory for this game session
-        activeRapidFireGames.set(gameId, {
-          questions: questions,
-          gameData: gameData,
-          startTime: new Date(),
-          timer: null
-        });
+        // Store questions in memory for this game session.
+        // A rejoin (page reload) must NOT replace a running game's state, otherwise its clock/timers are lost.
+        if (!activeRapidFireGames.has(gameId)) {
+          activeRapidFireGames.set(gameId, {
+            questions: questions,
+            gameData: gameData,
+            startTime: new Date(),
+            timer: null
+          });
+        }
 
         // Send initial game state to the connecting user
         socket.emit('rapidfire-game-state', {
           ...gameData,
-          questionSet: questions
+          questionSet: sanitizeQuestions(questions)
         });
 
         console.log('✅ BULLETPROOF: Rapid fire game state sent to user');
@@ -401,7 +473,7 @@ const setupRapidFireSocket = (io) => {
         socket.to(`rapidfire-${gameId}`).emit('rapidfire-player-joined', {
           game: {
             ...gameData,
-            questionSet: questions
+            questionSet: sanitizeQuestions(questions)
           },
           newPlayer: {
             user: {
@@ -414,14 +486,12 @@ const setupRapidFireSocket = (io) => {
         console.log('✅ BULLETPROOF: Player joined notification sent to other players');
 
         // If 2 players and game should start, start the 120-second timer
-        if (gameData.players.length === 2 && gameData.status === 'waiting') {
+        // Atomic claim so two simultaneous joins can't start the game (and its timers) twice
+        const startClaim = (gameData.players.length === 2 && gameData.status === 'waiting')
+          ? await RapidFireGame.findOneAndUpdate({ _id: gameId, status: 'waiting' }, { status: 'ongoing', startTime: new Date() })
+          : null;
+        if (startClaim) {
           console.log('🚀 BULLETPROOF: Starting rapid fire game with 2 players - 120 second timer');
-          
-          // Update game status in database
-          await RapidFireGame.findByIdAndUpdate(gameId, {
-            status: 'ongoing',
-            startTime: new Date()
-          });
 
           // Start 120-second game timer
           const gameTimer = setTimeout(async () => {
@@ -441,7 +511,7 @@ const setupRapidFireSocket = (io) => {
           // Emit game started event to all players
           io.to(`rapidfire-${gameId}`).emit('rapidfire-game-started', {
             ...gameData,
-            questionSet: questions,
+            questionSet: sanitizeQuestions(questions),
             status: 'ongoing',
             startTime: new Date(),
             duration: GAME_DURATION,
@@ -535,7 +605,7 @@ const setupRapidFireSocket = (io) => {
     });
 
     // BULLETPROOF: Submit answer - Independent user states
-    socket.on('submit-rapidfire-answer', async (data) => {
+    socket.on('submit-rapidfire-answer', (data) => withGameLock(data?.gameId, async () => {
       try {
         const { gameId, questionIndex, selectedOption } = data;
         console.log('📝 BULLETPROOF: Answer submitted:', { gameId, questionIndex, selectedOption, userId: socket.userId });
@@ -647,11 +717,11 @@ const setupRapidFireSocket = (io) => {
         if (player.questionsAnswered < TOTAL_QUESTIONS) {
           setTimeout(() => {
             const nextQuestionIndex = questionIndex + 1;
-            if (nextQuestionIndex < TOTAL_QUESTIONS && gameState && gameState.questions[nextQuestionIndex]) {
+            if (nextQuestionIndex < TOTAL_QUESTIONS && gameState && activeRapidFireGames.get(gameId) === gameState && gameState.questions[nextQuestionIndex]) {
               // Emit next question to the specific player who answered
               socket.emit('rapidfire-next-question', {
                 questionIndex: nextQuestionIndex,
-                question: gameState.questions[nextQuestionIndex],
+                question: sanitizeQuestion(gameState.questions[nextQuestionIndex]),
                 timeRemaining: Math.max(0, GAME_DURATION - Math.floor((Date.now() - gameState.startTime.getTime()) / 1000))
               });
               console.log(`🚀 BULLETPROOF: Sending next question ${nextQuestionIndex} to player ${socket.userId}`);
@@ -697,17 +767,17 @@ const setupRapidFireSocket = (io) => {
           if (gameState.updateTimer) {
             clearInterval(gameState.updateTimer);
           }
-          await endRapidFireGame(gameId, io);
+          await endRapidFireGameUnlocked(gameId, io);
         }
 
       } catch (error) {
         console.error('❌ BULLETPROOF: Error in submit-rapidfire-answer:', error);
         socket.emit('error', { message: 'Failed to submit answer' });
       }
-    });
+    }));
 
     // BULLETPROOF: Skip question handler
-    socket.on('skip-rapidfire-question', async (data) => {
+    socket.on('skip-rapidfire-question', (data) => withGameLock(data?.gameId, async () => {
       try {
         const { gameId, questionIndex } = data;
         console.log('⏭️ BULLETPROOF: Question skipped:', { gameId, questionIndex, userId: socket.userId });
@@ -798,11 +868,11 @@ const setupRapidFireSocket = (io) => {
         if (player.questionsAnswered < TOTAL_QUESTIONS) {
           setTimeout(() => {
             const nextQuestionIndex = questionIndex + 1;
-            if (nextQuestionIndex < TOTAL_QUESTIONS && gameState && gameState.questions[nextQuestionIndex]) {
+            if (nextQuestionIndex < TOTAL_QUESTIONS && gameState && activeRapidFireGames.get(gameId) === gameState && gameState.questions[nextQuestionIndex]) {
               // Emit next question to the specific player who skipped
               socket.emit('rapidfire-next-question', {
                 questionIndex: nextQuestionIndex,
-                question: gameState.questions[nextQuestionIndex],
+                question: sanitizeQuestion(gameState.questions[nextQuestionIndex]),
                 timeRemaining: Math.max(0, GAME_DURATION - Math.floor((Date.now() - gameState.startTime.getTime()) / 1000))
               });
               console.log(`🚀 BULLETPROOF: Sending next question ${nextQuestionIndex} to player ${socket.userId} after skip`);
@@ -848,14 +918,14 @@ const setupRapidFireSocket = (io) => {
           if (gameState.updateTimer) {
             clearInterval(gameState.updateTimer);
           }
-          await endRapidFireGame(gameId, io);
+          await endRapidFireGameUnlocked(gameId, io);
         }
 
       } catch (error) {
         console.error('❌ BULLETPROOF: Error in skip-rapidfire-question:', error);
         socket.emit('error', { message: 'Failed to skip question' });
       }
-    });
+    }));
 
     // CRITICAL FIX: Handle frontend timeout event
     socket.on('rapidfire-game-timeout', async (gameId) => {
@@ -863,6 +933,12 @@ const setupRapidFireSocket = (io) => {
         console.log('⏰ CRITICAL: Frontend reported game timeout for game:', gameId);
         
         if (gameId) {
+          // Only a player of this game, and only once the clock has really run out (small tolerance)
+          const g = await RapidFireGame.findById(gameId).select('players status startTime');
+          if (!g || g.status !== 'ongoing' || !g.players.some((p) => p.user.toString() === socket.userId)) return;
+          const st = activeRapidFireGames.get(gameId)?.startTime || g.startTime;
+          if (st && Date.now() - new Date(st).getTime() < (GAME_DURATION - 3) * 1000) return;
+
           // Clean up any existing timers
           const gameState = activeRapidFireGames.get(gameId);
           if (gameState) {

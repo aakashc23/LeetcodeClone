@@ -3,6 +3,25 @@ import User from "../models/User.js"
 import jwt from 'jsonwebtoken'
 import { makeJudge0Request } from "../services/judge0Service.js"
 
+// Never send answers (reference solutions / editorial / hidden tests) to players while a game is live
+const finishingGames = new Set()
+// First caller wins the right to finish a game (leave / disconnect of both players / timeout / solve can race).
+const claimFinish = (id) => {
+  id = String(id)
+  if (finishingGames.has(id)) return false
+  finishingGames.add(id)
+  setTimeout(() => finishingGames.delete(id), 15000)
+  return true
+}
+const sanitizeProblem = (problem) => {
+  if (!problem) return problem
+  const obj = problem.toObject ? problem.toObject() : { ...problem }
+  delete obj.referenceSolution
+  delete obj.editorial
+  if (Array.isArray(obj.testCases)) obj.testCases = obj.testCases.filter((tc) => tc.isPublic)
+  return obj
+}
+
 export const setupGameSocket = (io) => {
   console.log("🎮 Setting up game socket handlers...")
 
@@ -28,6 +47,11 @@ export const setupGameSocket = (io) => {
         const decoded = jwt.verify(token, process.env.JWT_SECRET)
         console.log("🔑 Token decoded successfully:", { userId: decoded.userId, username: decoded.username })
         
+        // The claimed userId must be the token's owner (otherwise a socket could hijack another user's game connection)
+        if (String(decoded.userId) !== String(userId)) {
+          return next(new Error("Invalid authentication"))
+        }
+
         // Fetch user data from database
         const user = await User.findById(userId).select('username ratings')
         if (!user) {
@@ -93,6 +117,14 @@ socket.on("disconnect", async (reason) => {
   const graceTime = (isTransportError || isPingTimeout) ? 5000 : 0
   
   const handleDisconnectCleanup = async () => {
+    try {
+      await runDisconnectCleanup()
+    } catch (error) {
+      // Runs from a setTimeout: an uncaught error here would crash the whole server
+      console.error("❌ Disconnect cleanup error:", error)
+    }
+  }
+  const runDisconnectCleanup = async () => {
     // Check if user has reconnected with a new socket during grace period
     const currentSocket = activeConnections.get(socket.userId)
     if (currentSocket && currentSocket.id !== socket.id) {
@@ -122,6 +154,7 @@ socket.on("disconnect", async (reason) => {
     console.log(`🎮 Found game ${game._id} with status: ${game.status}`)
 
     if (game.status === "ongoing") {
+      if (!claimFinish(game._id)) return // the other player's cleanup / a submission is already finishing this game
       const leavingPlayer = game.players.find((p) => p.user._id.toString() === socket.userId)
       const opponentPlayer = game.players.find((p) => p.user._id.toString() !== socket.userId)
 
@@ -194,7 +227,7 @@ socket.on("disconnect", async (reason) => {
           .populate("players.user", "username ratings")
           .populate("problem")
         
-        io.to(game._id.toString()).emit("game-state", updatedGame)
+        io.to(game._id.toString()).emit("game-state", { ...updatedGame.toObject(), problem: sanitizeProblem(updatedGame.problem) })
         console.log(`📡 Updated game state sent to remaining players`)
       }
     }
@@ -226,13 +259,18 @@ socket.on("join-game", async (gameId) => {
       return
     }
 
+    // Check if user is already in the game
+    const isPlayerInGame = game.players.some((p) => p.user._id.toString() === socket.userId)
+    if (!isPlayerInGame && (game.players.length >= 2 || game.status !== "waiting")) {
+      // Not a participant of a full/started game: no spectating (would leak the problem and live events)
+      socket.emit("error", { message: "You are not part of this game" })
+      return
+    }
+
     // Join the Socket.IO room
     socket.join(gameId)
     console.log(`✅ User ${socket.userId} joined Socket.IO room: ${gameId}`)
 
-    // Check if user is already in the game
-    const isPlayerInGame = game.players.some((p) => p.user._id.toString() === socket.userId)
-    
     if (!isPlayerInGame && game.players.length < 2 && game.status === "waiting") {
       // Add player to the game
       game.players.push({
@@ -249,7 +287,7 @@ socket.on("join-game", async (gameId) => {
         console.log("🚀 Game starting with 2 players!")
         game.status = "ongoing",
         game.players.forEach((p) => {
-          p.status = 'ongoing'
+          p.status = 'playing'
         })
         game.startTime = new Date()
       }
@@ -262,10 +300,7 @@ socket.on("join-game", async (gameId) => {
     // Send initial game state to the joining user
     const gameResponse = {
       ...game.toObject(),
-      problem: {
-        ...game.problem.toObject(),
-        testCases: game.problem.testCases.filter((tc) => tc.isPublic),
-      },
+      problem: sanitizeProblem(game.problem),
     }
     
     socket.emit("game-state", gameResponse)
@@ -315,6 +350,7 @@ socket.on("leave-game", async (gameId) => {
     }
 
     if (game.status === "ongoing") {
+      if (!claimFinish(game._id)) return
       console.log(`⚠️ User ${socket.userId} left ongoing game ${game._id}`)
       const opponentPlayer = game.players.find((p) => p.user.toString() !== socket.userId)
 
@@ -395,7 +431,7 @@ socket.on("leave-game", async (gameId) => {
         const updatedGame = await Game.findById(game._id)
           .populate("players.user", "username ratings")
           .populate("problem")
-        io.to(game._id.toString()).emit("game-state", updatedGame)
+        io.to(game._id.toString()).emit("game-state", { ...updatedGame.toObject(), problem: sanitizeProblem(updatedGame.problem) })
       }
     }
 
@@ -413,6 +449,7 @@ socket.on("leave-game", async (gameId) => {
     // Handle code submission
     socket.on("submit-code", async (data) => {
       console.log("📝 Code submission received from user:", socket.userId)
+      let lockedGameId = null
 
       try {
         const { gameId, code, language } = data
@@ -452,6 +489,24 @@ socket.on("leave-game", async (gameId) => {
 
         console.log("📊 Test results:", passedTests, "/", totalTests, "passed")
         
+        // The game may have been decided (opponent solved first / left / timed out) while tests were running:
+        // re-check so ratings & stats are applied exactly once
+        const latest = await Game.findById(gameId).select("status")
+        if (!latest || latest.status !== "ongoing") {
+          socket.emit("submission-error", { message: "Game is not active" })
+          return
+        }
+
+        // Only one submission may finish a game (both players can pass at nearly the same moment)
+        if (passedTests === totalTests) {
+          if (finishingGames.has(String(gameId))) {
+            socket.emit("submission-error", { message: "Game is not active" })
+            return
+          }
+          lockedGameId = String(gameId)
+          finishingGames.add(lockedGameId)
+        }
+
         game.players[playerIndex].code = code
         game.players[playerIndex].language = language
         game.players[playerIndex].testCasesPassed = passedTests
@@ -503,6 +558,8 @@ socket.on("leave-game", async (gameId) => {
       } catch (error) {
         console.error("❌ Code submission error:", error)
         socket.emit("submission-error", { message: "Submission failed: " + error.message })
+      } finally {
+        if (lockedGameId) finishingGames.delete(lockedGameId)
       }
     })
 
@@ -524,6 +581,10 @@ socket.on("leave-game", async (gameId) => {
 
         const game = await Game.findById(gameId)
         if (!game || game.status !== "ongoing") return
+        // Only players of this game, and only once the time limit has really elapsed (small tolerance for clock drift)
+        if (!game.players.some((p) => p.user.toString() === socket.userId)) return
+        if (game.startTime && Date.now() - new Date(game.startTime).getTime() < game.timeLimit * 60 * 1000 - 5000) return
+        if (!claimFinish(game._id)) return
 
         game.status = "finished"
         game.endTime = new Date()
@@ -826,6 +887,8 @@ async function updateELORatings(game) {
     if (player1Result === "win") {
       player1User.stats.gamesWon = (player1User.stats.gamesWon || 0) + 1;
     }
+    else if (player1Result === "lose") player1User.stats.gamesLost = (player1User.stats.gamesLost || 0) + 1;
+    else player1User.stats.gamesTied = (player1User.stats.gamesTied || 0) + 1;
     player1User.gameHistory.push({
       opponent: player2.user,
       result: player1Result,
@@ -849,6 +912,8 @@ async function updateELORatings(game) {
     if (player2Result === "win") {
       player2User.stats.gamesWon = (player2User.stats.gamesWon || 0) + 1;
     }
+    else if (player2Result === "lose") player2User.stats.gamesLost = (player2User.stats.gamesLost || 0) + 1;
+    else player2User.stats.gamesTied = (player2User.stats.gamesTied || 0) + 1;
     player2User.gameHistory.push({
       opponent: player1.user,
       result: player2Result,

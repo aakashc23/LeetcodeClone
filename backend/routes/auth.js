@@ -22,7 +22,13 @@ router.post('/register', async (req, res) => {
   console.log('📝 Registration attempt started');
   console.log('📊 Request body:', { ...req.body, password: '[HIDDEN]' });
   try {
-    const { username, email, password, role = 'user', googleId } = req.body;
+    // SECURITY: never trust a client-supplied role/googleId on public registration
+    const { username, email, password } = req.body;
+    const role = 'user';
+    const googleId = undefined;
+    if (typeof username !== 'string' || typeof email !== 'string' || typeof password !== 'string' || !username.trim() || !email.trim()) {
+      return res.status(400).json({ message: 'Username, email and password are required' });
+    }
     console.log('🔍 Checking for existing user...');
     const existingUser = await User.findOne({ $or: [{ email }, { username }] });
     console.log('🔍 Existing user query result:', existingUser);
@@ -108,11 +114,14 @@ router.post('/login', async (req, res) => {
   
   try {
     const { username, password, role = 'user' } = req.body;
+    if (typeof username !== 'string' || typeof password !== 'string') {
+      return res.status(400).json({ message: 'Invalid credentials' });
+    }
 
     console.log('🔍 Searching for user:', username);
     // Find user
     const user = await User.findOne({ 
-      $or: [{ email: username }, { username }] 
+      $or: [{ email: username.trim().toLowerCase() }, { username }] 
     });
 
     if (!user) {
@@ -128,7 +137,10 @@ router.post('/login', async (req, res) => {
 
     console.log('✅ User found:', user.username);
     console.log('🔒 Checking password...');
-    // Check password
+    // Check password (Google-only accounts have no password)
+    if (!user.password) {
+      return res.status(400).json({ message: 'This account uses Google sign-in. Please continue with Google.' });
+    }
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
       console.log('❌ Password mismatch for user:', user.username);

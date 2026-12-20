@@ -216,12 +216,12 @@ const RandomMatch: React.FC<{ socket: Socket }> = ({ socket }) => {
   }
 
   const btn = "inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
-  const ctrl = (active: boolean) => `${btn} ${active ? "bg-blue-600 text-white hover:bg-blue-700" : "bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600"}`
+  const ctrl = (active: boolean) => `${btn} ${active ? "bg-gold-500 text-black hover:bg-gold-400" : "bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-ink-700 dark:text-gray-100 dark:hover:bg-gray-600"}`
 
   if (phase === "idle" || phase === "searching") {
     return (
-      <div className="mx-auto max-w-xl rounded-xl border border-gray-200 bg-white p-8 text-center dark:border-gray-700 dark:bg-gray-800">
-        <Shuffle className="mx-auto mb-3 h-10 w-10 text-blue-500" />
+      <div className="mx-auto max-w-xl rounded-xl border border-gray-200 bg-white p-8 text-center dark:border-ink-600 dark:bg-ink-800">
+        <Shuffle className="mx-auto mb-3 h-10 w-10 text-gold-600" />
         <h2 className="mb-2 text-xl font-semibold text-gray-900 dark:text-white">Random coding partner</h2>
         <p className="mb-5 text-sm text-gray-600 dark:text-gray-300">
           Get matched with a random coder, share camera and screen, and solve a random problem together.
@@ -234,7 +234,7 @@ const RandomMatch: React.FC<{ socket: Socket }> = ({ socket }) => {
               <select
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value)}
-                className="ml-2 rounded border border-gray-300 bg-white px-2 py-1 dark:border-gray-600 dark:bg-gray-700"
+                className="ml-2 rounded border border-gray-300 bg-white px-2 py-1 dark:border-ink-600 dark:bg-ink-700"
               >
                 <option value="">Any</option>
                 <option>Easy</option>
@@ -242,20 +242,20 @@ const RandomMatch: React.FC<{ socket: Socket }> = ({ socket }) => {
                 <option>Hard</option>
               </select>
             </label>
-            <button onClick={start} className={`${btn} bg-blue-600 px-6 text-white hover:bg-blue-700`}>
+            <button onClick={start} className={`${btn} bg-gold-500 px-6 text-black hover:bg-gold-400`}>
               <Shuffle className="h-4 w-4" /> Find a partner
             </button>
             <p className="mt-3 text-xs text-gray-500">Your browser will ask for camera/microphone access. Be kind — partners can see your camera and screen.</p>
           </>
         ) : (
           <>
-            <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
+            <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-gold-500 border-t-transparent" />
             <p className="mb-1 text-gray-700 dark:text-gray-200">Looking for someone to code with…</p>
             <p className="mb-4 text-xs text-gray-500">
               {queueSize > 1 ? `${queueSize} people are searching right now` : "You're first in the queue — ask a friend to open Meet → Random Match"}
               {difficulty ? ` · difficulty: ${difficulty}` : ""}
             </p>
-            <button onClick={stop} className={`${btn} bg-gray-200 hover:bg-gray-300 dark:bg-gray-700`}><X className="h-4 w-4" /> Cancel</button>
+            <button onClick={stop} className={`${btn} bg-gray-200 hover:bg-gray-300 dark:bg-ink-700`}><X className="h-4 w-4" /> Cancel</button>
           </>
         )}
       </div>
@@ -266,7 +266,7 @@ const RandomMatch: React.FC<{ socket: Socket }> = ({ socket }) => {
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       {/* left: problem + shared editor */}
       <div className="space-y-4">
-        <div className="max-h-[40vh] overflow-auto rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+        <div className="max-h-[40vh] overflow-auto rounded-xl border border-gray-200 bg-white p-4 dark:border-ink-600 dark:bg-ink-800">
           {problem ? (
             <>
               <div className="mb-1 flex items-center gap-2">
@@ -275,10 +275,10 @@ const RandomMatch: React.FC<{ socket: Socket }> = ({ socket }) => {
               </div>
               <p className="whitespace-pre-wrap text-sm text-gray-700 dark:text-gray-300">{problem.description.replace(/<[^>]+>/g, "")}</p>
               {problem.examples.slice(0, 2).map((e, i) => (
-                <pre key={i} className="mt-2 whitespace-pre-wrap rounded bg-gray-100 p-2 text-xs dark:bg-gray-900 dark:text-gray-200">Input: {e.input}{"\n"}Output: {e.output}</pre>
+                <pre key={i} className="mt-2 whitespace-pre-wrap rounded bg-gray-100 p-2 text-xs dark:bg-ink-900 dark:text-gray-200">Input: {e.input}{"\n"}Output: {e.output}</pre>
               ))}
               {!problem.builtin && (
-                <a href={`/problems/${problem._id}`} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm text-blue-500 hover:underline">
+                <a href={`/problems/${problem._id}`} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm text-gold-600 hover:underline">
                   Open full problem in editor ↗
                 </a>
               )}
@@ -287,7 +287,7 @@ const RandomMatch: React.FC<{ socket: Socket }> = ({ socket }) => {
             <p className="text-sm text-gray-500">No problems are available yet — chat and think out loud together!</p>
           )}
         </div>
-        <div className="rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800">
+        <div className="rounded-xl border border-gray-200 bg-white p-3 dark:border-ink-600 dark:bg-ink-800">
           <div className="mb-1 text-xs font-medium text-gray-500">Shared scratchpad (live-synced with {peerName})</div>
           <textarea
             ref={editorRef}
@@ -312,7 +312,7 @@ const RandomMatch: React.FC<{ socket: Socket }> = ({ socket }) => {
 
       {/* right: video + chat */}
       <div className="space-y-4">
-        <div className="rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800">
+        <div className="rounded-xl border border-gray-200 bg-white p-3 dark:border-ink-600 dark:bg-ink-800">
           <div className="mb-2 flex items-center justify-between text-sm">
             <span className="font-medium text-gray-900 dark:text-white">Partner: {peerName}</span>
             <span className={describeConnState(connState).ok ? "text-green-500" : "text-amber-500"}>
@@ -334,7 +334,7 @@ const RandomMatch: React.FC<{ socket: Socket }> = ({ socket }) => {
             <button onClick={toggleMic} className={ctrl(micOn && !!camStream)}>{micOn && camStream ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />} Mic</button>
             <button onClick={toggleCamera} className={ctrl(camOn && !!camStream)}>{camOn && camStream ? <Camera className="h-4 w-4" /> : <CameraOff className="h-4 w-4" />} Camera</button>
             <button onClick={toggleScreen} className={ctrl(!!screenStream)}>{screenStream ? <MonitorOff className="h-4 w-4" /> : <MonitorUp className="h-4 w-4" />} {screenStream ? "Stop sharing" : "Share screen"}</button>
-            <button onClick={next} className={`${btn} bg-purple-600 text-white hover:bg-purple-700`}><SkipForward className="h-4 w-4" /> Next</button>
+            <button onClick={next} className={`${btn} bg-gold-500 text-black hover:bg-gold-400`}><SkipForward className="h-4 w-4" /> Next</button>
             <button onClick={stop} className={`${btn} bg-red-600 text-white hover:bg-red-700`}><X className="h-4 w-4" /> Leave</button>
           </div>
           <label className="mt-2 flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
@@ -343,16 +343,16 @@ const RandomMatch: React.FC<{ socket: Socket }> = ({ socket }) => {
           </label>
           {notice && <p className="mt-2 text-sm text-amber-600" role="alert">{notice}</p>}
         </div>
-        <div className="rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800">
+        <div className="rounded-xl border border-gray-200 bg-white p-3 dark:border-ink-600 dark:bg-ink-800">
           <div className="mb-2 h-28 space-y-1 overflow-auto text-sm">
             {messages.length === 0 && <p className="text-gray-500">Say hi 👋</p>}
             {messages.map((m, i) => (
-              <p key={i} className={m.mine ? "text-blue-500" : "text-gray-800 dark:text-gray-200"}><b>{m.from}:</b> {m.text}</p>
+              <p key={i} className={m.mine ? "text-gold-600" : "text-gray-800 dark:text-gray-200"}><b>{m.from}:</b> {m.text}</p>
             ))}
           </div>
           <form onSubmit={sendChat} className="flex gap-2">
-            <input value={chatText} onChange={(e) => setChatText(e.target.value)} maxLength={500} placeholder="Message…" className="flex-1 rounded border border-gray-300 bg-white px-2 py-1 text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-            <button className={`${btn} bg-blue-600 text-white`} aria-label="Send"><Send className="h-4 w-4" /></button>
+            <input value={chatText} onChange={(e) => setChatText(e.target.value)} maxLength={500} placeholder="Message…" className="flex-1 rounded border border-gray-300 bg-white px-2 py-1 text-sm dark:border-ink-600 dark:bg-ink-700 dark:text-white" />
+            <button className={`${btn} bg-gold-500 text-black`} aria-label="Send"><Send className="h-4 w-4" /></button>
           </form>
         </div>
       </div>

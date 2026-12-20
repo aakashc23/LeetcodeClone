@@ -1,7 +1,7 @@
 import express from 'express';
 import multer from 'multer';
 import { v2 as cloudinary } from 'cloudinary';
-import { authenticateToken as auth } from '../middleware/auth.js';
+import { authenticateToken as auth, requireAdmin } from '../middleware/auth.js';
 import Document from '../models/Document.js';
 import Subject from '../models/Subject.js';
 
@@ -40,7 +40,14 @@ const upload = multer({
 });
 
 // POST /api/documents/upload-image - Upload image to Cloudinary
-router.post('/upload-image', auth, upload.single('image'), async (req, res) => {
+// Multer errors (non-image / too large) -> clean 400 instead of Express' HTML 500
+const uploadImage = (req, res, next) =>
+  upload.single('image')(req, res, (err) => {
+    if (err) return res.status(400).json({ success: false, message: err.message || 'Invalid upload' });
+    next();
+  });
+
+router.post('/upload-image', auth, requireAdmin, uploadImage, async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ 
@@ -123,7 +130,7 @@ router.post('/upload-image', auth, upload.single('image'), async (req, res) => {
 });
 
 // DELETE /api/documents/delete-image/:publicId - Delete image from Cloudinary
-router.delete('/delete-image/:publicId', auth, async (req, res) => {
+router.delete('/delete-image/:publicId', auth, requireAdmin, async (req, res) => {
   try {
     const { publicId } = req.params;
     
@@ -197,7 +204,7 @@ router.get('/subjects', async (req, res) => {
 });
 
 // POST /api/documents/subjects - Create new subject (Admin only)
-router.post('/subjects', auth, async (req, res) => {
+router.post('/subjects', auth, requireAdmin, async (req, res) => {
   try {
     const { name, description, icon, color } = req.body;
 
@@ -369,7 +376,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // POST /api/documents - Create new document (Admin only)
-router.post('/', auth, async (req, res) => {
+router.post('/', auth, requireAdmin, async (req, res) => {
   try {
     const {
       title,
@@ -450,7 +457,7 @@ router.post('/', auth, async (req, res) => {
 });
 
 // PUT /api/documents/:id - Update document (Admin only)
-router.put('/:id', auth, async (req, res) => {
+router.put('/:id', auth, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
     const {
@@ -519,7 +526,7 @@ router.put('/:id', auth, async (req, res) => {
 });
 
 // DELETE /api/documents/:id - Delete document (Admin only)
-router.delete('/:id', auth, async (req, res) => {
+router.delete('/:id', auth, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
 

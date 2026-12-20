@@ -318,15 +318,15 @@ const Discussion: React.FC = () => {
             }
             @keyframes aurora-glow {
               0%, 100% { 
-                background: linear-gradient(45deg, rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1));
+                background: linear-gradient(45deg, rgba(245, 197, 24, 0.1), rgba(161, 98, 7, 0.1));
                 transform: scale(1) rotate(0deg);
               }
               33% { 
-                background: linear-gradient(45deg, rgba(236, 72, 153, 0.1), rgba(59, 130, 246, 0.1));
+                background: linear-gradient(45deg, rgba(250, 204, 21, 0.1), rgba(245, 197, 24, 0.1));
                 transform: scale(1.1) rotate(120deg);
               }
               66% { 
-                background: linear-gradient(45deg, rgba(34, 197, 94, 0.1), rgba(236, 72, 153, 0.1));
+                background: linear-gradient(45deg, rgba(34, 197, 94, 0.1), rgba(250, 204, 21, 0.1));
                 transform: scale(0.9) rotate(240deg);
               }
             }
@@ -418,7 +418,7 @@ const Discussion: React.FC = () => {
             <h1 className={`text-3xl font-bold mb-1 ${
               isDark ? "text-[#FAFAF9] drop-shadow-lg" : "text-[#171717]"
             }`}>Discussion Forum</h1>
-            <p className={`${isDark ? "text-[#A8A29E]" : "text-[#64748b]"}`}>Ask questions, share knowledge, and connect with the community</p>
+            <p className={`${isDark ? "text-[#A8A29E]" : "text-gray-500"}`}>Ask questions, share knowledge, and connect with the community</p>
           </div>
           {user && (
             <button
@@ -500,7 +500,7 @@ const Discussion: React.FC = () => {
                   className={`px-4 py-2 rounded-md border font-semibold ${
                     isDark
                       ? "border-[#EAB308]/30 text-[#A8A29E] bg-[#141414] hover:bg-[#0A0A0A]"
-                      : "border-[#FACC15]/20 text-[#64748b] bg-white hover:bg-[#FEFCE8]"
+                      : "border-[#FACC15]/20 text-gray-500 bg-white hover:bg-[#FEFCE8]"
                   }`}
                 >
                   Cancel
@@ -622,7 +622,7 @@ const Discussion: React.FC = () => {
                     </Link>
                   </div>
                   <p className={`mb-3 line-clamp-3 ${
-                    isDark ? "text-[#A8A29E]" : "text-[#64748b]"
+                    isDark ? "text-[#A8A29E]" : "text-gray-500"
                   }`}>{discussion.content}</p>
                   <div className="flex flex-wrap gap-2 mb-3">
                     {discussion.tags.map((tag) => (
@@ -639,7 +639,7 @@ const Discussion: React.FC = () => {
                     ))}
                   </div>
                   <div className={`flex justify-between text-sm ${
-                    isDark ? "text-[#A8A29E]" : "text-[#64748b]"
+                    isDark ? "text-[#A8A29E]" : "text-gray-500"
                   }`}>
                     <div className="flex space-x-3">
                       <span>By {discussion.author.username}</span>
@@ -715,7 +715,7 @@ const Discussion: React.FC = () => {
 
         {filteredDiscussions.length === 0 && (
           <div className={`text-center py-12 ${
-            isDark ? "text-[#A8A29E]" : "text-[#64748b]"
+            isDark ? "text-[#A8A29E]" : "text-gray-500"
           }`}>
             <MessageSquare className={`mx-auto h-10 w-10 mb-2 ${
               isDark ? "text-[#FACC15]" : "text-[#A16207]"

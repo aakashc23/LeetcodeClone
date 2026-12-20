@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import { basicSetup } from 'codemirror';
-import { EditorState, Extension } from '@codemirror/state';
+import { EditorState, Extension, Prec } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers } from '@codemirror/view';
 import { defaultKeymap, indentWithTab } from '@codemirror/commands';
 import { cpp } from '@codemirror/lang-cpp';
@@ -8,6 +8,26 @@ import { java } from '@codemirror/lang-java';
 import { javascript } from '@codemirror/lang-javascript';
 import { python } from '@codemirror/lang-python';
 import { oneDark } from '@codemirror/theme-one-dark';
+
+// Near-black + gold overrides layered on top of oneDark (syntax colours untouched)
+const goldLightTheme = EditorView.theme({
+  '.cm-activeLine': { backgroundColor: 'rgba(245,197,24,0.10)' },
+  '.cm-activeLineGutter': { backgroundColor: 'rgba(245,197,24,0.18)' },
+  '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': { backgroundColor: 'rgba(245,197,24,0.30)' },
+  '.cm-cursor': { borderLeftColor: '#A16207' },
+}, { dark: false });
+
+const blackGoldTheme = EditorView.theme({
+  '&': { backgroundColor: '#0A0A0A', color: '#e5e5e5' },
+  '.cm-content': { caretColor: '#FACC15' },
+  '.cm-cursor, .cm-dropCursor': { borderLeftColor: '#FACC15' },
+  '.cm-gutters': { backgroundColor: '#111111', color: '#7a7a7a', border: 'none', borderRight: '1px solid #1f1f1f' },
+  '.cm-activeLine': { backgroundColor: 'rgba(255,255,255,0.04)' },
+  '.cm-activeLineGutter': { backgroundColor: 'rgba(250,204,21,0.08)', color: '#FACC15' },
+  '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': { backgroundColor: 'rgba(250,204,21,0.25)' },
+  '.cm-selectionMatch': { backgroundColor: 'rgba(250,204,21,0.18)' },
+  '.cm-tooltip': { backgroundColor: '#111111', border: '1px solid #262626' },
+}, { dark: true });
 import { autocompletion, completionKeymap } from '@codemirror/autocomplete';
 import { searchKeymap } from '@codemirror/search';
 import { ArrowDown } from 'lucide-react';
@@ -813,7 +833,7 @@ const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
           border: '1px solid #ccc',
           borderRadius: '4px',
           boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-          backgroundColor: isDark ? '#374151' : '#ffffff',
+          backgroundColor: isDark ? '#111111' : '#ffffff',
           color: isDark ? '#ffffff' : '#000000',
         },
         '.cm-tooltip-autocomplete': {
@@ -824,8 +844,8 @@ const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
             padding: '4px 8px',
           },
           '& > ul > li[aria-selected]': {
-            backgroundColor: isDark ? '#4f46e5' : '#3b82f6',
-            color: '#ffffff',
+            backgroundColor: isDark ? '#FACC15' : '#F5C518',
+            color: '#000000',
           }
         },
         '.cm-completionIcon': {
@@ -865,8 +885,11 @@ const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
     }
 
     // Add dark theme if needed
+    if (!isDark) {
+      extensions.push(Prec.highest(goldLightTheme));
+    }
     if (isDark) {
-      extensions.push(oneDark);
+      extensions.push(oneDark, Prec.highest(blackGoldTheme));
     }
 
     // Contest mode modifications
@@ -923,7 +946,6 @@ const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
 
     // For major configuration changes, we need to recreate the editor
     // but we'll try to preserve the cursor position and content
-    const currentDoc = viewRef.current.state.doc.toString();
     const currentSelection = viewRef.current.state.selection;
     const cursorPos = currentSelection.main.head;
 
@@ -974,7 +996,7 @@ const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
               border: '1px solid #ccc',
               borderRadius: '4px',
               boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-              backgroundColor: isDark ? '#374151' : '#ffffff',
+              backgroundColor: isDark ? '#111111' : '#ffffff',
               color: isDark ? '#ffffff' : '#000000',
             },
             '.cm-tooltip-autocomplete': {
@@ -985,8 +1007,8 @@ const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
                 padding: '4px 8px',
               },
               '& > ul > li[aria-selected]': {
-                backgroundColor: isDark ? '#4f46e5' : '#3b82f6',
-                color: '#ffffff',
+                backgroundColor: isDark ? '#FACC15' : '#F5C518',
+                color: '#000000',
               }
             },
             '.cm-completionIcon': {
@@ -1023,8 +1045,11 @@ const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
           extensions.push(lineNumbers());
         }
 
+        if (!isDark) {
+          extensions.push(Prec.highest(goldLightTheme));
+        }
         if (isDark) {
-          extensions.push(oneDark);
+          extensions.push(oneDark, Prec.highest(blackGoldTheme));
         }
 
         if (contestMode) {
@@ -1047,7 +1072,7 @@ const CodeMirrorEditor: React.FC<CodeMirrorEditorProps> = ({
 
         return extensions;
       })(),
-      selection: EditorSelection.cursor(Math.min(cursorPos, currentDoc.length)),
+      selection: EditorSelection.cursor(Math.min(cursorPos, displayValue.length)), // clamp to the NEW doc (language switch can shrink it)
     });
 
     const view = new EditorView({

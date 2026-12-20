@@ -1,3 +1,18 @@
+// Neutral (non-blue) greys: dark surfaces collapse onto the black "ink" scale
+const NEUTRAL = {
+  50: '#FAFAFA',
+  100: '#F5F5F5',
+  200: '#E5E5E5',
+  300: '#D4D4D4',
+  400: '#A3A3A3',
+  500: '#737373',
+  600: '#404040',
+  700: '#262626',
+  800: '#141414',
+  900: '#0A0A0A',
+  950: '#050505',
+};
+
 const GOLD = {
   50: '#FFFDE7',
   100: '#FFF8C4',
@@ -20,6 +35,9 @@ export default {
     extend: {
       colors: {
         gold: GOLD,
+        gray: NEUTRAL,
+        slate: NEUTRAL,
+        zinc: NEUTRAL,
         // Remap the legacy orange brand accent to gold
         orange: GOLD,
         ink: {
