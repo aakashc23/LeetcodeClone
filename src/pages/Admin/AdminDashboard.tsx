@@ -7,6 +7,7 @@ import { useTheme } from '../../contexts/ThemeContext';
 import ViewDocumentsTab from '../../components/Admin/ViewDocumentsTab';
 import AddDocumentTab from '../../components/Admin/AddDocumentTab';
 import DemoDataCard from '../../components/Admin/DemoDataCard';
+import ReportsQueue from '../../components/Admin/ReportsQueue';
 import { 
   Plus, 
   Edit, 
@@ -31,7 +32,8 @@ import {
   ShoppingCart,
   HelpCircle,
   BookOpen,
-  FileText
+  FileText,
+  Flag
 } from 'lucide-react';
 
 interface MCQQuestion {
@@ -171,6 +173,7 @@ const AdminDashboard: React.FC = () => {
   const { isDark } = useTheme();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('overview');
+  const [openReports, setOpenReports] = useState(0);
   const [problems, setProblems] = useState<Problem[]>([]);
   const [contests, setContests] = useState<Contest[]>([]);
   const [discussions, setDiscussions] = useState<Discussion[]>([]);
@@ -320,6 +323,14 @@ const AdminDashboard: React.FC = () => {
 
   useEffect(() => {
     fetchData();
+  }, []);
+
+  // Open-report count for the "Reports" tab badge
+  useEffect(() => {
+    axios
+      .get(`${API_URL}/reports/stats`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+      .then((r) => setOpenReports(r.data.open || 0))
+      .catch(() => {});
   }, []);
 
   // User CRUD handlers
@@ -1032,6 +1043,7 @@ const AdminDashboard: React.FC = () => {
     { id: 'problems', label: 'Problems', icon: <Code className="h-4 w-4" /> },
     { id: 'contests', label: 'Contests', icon: <Trophy className="h-4 w-4" /> },
     { id: 'discussions', label: 'Discussions', icon: <MessageSquare className="h-4 w-4" /> },
+    { id: 'reports', label: 'Reports', icon: <Flag className="h-4 w-4" />, badge: openReports },
     { id: 'announcements', label: 'Announcements', icon: <Megaphone className="h-4 w-4" /> },
     { id: 'mcq', label: 'MCQ Questions', icon: <HelpCircle className="h-4 w-4" /> },
     { id: 'chats', label: 'Chat Rooms', icon: <MessageSquare className="h-4 w-4" /> },
@@ -1378,6 +1390,11 @@ const AdminDashboard: React.FC = () => {
                   >
                     {tab.icon}
                     <span className="ml-2">{tab.label}</span>
+                    {'badge' in tab && (tab as { badge?: number }).badge ? (
+                      <span className="ml-2 rounded-full bg-gold-400 px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-ink-950" aria-label={`${(tab as { badge?: number }).badge} open`}>
+                        {(tab as { badge?: number }).badge}
+                      </span>
+                    ) : null}
                   </button>
                 ))}
               </nav>
@@ -2707,6 +2724,10 @@ const AdminDashboard: React.FC = () => {
                     ))}
                   </div>
                 </div>
+              )}
+
+              {activeTab === 'reports' && (
+                <ReportsQueue onOpenCountChange={setOpenReports} />
               )}
 
               {activeTab === 'announcements' && (

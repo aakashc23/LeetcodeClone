@@ -44,6 +44,13 @@ Welcome to **CodeThrone**, a comprehensive full-stack competitive programming pl
 - **⚡ Real-Time Chat:** Communicate instantly with other users in chat rooms and via direct messages.
 - **📈 User Profiles:** Track achievements, submission history, and personal growth metrics.
 - **🛡️ Admin Dashboard:** Comprehensive dashboard to manage contests, users, problems, and platform content.
+- **🧑‍💻 Pro workspace:** code drafts autosave per problem and language, a **custom test input** that shows your output next to the expected output (computed from the reference solution, hidden tests are never used), private Markdown **notes** per problem, a favorite star, "Save to list", an optional solve timer, Prev/Next problem, and shortcuts (`Ctrl/Cmd + '` run, `Ctrl/Cmd + Enter` submit).
+- **🗂️ Lists & study plans:** personal problem lists (private or shareable, "Save a copy" for others' public lists), Favorites, and curated study plans built from the problems in your database, with progress and "Day X of Y" when you enroll.
+- **🧠 Review queue (spaced repetition):** solved problems come back after 1 → 3 → 7 → 16 → 35 → 90 → 180 days depending on how the re-solve went (Again / Hard / Good / Easy). Existing backlogs are spread so at most 5 new reviews become due per day.
+- **🔔 Notifications, follows & feed:** in-app notifications for comments, `@mentions`, upvotes (grouped), new followers, contest rating changes and report outcomes; follow other coders and see their solves, posts, contest results and battle wins in a following feed.
+- **🚩 Moderation:** report posts, comments or users; admins work through a Reports queue (dismiss, resolve, delete content, lock a thread) and reporters are notified.
+- **⚙️ Settings & your data:** edit your profile, change username (once per 30 days) or password, set default language, editor font size, theme and notification preference, **download all your data** as JSON, or **delete your account** (personal content is removed and the record is anonymised so old games and contests stay intact).
+- **🪪 Shareable stats card:** `GET /api/card/<username>.svg?theme=dark|light` renders an SVG you can embed in a GitHub README; the Share button on every profile gives you the Markdown/HTML snippet.
 
 ---
 

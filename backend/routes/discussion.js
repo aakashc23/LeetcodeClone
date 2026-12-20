@@ -4,6 +4,7 @@ import Discussion from '../models/Discussion.js';
 import Problem from '../models/Problem.js';
 import { invalidateInsights } from '../services/insightService.js';
 import { authenticateToken, requireAdmin } from '../middleware/auth.js';
+import { notifyNewComment, notifyUpvote } from '../services/notify.js';
 
 const router = express.Router();
 
@@ -191,7 +192,10 @@ router.post('/:id/comments', authenticateToken, async (req, res) => {
 
     await discussion.populate('comments.author', AUTHOR_FIELDS);
 
-    res.status(201).json(discussion.comments[discussion.comments.length - 1]);
+    const created = discussion.comments[discussion.comments.length - 1];
+    notifyNewComment({ discussion, comment: created, actor: req.user }); // fire-and-forget
+
+    res.status(201).json(created);
   } catch (error) {
     res.status(500).json({ message: 'Server error', error: error.message });
   }
@@ -226,6 +230,8 @@ router.post('/:id/vote', authenticateToken, async (req, res) => {
     }
 
     await discussion.save();
+
+    if (type === 'up' && !hasUpvoted) notifyUpvote({ discussion, actor: req.user }); // fire-and-forget
 
     res.json({
       upvotes: discussion.upvotes.length,
@@ -272,6 +278,8 @@ router.post('/:id/comments/:commentId/vote', authenticateToken, async (req, res)
     }
 
     await discussion.save();
+
+    if (type === 'up' && !hasUpvoted) notifyUpvote({ discussion, comment, actor: req.user }); // fire-and-forget
 
     res.json({
       upvotes: comment.upvotes.length,

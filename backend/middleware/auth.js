@@ -25,7 +25,7 @@ export const authenticateToken = async (req, res, next) => {
     console.log('✅ Token verified for user ID:', decoded.userId);
     
     const user = await User.findById(decoded.userId);
-    if (!user) {
+    if (!user || user.isDeleted) {
       console.log('❌ User not found for token');
       return res.status(401).json({ message: 'Invalid token' });
     }

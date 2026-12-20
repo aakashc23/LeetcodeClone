@@ -13,6 +13,7 @@ import {
 import MarkdownView from '../components/discuss/MarkdownView';
 import VoteBox from '../components/discuss/VoteBox';
 import Composer from '../components/discuss/Composer';
+import ReportButton from '../components/social/ReportButton';
 
 interface Author {
   _id?: string;
@@ -265,6 +266,9 @@ const DiscussionDetail: React.FC = () => {
                 )}
                 <span aria-hidden="true">·</span>
                 <time dateTime={discussion.createdAt} title={fullDate(discussion.createdAt)}>{timeAgo(discussion.createdAt)}</time>
+                <span className="ml-auto">
+                  <ReportButton targetType="discussion" discussionId={discussion._id} authorUsername={discussion.author?.username} />
+                </span>
               </div>
               {discussion.tags.length > 0 && (
                 <div className="mt-3 flex flex-wrap gap-1.5">
@@ -410,14 +414,17 @@ const DiscussionDetail: React.FC = () => {
                           <span className="rounded-full bg-gold-400 px-1.5 py-0.5 text-[10px] font-bold uppercase text-ink-950">Author</span>
                         )}
                         <time dateTime={comment.createdAt} title={fullDate(comment.createdAt)}>{timeAgo(comment.createdAt)}</time>
+                        <span className="ml-auto inline-flex items-center gap-0.5">
+                          <ReportButton targetType="comment" discussionId={discussion._id} commentId={comment._id} authorUsername={comment.author?.username} compact />
                         <button
                           type="button"
                           onClick={() => copyCommentLink(comment._id)}
-                          className="ml-auto inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-gold-400/15 hover:text-gold-700 dark:hover:text-gold-300"
+                          className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-gold-400/15 hover:text-gold-700 dark:hover:text-gold-300"
                           aria-label="Copy link to comment"
                         >
                           {copiedLink === comment._id ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Link2 className="h-3.5 w-3.5" />}
                         </button>
+                        </span>
                       </div>
                       <MarkdownView content={comment.content} />
                     </div>

@@ -37,6 +37,7 @@ import {
   Settings,
   ArrowDown,
   Trophy,
+  NotebookPen,
 } from "lucide-react"
 import CodeMirrorEditor from "../components/CodeMirrorEditor"
 import ConsoleOutput from "../components/ConsoleOutput"
@@ -45,6 +46,15 @@ import { API_URL } from "../config/api"
 import confetti from "canvas-confetti";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
+import NotesPanel from "../components/workspace/NotesPanel"
+import SolveTimer, { useSolveTimer } from "../components/workspace/SolveTimer"
+import ConsoleDock, { type CustomRunResult } from "../components/workspace/ConsoleDock"
+import { BookmarkStar, PrevNext, DraftNotice, type Neighbor } from "../components/workspace/HeaderActions"
+import AddToListMenu, { FAVORITE_EVENT } from "../components/lists/AddToListMenu"
+import {
+  loadDraft, saveDraft, clearDraft, loadLastLanguage, saveLastLanguage,
+  loadCustomInput, saveCustomInput, SUPPORTED_LANGUAGES,
+} from "../components/workspace/drafts"
 
 
 interface Problem {
@@ -157,6 +167,8 @@ function AnimatedAiResponse({ response }: { response: string }) {
 const ProblemDetail: React.FC = () => {
   // Reset code to starting template from DB
   const handleResetCode = () => {
+    if (id) clearDraft(id, language)
+    setDraftRestored(false)
     if (problem?.codeTemplates && language in problem.codeTemplates) {
       setCode(problem.codeTemplates[language] || "")
     }
@@ -294,6 +306,116 @@ const ProblemDetail: React.FC = () => {
   const [selectedHistorySession, setSelectedHistorySession] = useState<string | null>(null)
   const [currentSessionId, setCurrentSessionId] = useState<string>("")
   const [loadingHistory, setLoadingHistory] = useState(false)
+
+  // ---- Workspace additions: drafts, custom input, bookmark, neighbors, timer ----
+  const [draftRestored, setDraftRestored] = useState(false)
+  const draftReady = useRef(false) // true once the current problem's code was initialised
+  const codeRef = useRef("")
+  const languageRef = useRef("cpp")
+  const problemRef = useRef<Problem | null>(null)
+  const [consoleMode, setConsoleMode] = useState<"examples" | "custom">("examples")
+  const [customInput, setCustomInput] = useState("")
+  const [customResult, setCustomResult] = useState<CustomRunResult | null>(null)
+  const [bookmarked, setBookmarked] = useState(false)
+  const [bookmarkBusy, setBookmarkBusy] = useState(false)
+  const [hasNote, setHasNote] = useState(false)
+  const [neighbors, setNeighbors] = useState<{ prev: Neighbor | null; next: Neighbor | null }>({ prev: null, next: null })
+  const solveTimer = useSolveTimer(id)
+  codeRef.current = code
+  languageRef.current = language
+  problemRef.current = problem
+
+  const templateFor = (lang: string) => problemRef.current?.codeTemplates?.[lang] || ""
+
+  // Debounced draft autosave (+ flush on tab close)
+  useEffect(() => {
+    if (!id || !problem || !draftReady.current || problem._id !== id) return
+    const t = setTimeout(() => saveDraft(id, language, code, templateFor(language)), 600)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code, language, problem, id])
+
+  useEffect(() => {
+    const flush = () => {
+      const pid = problemRef.current?._id
+      if (pid && draftReady.current && pid === id) saveDraft(pid, languageRef.current, codeRef.current, templateFor(languageRef.current))
+    }
+    window.addEventListener("beforeunload", flush)
+    return () => {
+      flush()
+      window.removeEventListener("beforeunload", flush)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id])
+
+  // Reset per-problem UI state when navigating between problems
+  useEffect(() => {
+    draftReady.current = false
+    setDraftRestored(false)
+    setCustomResult(null)
+    setConsoleMode("examples")
+    setBookmarked(false)
+    setHasNote(false)
+    setNeighbors({ prev: null, next: null })
+  }, [id])
+
+  // Bookmark / note flags (signed in) and prev/next (public)
+  useEffect(() => {
+    if (!id) return
+    axios.get(`${API_URL}/workspace/neighbors/${id}`).then((r) => setNeighbors({ prev: r.data.prev, next: r.data.next })).catch(() => {})
+  }, [id])
+  useEffect(() => {
+    if (!id || !token) return
+    axios
+      .get(`${API_URL}/workspace/state/${id}`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => {
+        setBookmarked(!!r.data.bookmarked)
+        setHasNote(!!r.data.hasNote)
+        if (r.data.solved) setIsSolved(true)
+      })
+      .catch(() => {})
+  }, [id, token])
+
+  // Stay in sync when the problem is (un)favorited from the "Save to list" menu.
+  useEffect(() => {
+    const onFav = (e: Event) => {
+      const d = (e as CustomEvent<{ problemId: string; favorited: boolean }>).detail
+      if (d?.problemId === id) setBookmarked(d.favorited)
+    }
+    window.addEventListener(FAVORITE_EVENT, onFav)
+    return () => window.removeEventListener(FAVORITE_EVENT, onFav)
+  }, [id])
+
+  const toggleBookmark = async () => {
+    if (!token || !id) {
+      showInfo("Sign in to save problems to your favorites.")
+      return
+    }
+    const next = !bookmarked
+    setBookmarked(next) // optimistic
+    setBookmarkBusy(true)
+    try {
+      await axios({ method: next ? "put" : "delete", url: `${API_URL}/workspace/bookmarks/${id}`, headers: { Authorization: `Bearer ${token}` } })
+      window.dispatchEvent(new CustomEvent(FAVORITE_EVENT, { detail: { problemId: id, favorited: next } }))
+    } catch {
+      setBookmarked(!next)
+      showError("Could not update favorites. Please try again.")
+    } finally {
+      setBookmarkBusy(false)
+    }
+  }
+
+  const handleDraftUndo = () => {
+    if (id) clearDraft(id, language)
+    setCode(templateFor(language))
+    setDraftRestored(false)
+  }
+
+  const handleCustomInputChange = (v: string) => {
+    setCustomInput(v)
+    if (id) saveCustomInput(id, v)
+  }
+  const exampleInput = () => problem?.testCases?.find((tc) => tc.isPublic)?.input ?? problem?.testCases?.[0]?.input ?? ""
 
   // Predefined quick prompts for better user experience
   const quickPrompts = [
@@ -524,7 +646,18 @@ const ProblemDetail: React.FC = () => {
     try {
       const response = await axios.get(`${API_URL}/problems/${id}`)
       setProblem(response.data)
-      setCode(response.data.codeTemplates?.[language] || "")
+      problemRef.current = response.data
+      const pid: string = response.data._id
+      const remembered = loadLastLanguage(pid)
+      const lang = remembered && SUPPORTED_LANGUAGES.includes(remembered) ? remembered : languageRef.current
+      const template: string = response.data.codeTemplates?.[lang] || ""
+      const draft = loadDraft(pid, lang)
+      setLanguage(lang)
+      setCode(draft !== null ? draft : template)
+      setDraftRestored(draft !== null && draft !== template)
+      const savedCustom = loadCustomInput(pid)
+      setCustomInput(savedCustom !== null ? savedCustom : (response.data.testCases?.find((tc: any) => tc.isPublic)?.input ?? ""))
+      draftReady.current = true
     } catch (error) {
       // console.error("Error fetching problem:", error)
       showError("Failed to load problem details");
@@ -812,12 +945,17 @@ const ProblemDetail: React.FC = () => {
   }
 
   const handleLanguageChange = (newLanguage: string) => {
-    setLanguage(newLanguage)
-    if (problem?.codeTemplates) {
-      setCode(problem.codeTemplates[newLanguage] || "")
-    } else {
-      setCode("")
+    if (newLanguage === language) return
+    if (id && problem) {
+      // flush the draft of the language we are leaving
+      saveDraft(id, language, code, templateFor(language))
+      saveLastLanguage(id, newLanguage)
     }
+    const template = problem?.codeTemplates?.[newLanguage] || ""
+    const draft = id ? loadDraft(id, newLanguage) : null
+    setLanguage(newLanguage)
+    setCode(draft !== null ? draft : template)
+    setDraftRestored(draft !== null && draft !== template)
   }
 
   // Add near other state declarations
@@ -911,17 +1049,20 @@ const ProblemDetail: React.FC = () => {
       return
     }
 
+    const useCustom = consoleMode === "custom" && !isCodeEditorMaximized
+    if (useCustom && customInput.length > 10000) {
+      showError("Custom input is too long (max 10,000 characters)")
+      return
+    }
+
     setRunning(true)
-    setRunResult(null)
+    if (useCustom) setCustomResult(null)
+    else setRunResult(null)
 
     try {
-      console.log("🔑 Running code with token:", token.substring(0, 20) + "...")
       const response = await axios.post(
         `${API_URL}/problems/${id}/run`,
-        {
-          code,
-          language,
-        },
+        useCustom ? { code, language, customInput } : { code, language },
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -929,10 +1070,15 @@ const ProblemDetail: React.FC = () => {
           },
         },
       )
-      setRunResult(response.data)
+      if (useCustom) setCustomResult(response.data)
+      else setRunResult(response.data)
     } catch (error: any) {
       // console.error("Error running code:", error)
       showError("Failed to run code: " + (error.response?.data?.message || "Please try again"));
+      if (useCustom && error.response?.status !== 401) {
+        setCustomResult({ status: "Error", isCustom: true, testResults: [], error: error.response?.data?.error || error.response?.data?.message || "Failed to run code" })
+        return
+      }
       if (error.response?.status === 401) {
         toast.error("Authentication failed. Please login again.", {
           icon: "🔒",
@@ -985,6 +1131,7 @@ const ProblemDetail: React.FC = () => {
 
     setSubmitting(true)
     setSubmissionResult(null)
+    setConsoleMode("examples")
 
     try {
       console.log("🔑 Submitting solution with token:", token.substring(0, 20) + "...")
@@ -1115,6 +1262,25 @@ const ProblemDetail: React.FC = () => {
       setSubmitting(false)
     }
   }
+
+  // Keyboard shortcuts: Ctrl/Cmd + ' = Run, Ctrl/Cmd + Enter = Submit (also while focus is inside the editor)
+  const actionsRef = useRef({ run: () => {}, submit: () => {}, busy: false })
+  actionsRef.current = { run: handleRun, submit: handleSubmit, busy: running || submitting }
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return
+      const isRun = e.key === "'" || e.code === "Quote"
+      const isSubmit = e.key === "Enter"
+      if (!isRun && !isSubmit) return
+      e.preventDefault()
+      e.stopPropagation() // keep CodeMirror from inserting a newline
+      if (e.repeat || actionsRef.current.busy) return
+      if (isRun) actionsRef.current.run()
+      else actionsRef.current.submit()
+    }
+    window.addEventListener("keydown", onKey, true)
+    return () => window.removeEventListener("keydown", onKey, true)
+  }, [])
 
   const handleTabChange = (tab: string) => {
     setActiveTab(tab)
@@ -1270,7 +1436,8 @@ const ProblemDetail: React.FC = () => {
                   onClick={handleRun}
                   disabled={running || !token}
                   className="flex items-center px-3 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-50"
-                  title={!token ? "Please login to run code" : ""}
+                  title={!token ? "Please login to run code" : "Run (Ctrl/Cmd + ')"}
+                  aria-keyshortcuts="Control+' Meta+'"
                 >
                   {running ? (
                     <>
@@ -1288,7 +1455,8 @@ const ProblemDetail: React.FC = () => {
                   onClick={handleSubmit}
                   disabled={submitting || !token}
                   className="flex items-center px-3 py-2 bg-gold-500 hover:bg-gold-400 text-black rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-gold-500 focus:ring-opacity-50"
-                  title={!token ? "Please login to submit code" : ""}
+                  title={!token ? "Please login to submit code" : "Submit (Ctrl/Cmd + Enter)"}
+                  aria-keyshortcuts="Control+Enter Meta+Enter"
                 >
                   {submitting ? (
                     <>
@@ -2083,27 +2251,34 @@ const ProblemDetail: React.FC = () => {
       <div className="flex-1 flex flex-col md:flex-row overflow-hidden pt-2 md:pt-4">
         {/* Problem Description Panel - Full width on mobile, half width on desktop */}
         <div className="w-full md:w-1/2 flex flex-col bg-white dark:bg-ink-900 md:border-r border-gray-200 dark:border-ink-600 shadow-lg">
-          <div className="px-4 md:px-6 pt-4">
+          <div className="px-4 md:px-6 pt-4 flex items-center justify-between gap-3 mb-2">
             <button
               onClick={() => navigate("/problems")}
-              className="text-gold-700 hover:text-gold-900 dark:text-gold-400 dark:hover:text-gold-300 font-medium flex items-center mb-2 transition-colors"
+              className="text-gold-700 hover:text-gold-900 dark:text-gold-400 dark:hover:text-gold-300 font-medium flex items-center transition-colors"
             >
               <ArrowLeft className="h-5 w-5 mr-2" />
               Back to Problems
             </button>
+            <PrevNext prev={neighbors.prev} next={neighbors.next} onGo={(pid) => navigate(`/problems/${pid}`)} />
           </div>
           <div className="px-4 md:px-6 py-4 border-b border-gray-200 dark:border-ink-600 flex-shrink-0">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">
-              {problem.title}
-            </h1>
-            <div className="flex items-center space-x-4">
+            <div className="flex items-start justify-between gap-3 mb-2">
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                {problem.title}
+              </h1>
+              <div className="flex items-center gap-1.5 flex-shrink-0">
+                <BookmarkStar bookmarked={bookmarked} busy={bookmarkBusy} onToggle={toggleBookmark} />
+                {(problem as any)?._id && <AddToListMenu problemId={(problem as any)._id} compact />}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <span
                 className={`px-3 py-1 rounded-full text-sm font-medium border ${getDifficultyColor(problem.difficulty)}`}
               >
                 {problem.difficulty}
               </span>
               {isSolved && (
-                <span className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-sm rounded-full flex items-center">
+                <span className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 text-sm rounded-full flex items-center" aria-label="Solved">
                   <CheckCircle className="h-4 w-4 mr-1" />
                   Solved
                 </span>
@@ -2182,6 +2357,19 @@ const ProblemDetail: React.FC = () => {
               >
                 <Lightbulb className="h-4 md:h-5 w-4 md:w-5" />
                 <span>Insights</span>
+              </button>
+
+              <button
+                onClick={() => handleTabChange("notes")}
+                className={`flex-shrink-0 py-3 px-3 md:px-4 text-xs md:text-sm font-medium text-center border-b-2 transition-all duration-200 min-w-max ${
+                  activeTab === "notes"
+                    ? "border-gold-500 text-gold-700 dark:text-gold-400"
+                    : "border-transparent text-gray-700 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600 hover:text-gray-900 dark:hover:text-gray-100"
+                } flex items-center justify-center space-x-1 md:space-x-2`}
+              >
+                <NotebookPen className="h-4 md:h-5 w-4 md:w-5" />
+                <span>Notes</span>
+                {hasNote && <span className="h-1.5 w-1.5 rounded-full bg-gold-500" aria-label="You have a note" />}
               </button>
 
               {/* Submission Tabs - Added Dynamically */}
@@ -2415,6 +2603,10 @@ const ProblemDetail: React.FC = () => {
               <CommunityInsights problemId={(problem as any)._id} />
             )}
 
+            {activeTab === "notes" && id && (
+              <NotesPanel problemId={id} token={token} onHasNoteChange={setHasNote} />
+            )}
+
             {activeTab === "solutions" && (
               <div className="text-gray-800 dark:text-gray-200">
                 <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">Official Solutions</h2>
@@ -2551,6 +2743,7 @@ const ProblemDetail: React.FC = () => {
                   </select>
                 </div>
                 <div className="flex items-center space-x-2">
+                  <SolveTimer timer={solveTimer} compact />
                   {/* Maximize button removed for mobile */}
                   <button
                     onClick={handleResetCode}
@@ -2562,6 +2755,12 @@ const ProblemDetail: React.FC = () => {
                 </div>
               </div>
             </div>
+
+            {draftRestored && (
+              <div className="px-4 py-2 border-b border-gray-200 dark:border-ink-600">
+                <DraftNotice onUndo={handleDraftUndo} onDismiss={() => setDraftRestored(false)} />
+              </div>
+            )}
 
             {/* Mobile Code Editor */}
             <div>
@@ -2580,14 +2779,26 @@ const ProblemDetail: React.FC = () => {
 
             {/* Mobile Console Output - Only console, no duplicate buttons */}
             <div className="bg-gray-50 dark:bg-ink-900">
-              <ConsoleOutput 
-                ref={consoleOutputRef}
-                publicTestCases={problem?.testCases?.filter((tc: any) => tc.isPublic) || []}
-                runResult={runResult}
-                submissionResult={submissionResult}
+              <ConsoleDock
+                mode={consoleMode}
+                onModeChange={setConsoleMode}
+                customInput={customInput}
+                onCustomInputChange={handleCustomInputChange}
+                onResetInput={() => handleCustomInputChange(exampleInput())}
+                onRun={handleRun}
                 running={running}
-                submitting={submitting}
-              />
+                result={customResult}
+                signedIn={!!token}
+              >
+                <ConsoleOutput 
+                  ref={consoleOutputRef}
+                  publicTestCases={problem?.testCases?.filter((tc: any) => tc.isPublic) || []}
+                  runResult={runResult}
+                  submissionResult={submissionResult}
+                  running={running}
+                  submitting={submitting}
+                />
+              </ConsoleDock>
             </div>
           </div>
         </div>
@@ -2596,7 +2807,7 @@ const ProblemDetail: React.FC = () => {
         <div className="hidden md:flex w-1/2 flex-col bg-white dark:bg-ink-900 shadow-lg relative">
           {/* Code Editor Header */}
           <div className="px-6 py-4 border-b border-gray-200 dark:border-ink-600 bg-gray-50 dark:bg-ink-900 flex-shrink-0">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-y-2">
               <div className="flex items-center">
                 <h3 className="font-semibold text-gray-900 dark:text-gray-100 flex items-center">
                   <Code className="h-5 w-5 mr-2 text-emerald-500" />
@@ -2606,22 +2817,27 @@ const ProblemDetail: React.FC = () => {
                   value={language}
                   onChange={(e) => handleLanguageChange(e.target.value)}
                   className="ml-4 px-3 py-1.5 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500 bg-white dark:bg-ink-700 text-gray-900 dark:text-gray-100 text-sm shadow-sm"
+                  aria-label="Language"
                 >
                   <option value="cpp">C++20</option>
                   <option value="java">Java</option>
                   <option value="python">Python</option>
                   <option value="c">C</option>
                 </select>
+                <div className="ml-2">
+                  <SolveTimer timer={solveTimer} />
+                </div>
               </div>
               
               {/* Right side container with relative positioning for dropdown */}
-              <div className="flex items-center space-x-3 relative">
+              <div className="flex flex-wrap items-center gap-2 relative">
                 {/* Run and Submit Buttons */}
                 <button
                   onClick={handleRun}
                   disabled={running || !token}
                   className="flex items-center px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-50 text-sm"
-                  title={!token ? "Please login to run code" : ""}
+                  title={!token ? "Please login to run code" : "Run (Ctrl/Cmd + ')"}
+                  aria-keyshortcuts="Control+' Meta+'"
                 >
                   {running ? (
                     <>
@@ -2639,7 +2855,8 @@ const ProblemDetail: React.FC = () => {
                   onClick={handleSubmit}
                   disabled={submitting || !token}
                   className="flex items-center px-3 py-1.5 bg-gold-500 hover:bg-gold-400 text-black rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-gold-500 focus:ring-opacity-50 text-sm"
-                  title={!token ? "Please login to submit code" : ""}
+                  title={!token ? "Please login to submit code" : "Submit (Ctrl/Cmd + Enter)"}
+                  aria-keyshortcuts="Control+Enter Meta+Enter"
                 >
                   {submitting ? (
                     <>
@@ -2774,6 +2991,12 @@ const ProblemDetail: React.FC = () => {
                 )}
               </div>
             </div>
+
+            {draftRestored && (
+              <div className="mt-3">
+                <DraftNotice onUndo={handleDraftUndo} onDismiss={() => setDraftRestored(false)} />
+              </div>
+            )}
             
             {/* Warnings Section */}
             {tabSwitchCount > 0 && (
@@ -2812,14 +3035,26 @@ const ProblemDetail: React.FC = () => {
 
           {/* Console Output Component - Below code editor */}
           <div className="flex-shrink-0 border-t border-gray-200 dark:border-ink-600 bg-gray-50 dark:bg-ink-900">
-            <ConsoleOutput 
-              ref={consoleOutputRef}
-              publicTestCases={problem?.testCases?.filter((tc: any) => tc.isPublic) || []}
-              runResult={runResult}
-              submissionResult={submissionResult}
+            <ConsoleDock
+              mode={consoleMode}
+              onModeChange={setConsoleMode}
+              customInput={customInput}
+              onCustomInputChange={handleCustomInputChange}
+              onResetInput={() => handleCustomInputChange(exampleInput())}
+              onRun={handleRun}
               running={running}
-              submitting={submitting}
-            />
+              result={customResult}
+              signedIn={!!token}
+            >
+              <ConsoleOutput 
+                ref={consoleOutputRef}
+                publicTestCases={problem?.testCases?.filter((tc: any) => tc.isPublic) || []}
+                runResult={runResult}
+                submissionResult={submissionResult}
+                running={running}
+                submitting={submitting}
+              />
+            </ConsoleDock>
           </div>
 
           {/* Guarded smart hints (tailored to current code, never reveals the answer) */}
