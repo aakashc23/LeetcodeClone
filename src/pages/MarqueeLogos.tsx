@@ -145,7 +145,7 @@ export default function MarqueeLogos() {
         className={`overflow-hidden whitespace-nowrap py-4 rounded-lg shadow-lg ${
           isDark
             ? "bg-gray-900"
-            : "bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 border border-gray-200"
+            : "bg-gradient-to-r from-gold-50 via-gold-50 to-gold-50 border border-gray-200"
         }`}
       >
         <div className="flex space-x-10 animate-marquee">

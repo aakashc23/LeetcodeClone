@@ -31,7 +31,11 @@ router.get('/items/:category', auth, async (req, res) => {
 // Create a new redeem order
 router.post('/order', auth, async (req, res) => {
   try {
-    const { itemId, quantity = 1, deliveryAddress } = req.body;
+    const { itemId, deliveryAddress } = req.body;
+    const quantity = req.body.quantity === undefined ? 1 : Number(req.body.quantity);
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
+      return res.status(400).json({ error: 'Quantity must be a whole number between 1 and 100' });
+    }
     const userId = req.user.id;
 
     // Validate input
@@ -67,11 +71,23 @@ router.post('/order', auth, async (req, res) => {
     // Validate delivery address fields
     const requiredFields = ['fullName', 'phone', 'address', 'city', 'state', 'pincode'];
     for (const field of requiredFields) {
-      if (!deliveryAddress[field] || deliveryAddress[field].trim() === '') {
+      if (typeof deliveryAddress[field] !== 'string' || deliveryAddress[field].trim() === '') {
         return res.status(400).json({ 
           error: `Missing or empty field: ${field}` 
         });
       }
+    }
+
+    // Atomically deduct coins first (prevents double-spend with concurrent orders)
+    const charged = await User.findOneAndUpdate(
+      { _id: userId, coins: { $gte: totalCost } },
+      { $inc: { coins: -totalCost } },
+      { new: true }
+    );
+    if (!charged) {
+      return res.status(400).json({
+        error: `Insufficient coins. You need ${totalCost} coins but have ${user.coins || 0} coins.`
+      });
     }
 
     // Create the order
@@ -90,12 +106,14 @@ router.post('/order', auth, async (req, res) => {
       }
     });
 
-    // Save the order
-    await order.save();
-
-    // Deduct coins from user
-    user.coins = (user.coins || 0) - totalCost;
-    await user.save();
+    // Save the order (refund on failure)
+    try {
+      await order.save();
+    } catch (saveError) {
+      await User.findByIdAndUpdate(userId, { $inc: { coins: totalCost } });
+      throw saveError;
+    }
+    user.coins = charged.coins;
 
     // Populate the order with item details for response
     await order.populate('itemId', 'name description imageUrl');
@@ -177,6 +195,7 @@ router.post('/admin/items', auth, async (req, res) => {
 
   } catch (error) {
     console.error('Error adding redeem item:', error);
+    if (error.name === 'ValidationError') return res.status(400).json({ error: error.message });
     res.status(500).json({ error: 'Failed to add item' });
   }
 });

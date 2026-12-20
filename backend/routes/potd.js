@@ -38,6 +38,11 @@ router.get('/status', authenticateToken, async (req, res) => {
 // Award coins for solving POTD (called when user solves a problem)
 router.post('/solve/:problemId', authenticateToken, async (req, res) => {
   try {
+    // Only users who actually solved the problem may claim the reward
+    const solved = (req.user.solvedProblems || []).some(id => String(id) === String(req.params.problemId));
+    if (!solved) {
+      return res.status(403).json({ message: 'Solve the problem first to claim the reward' });
+    }
     const result = await POTDService.awardPOTDCoins(req.user._id, req.params.problemId);
     res.json(result);
   } catch (error) {

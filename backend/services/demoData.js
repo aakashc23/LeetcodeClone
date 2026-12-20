@@ -9,6 +9,9 @@ import Announcement from '../models/Announcement.js';
 import Contest from '../models/Contest.js';
 import ProblemOfTheDay from '../models/ProblemOfTheDay.js';
 import { invalidateInsights } from './insightService.js';
+import MCQQuestion from '../models/MCQQuestion.js';
+import ChatRoom from '../models/ChatRoom.js';
+import Message from '../models/Message.js';
 
 export const DEMO_DOMAIN = '@demo.codethrone.dev';
 export const ADMIN_PASSWORD = 'Admin@123';
@@ -1279,9 +1282,10 @@ function buildProblemDoc(p, adminId) {
     timeLimit: 2000,
     memoryLimit: 256,
     editorial: { written: p.editorial },
-    acceptanceRate: { Easy: 52, Medium: 41, Hard: 34 }[p.difficulty] + (p.serialNumber % 5),
+    // Keep the three counters consistent, so the rate stays plausible after real submissions.
     submissions: 1000 + (p.serialNumber % 100) * 17,
-    accepted: 0,
+    accepted: Math.round((1000 + (p.serialNumber % 100) * 17) * ({ Easy: 52, Medium: 41, Hard: 34 }[p.difficulty] + (p.serialNumber % 5)) / 100),
+    acceptanceRate: { Easy: 52, Medium: 41, Hard: 34 }[p.difficulty] + (p.serialNumber % 5),
     createdBy: adminId,
     visibility: 'public',
     isPublished: true,
@@ -1368,6 +1372,82 @@ function clearInsightCache(problemIds) {
 // ---------------------------------------------------------------------------
 // SEED
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// RAPID FIRE MCQ QUESTIONS + CHAT ROOMS (demo only; flagged isDemo so they are removed with the demo data)
+// Rapid Fire picks 3 dsa + 3 system-design + 2 aiml + 2 aptitude questions per game.
+// ---------------------------------------------------------------------------
+// [domain, difficulty, question, [4 options], index of the correct option, explanation]
+const MCQ_DEMO = [
+  ['dsa', 'Easy', 'What is the time complexity of binary search on a sorted array of n elements?', ['O(n)', 'O(log n)', 'O(n log n)', 'O(1)'], 1, 'Each step halves the search space, giving O(log n).'],
+  ['dsa', 'Easy', 'Which data structure follows the LIFO principle?', ['Queue', 'Stack', 'Heap', 'Linked list'], 1, 'A stack removes the most recently inserted element first.'],
+  ['dsa', 'Easy', 'Which traversal of a binary search tree visits the keys in sorted order?', ['Preorder', 'Postorder', 'Inorder', 'Level order'], 2, 'Inorder (left, node, right) yields keys in ascending order for a BST.'],
+  ['dsa', 'Medium', 'What is the worst-case time complexity of quicksort with a naive pivot choice?', ['O(n log n)', 'O(n)', 'O(n^2)', 'O(log n)'], 2, 'Consistently unbalanced partitions (e.g. an already sorted array) lead to O(n^2).'],
+  ['dsa', 'Medium', 'Which algorithm finds shortest paths from one source in a graph with non-negative edge weights?', ['Dijkstra', 'Kruskal', 'Prim', 'Topological sort'], 0, "Dijkstra's algorithm greedily relaxes edges using a priority queue."],
+  ['dsa', 'Easy', 'What is the average time complexity of lookup in a well-sized hash table?', ['O(n)', 'O(log n)', 'O(1)', 'O(n^2)'], 2, 'With a good hash function and load factor, lookups take constant time on average.'],
+  ['dsa', 'Medium', 'Which data structure is typically used to implement BFS on a graph?', ['Stack', 'Queue', 'Priority queue', 'Hash set only'], 1, 'BFS explores level by level, which needs a FIFO queue.'],
+  ['dsa', 'Medium', 'How many edges does a spanning tree of a connected graph with V vertices have?', ['V', 'V + 1', 'V - 1', 'V / 2'], 2, 'A tree on V vertices always has exactly V - 1 edges.'],
+  ['dsa', 'Hard', 'What is the time complexity of building a binary heap from n elements using bottom-up heapify?', ['O(n log n)', 'O(n)', 'O(log n)', 'O(n^2)'], 1, 'The sum of sift-down costs over all levels converges to O(n).'],
+  ['dsa', 'Medium', 'Which technique does the classic "0/1 Knapsack" problem rely on for an efficient solution?', ['Greedy by value', 'Dynamic programming', 'Binary search', 'Two pointers'], 1, 'Overlapping subproblems and optimal substructure make DP the standard approach.'],
+  ['system-design', 'Easy', 'What is the main purpose of a load balancer?', ['Encrypt traffic', 'Distribute requests across multiple servers', 'Store session data', 'Compile code'], 1, 'It spreads incoming traffic over several backends to improve availability and throughput.'],
+  ['system-design', 'Medium', 'According to the CAP theorem, during a network partition a distributed system must choose between:', ['Consistency and Availability', 'Speed and Cost', 'Latency and Throughput', 'Security and Durability'], 0, 'Under partition you can keep either consistency or availability, not both.'],
+  ['system-design', 'Easy', 'What does a CDN primarily improve?', ['Database write speed', 'Delivery speed of static content to users', 'Password security', 'Compile time'], 1, 'A CDN caches content at edge locations close to users.'],
+  ['system-design', 'Medium', 'Which caching strategy writes to the cache and the database at the same time?', ['Write-through', 'Write-back', 'Cache-aside', 'Read-through'], 0, 'Write-through updates both on every write, keeping them consistent at the cost of write latency.'],
+  ['system-design', 'Medium', 'What is database sharding?', ['Backing up a database', 'Splitting data horizontally across multiple databases', 'Encrypting a database', 'Indexing every column'], 1, 'Sharding partitions rows across several nodes so each holds a subset of the data.'],
+  ['system-design', 'Medium', 'Which HTTP method is idempotent by definition?', ['POST', 'PUT', 'PATCH (always)', 'CONNECT'], 1, 'Repeating the same PUT request leaves the resource in the same state.'],
+  ['system-design', 'Hard', 'What problem does consistent hashing mainly solve?', ['Password storage', 'Minimising key remapping when nodes are added or removed', 'Sorting large files', 'TLS handshakes'], 1, 'Only a small fraction of keys move when the hash ring changes.'],
+  ['system-design', 'Easy', 'What is a message queue commonly used for?', ['Asynchronous communication between services', 'Rendering CSS', 'Compiling binaries', 'Drawing charts'], 0, 'Queues decouple producers and consumers and smooth traffic spikes.'],
+  ['aiml', 'Easy', 'In supervised learning, the training data contains:', ['Only inputs', 'Inputs with labelled outputs', 'Only rewards', 'Random noise'], 1, 'Each example pairs features with the correct label or target.'],
+  ['aiml', 'Medium', 'Which technique helps reduce overfitting?', ['Adding more layers without limit', 'Regularization', 'Training for more epochs always', 'Removing the validation set'], 1, 'Regularization (L1/L2, dropout) penalises model complexity.'],
+  ['aiml', 'Easy', 'Which activation function outputs max(0, x)?', ['Sigmoid', 'Tanh', 'ReLU', 'Softmax'], 2, 'ReLU is the Rectified Linear Unit.'],
+  ['aiml', 'Medium', 'What is gradient descent used for?', ['Sorting data', 'Minimising a loss function', 'Encrypting weights', 'Splitting datasets'], 1, 'It iteratively moves parameters against the gradient of the loss.'],
+  ['aiml', 'Medium', 'Which metric is the harmonic mean of precision and recall?', ['Accuracy', 'F1 score', 'AUC', 'MSE'], 1, 'F1 = 2PR / (P + R).'],
+  ['aiml', 'Hard', 'In the Transformer architecture, what mechanism lets each token weigh other tokens in the sequence?', ['Convolution', 'Self-attention', 'Max pooling', 'Recurrence'], 1, 'Self-attention computes pairwise relevance between all tokens.'],
+  ['aiml', 'Easy', 'Which algorithm is commonly used for unsupervised clustering?', ['K-means', 'Linear regression', 'Logistic regression', 'Naive Bayes'], 0, 'K-means groups unlabelled points around k centroids.'],
+  ['aptitude', 'Easy', 'What is 15% of 200?', ['20', '25', '30', '35'], 2, '0.15 x 200 = 30.'],
+  ['aptitude', 'Easy', 'What comes next in the series 2, 4, 8, 16, ...?', ['24', '30', '32', '36'], 2, 'Each term doubles: 16 x 2 = 32.'],
+  ['aptitude', 'Medium', 'A train 120 m long passes a pole in 6 seconds. What is its speed?', ['10 m/s', '15 m/s', '20 m/s', '25 m/s'], 2, 'Speed = distance / time = 120 / 6 = 20 m/s.'],
+  ['aptitude', 'Medium', 'If 5 workers finish a job in 12 days, how many days will 10 workers need (same rate)?', ['3', '6', '8', '24'], 1, 'Work is inversely proportional to workers: 12 x 5 / 10 = 6 days.'],
+  ['aptitude', 'Easy', 'What is the next prime number after 7?', ['9', '10', '11', '13'], 2, '8, 9 and 10 are composite; 11 is prime.'],
+  ['aptitude', 'Medium', 'The average of 4 numbers is 15. If three of them sum to 40, what is the fourth number?', ['15', '20', '25', '30'], 1, 'Total = 4 x 15 = 60; 60 - 40 = 20.'],
+  ['aptitude', 'Hard', 'In how many ways can the letters of the word "CODE" be arranged?', ['12', '16', '24', '48'], 2, '4 distinct letters give 4! = 24 arrangements.'],
+];
+
+const CHAT_ROOMS_DEMO = [
+  { name: 'General', description: 'Say hi, share progress and chat with fellow coders.', type: 'general' },
+  { name: 'Help & Doubts', description: 'Stuck on a problem? Ask here.', type: 'help' },
+  { name: 'DSA Discussion', description: 'Algorithms, data structures and interview prep.', type: 'general' },
+];
+
+async function seedRapidFireAndChatDemo(adminId, log) {
+  let q = 0;
+  for (const [domain, difficulty, question, opts, correct, explanation] of MCQ_DEMO) {
+    await MCQQuestion.findOneAndUpdate(
+      { question, isDemo: true },
+      {
+        $set: {
+          question, domain, difficulty, explanation, isDemo: true, isActive: true,
+          options: opts.map((text, i) => ({ text, isCorrect: i === correct })),
+          tags: [domain, 'demo'],
+        },
+        $setOnInsert: { createdBy: adminId },
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    );
+    q += 1;
+  }
+  log(`   ${q} Rapid Fire MCQ questions upserted`);
+
+  for (const r of CHAT_ROOMS_DEMO) {
+    await ChatRoom.findOneAndUpdate(
+      { name: r.name, isDemo: true },
+      { $set: { ...r, isPrivate: false, isDemo: true }, $setOnInsert: { createdBy: adminId, admins: [adminId], lastActivity: new Date() } },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    );
+  }
+  log(`   ${CHAT_ROOMS_DEMO.length} public chat rooms upserted`);
+  return { mcqQuestions: q, chatRooms: CHAT_ROOMS_DEMO.length };
+}
+
 export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, log = console.log } = {}) {
   if (!includeDemoAdmin && !ownerId) throw new Error('ownerId is required when includeDemoAdmin is false');
 
@@ -1516,6 +1596,8 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
     log('   problem of the day already exists for today - left untouched');
   }
 
+  const rtExtras = await seedRapidFireAndChatDemo(adminId, log);
+
   clearInsightCache(Object.values(problemIds));
 
   return {
@@ -1525,6 +1607,7 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
       users: usersOut.length, problems: problemsOut.length, approachDiscussions: linked,
       generalDiscussions: GENERAL_DISCUSSIONS.length, discussions: linked + GENERAL_DISCUSSIONS.length,
       announcements: announcements.length, contests: contests.length,
+      ...rtExtras,
     },
   };
 }
@@ -1545,6 +1628,13 @@ export async function removeDemoData({ log = () => {} } = {}) {
   r.announcements = (await Announcement.collection.deleteMany({
     $or: [{ isDemo: true }, { title: { $in: [...ANNOUNCEMENT_TITLES, ...LEGACY_ANNOUNCEMENT_TITLES] }, createdBy: { $in: demoUserIds } }],
   })).deletedCount;
+  // Demo chat rooms: a room real (non-demo) users have posted in is kept and simply un-flagged, so no user messages are lost.
+  const demoRoomIds = (await ChatRoom.find({ isDemo: true }).select('_id')).map((x) => x._id);
+  const adoptedRooms = await Message.distinct('room', { room: { $in: demoRoomIds }, sender: { $nin: demoUserIds } });
+  await ChatRoom.updateMany({ _id: { $in: adoptedRooms } }, { $set: { isDemo: false } });
+  r.chatMessages = (await Message.deleteMany({ room: { $in: demoRoomIds.filter((id) => !adoptedRooms.some((a) => a.equals(id))) } })).deletedCount;
+  r.chatRooms = (await ChatRoom.deleteMany({ isDemo: true })).deletedCount;
+  r.mcqQuestions = (await MCQQuestion.deleteMany({ isDemo: true })).deletedCount;
   r.problems = (await Problem.deleteMany({ _id: { $in: demoProblemIds } })).deletedCount;
   r.users = (await User.deleteMany({ email: DEMO_EMAIL_RE })).deletedCount; // ONLY the demo email domain
   clearInsightCache(demoProblemIds);
@@ -1565,5 +1655,9 @@ export async function getDemoDataStatus() {
     }),
   ]);
   const problems = demoProblemIds.length;
-  return { loaded: users > 0 || problems > 0 || discussions > 0, counts: { users, problems, discussions } };
+  const [mcqQuestions, chatRooms] = await Promise.all([
+    MCQQuestion.countDocuments({ isDemo: true }),
+    ChatRoom.countDocuments({ isDemo: true }),
+  ]);
+  return { loaded: users > 0 || problems > 0 || discussions > 0, counts: { users, problems, discussions, mcqQuestions, chatRooms } };
 }

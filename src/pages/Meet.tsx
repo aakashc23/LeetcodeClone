@@ -25,7 +25,7 @@ const Meet: React.FC = () => {
 
   const supported = typeof RTCPeerConnection !== "undefined" && !!navigator.mediaDevices
   const tabCls = (on: boolean) =>
-    `rounded-lg px-4 py-2 text-sm font-medium ${on ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-100"}`
+    `rounded-lg px-4 py-2 text-sm font-medium ${on ? "bg-gold-500 text-black" : "bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-ink-700 dark:text-gray-100"}`
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">

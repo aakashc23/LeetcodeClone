@@ -502,7 +502,7 @@ const Contest: React.FC = () => {
                                 <span className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full text-[10px] sm:text-xs font-bold flex items-center justify-center ${
                                   index === 0 ? 'bg-yellow-500 text-white' :
                                   index === 1 ? 'bg-gray-400 text-white' :
-                                  'bg-orange-600 text-white'
+                                  'bg-orange-600 text-black'
                                 }`}>
                                   {participant.rank}
                                 </span>

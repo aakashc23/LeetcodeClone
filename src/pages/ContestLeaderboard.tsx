@@ -106,7 +106,7 @@ const ContestLeaderboard: React.FC = () => {
   if (loading) {
     return (
       <div className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-50'} flex items-center justify-center`}>
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gold-500"></div>
       </div>
     );
   }
@@ -125,7 +125,7 @@ const ContestLeaderboard: React.FC = () => {
         {/* Header */}
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-4">
-            <Trophy className="w-8 h-8 text-blue-600 mr-3" />
+            <Trophy className="w-8 h-8 text-gold-700 mr-3" />
             <h1 className={`text-4xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
               Contest Leaderboard
             </h1>
@@ -139,7 +139,7 @@ const ContestLeaderboard: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className={`${isDark ? 'bg-gray-800' : 'bg-white'} rounded-xl p-6 shadow-lg border ${isDark ? 'border-gray-700' : 'border-gray-200'}`}>
             <div className="flex items-center">
-              <Users className="w-8 h-8 text-blue-600 mr-3" />
+              <Users className="w-8 h-8 text-gold-700 mr-3" />
               <div>
                 <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>Total Contestants</p>
                 <p className={`text-2xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{users.length}</p>
@@ -182,7 +182,7 @@ const ContestLeaderboard: React.FC = () => {
                 placeholder="Search contestants..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className={`w-full pl-10 pr-4 py-2 rounded-lg border ${isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-gray-50 border-gray-300 text-gray-900'} focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
+                className={`w-full pl-10 pr-4 py-2 rounded-lg border ${isDark ? 'bg-gray-700 border-gray-600 text-white' : 'bg-gray-50 border-gray-300 text-gray-900'} focus:ring-2 focus:ring-gold-500 focus:border-transparent`}
               />
             </div>
             
@@ -191,8 +191,8 @@ const ContestLeaderboard: React.FC = () => {
                 onClick={() => handleSort('contestRating')}
                 className={`px-4 py-2 rounded-lg border flex items-center gap-2 ${
                   sortBy === 'contestRating'
-                    ? 'bg-blue-600 text-white border-blue-600'
-                    : `${isDark ? 'bg-gray-700 text-gray-300 border-gray-600' : 'bg-white text-gray-700 border-gray-300'} hover:bg-blue-50 dark:hover:bg-gray-600`
+                    ? 'bg-gold-500 text-black border-gold-500'
+                    : `${isDark ? 'bg-gray-700 text-gray-300 border-gray-600' : 'bg-white text-gray-700 border-gray-300'} hover:bg-gold-50 dark:hover:bg-gray-600`
                 }`}
               >
                 Rating <ArrowUpDown className="w-4 h-4" />
@@ -202,8 +202,8 @@ const ContestLeaderboard: React.FC = () => {
                 onClick={() => handleSort('contestsPlayed')}
                 className={`px-4 py-2 rounded-lg border flex items-center gap-2 ${
                   sortBy === 'contestsPlayed'
-                    ? 'bg-blue-600 text-white border-blue-600'
-                    : `${isDark ? 'bg-gray-700 text-gray-300 border-gray-600' : 'bg-white text-gray-700 border-gray-300'} hover:bg-blue-50 dark:hover:bg-gray-600`
+                    ? 'bg-gold-500 text-black border-gold-500'
+                    : `${isDark ? 'bg-gray-700 text-gray-300 border-gray-600' : 'bg-white text-gray-700 border-gray-300'} hover:bg-gold-50 dark:hover:bg-gray-600`
                 }`}
               >
                 Contests <ArrowUpDown className="w-4 h-4" />
@@ -246,7 +246,7 @@ const ContestLeaderboard: React.FC = () => {
                     
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
-                        <div className={`w-10 h-10 rounded-full ${isDark ? 'bg-blue-600' : 'bg-blue-500'} flex items-center justify-center text-white font-bold mr-3`}>
+                        <div className={`w-10 h-10 rounded-full ${isDark ? 'bg-gold-500' : 'bg-gold-500'} flex items-center justify-center text-black font-bold mr-3`}>
                           {user.username.charAt(0).toUpperCase()}
                         </div>
                         <div>
@@ -266,7 +266,7 @@ const ContestLeaderboard: React.FC = () => {
                           ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
                           : user.ratings.contestRating >= 1200
                           ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                          : 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+                          : 'bg-gold-100 text-gold-800 dark:bg-gold-900 dark:text-gold-200'
                       }`}>
                         {user.ratings.contestRating}
                       </span>

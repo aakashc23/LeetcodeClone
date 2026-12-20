@@ -59,7 +59,7 @@ const AddDocument: React.FC = () => {
     name: '',
     description: '',
     icon: '📚',
-    color: '#3B82F6'
+    color: '#F5C518'
   });
   const [isEditing, setIsEditing] = useState(false);
   const [imageUploading, setImageUploading] = useState(false);
@@ -147,7 +147,7 @@ const AddDocument: React.FC = () => {
         name: '',
         description: '',
         icon: '📚',
-        color: '#3B82F6'
+        color: '#F5C518'
       });
       setShowNewSubject(false);
       showSuccess('Subject created successfully');
@@ -385,7 +385,7 @@ const AddDocument: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setShowNewSubject(!showNewSubject)}
-                      className="px-4 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors flex items-center gap-2 font-medium"
+                      className="px-4 py-3 bg-orange-600 hover:bg-orange-700 text-black rounded-lg transition-colors flex items-center gap-2 font-medium"
                     >
                       <Plus size={20} />
                       New
@@ -479,7 +479,7 @@ const AddDocument: React.FC = () => {
                       type="button"
                       onClick={handleCreateSubject}
                       disabled={submitting}
-                      className="w-full bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg transition-colors font-medium flex items-center justify-center gap-2"
+                      className="w-full bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-black px-4 py-2 rounded-lg transition-colors font-medium flex items-center justify-center gap-2"
                     >
                       {submitting ? (
                         <>
@@ -589,7 +589,7 @@ const AddDocument: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="flex-1 px-6 py-3 bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2 shadow-lg hover:shadow-xl"
+              className="flex-1 px-6 py-3 bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-black rounded-lg font-medium transition-colors flex items-center justify-center gap-2 shadow-lg hover:shadow-xl"
             >
               {submitting ? (
                 <>

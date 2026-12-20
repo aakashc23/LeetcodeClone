@@ -940,7 +940,7 @@ const handleApiError = (error: any, context: string) => {
 
   const getScoreBand = (score: number) => {
     if (score >= 80) return { band: "Excellent", color: "text-green-600" }
-    if (score >= 70) return { band: "Very Good", color: "text-blue-600" }
+    if (score >= 70) return { band: "Very Good", color: "text-gold-700" }
     if (score >= 60) return { band: "Good", color: "text-yellow-600" }
     if (score >= 50) return { band: "Average", color: "text-orange-600" }
     return { band: "Poor", color: "text-red-600" }
@@ -1019,15 +1019,15 @@ const handleApiError = (error: any, context: string) => {
               }
               @keyframes quantum-field {
                 0%, 100% { 
-                  background: linear-gradient(45deg, rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1));
+                  background: linear-gradient(45deg, rgba(245, 197, 24, 0.1), rgba(161, 98, 7, 0.1));
                   transform: scale(1) rotate(0deg);
                 }
                 33% { 
-                  background: linear-gradient(45deg, rgba(16, 185, 129, 0.1), rgba(59, 130, 246, 0.1));
+                  background: linear-gradient(45deg, rgba(16, 185, 129, 0.1), rgba(245, 197, 24, 0.1));
                   transform: scale(1.1) rotate(120deg);
                 }
                 66% { 
-                  background: linear-gradient(45deg, rgba(139, 92, 246, 0.1), rgba(16, 185, 129, 0.1));
+                  background: linear-gradient(45deg, rgba(161, 98, 7, 0.1), rgba(16, 185, 129, 0.1));
                   transform: scale(0.9) rotate(240deg);
                 }
               }
@@ -1068,13 +1068,13 @@ const handleApiError = (error: any, context: string) => {
                 <div
                   key={`neural-node-${i}`}
                   className={`neural-network absolute ${
-                    i % 7 === 0 ? 'w-2 h-2 bg-blue-400 rounded-full' :
-                    i % 7 === 1 ? 'w-1.5 h-1.5 bg-purple-400 rounded-full' :
-                    i % 7 === 2 ? 'w-2 h-2 bg-cyan-400 rounded-full' :
+                    i % 7 === 0 ? 'w-2 h-2 bg-gold-400 rounded-full' :
+                    i % 7 === 1 ? 'w-1.5 h-1.5 bg-gold-400 rounded-full' :
+                    i % 7 === 2 ? 'w-2 h-2 bg-gold-400 rounded-full' :
                     i % 7 === 3 ? 'w-1 h-1 bg-green-400 rounded-full' :
-                    i % 7 === 4 ? 'w-1.5 h-1.5 bg-teal-400 rounded-full' :
-                    i % 7 === 5 ? 'w-2 h-2 bg-indigo-400 rounded-full' :
-                    'w-1.5 h-1.5 bg-violet-400 rounded-full'
+                    i % 7 === 4 ? 'w-1.5 h-1.5 bg-gold-400 rounded-full' :
+                    i % 7 === 5 ? 'w-2 h-2 bg-gold-400 rounded-full' :
+                    'w-1.5 h-1.5 bg-gold-400 rounded-full'
                   }`}
                   style={{
                     left: `${Math.random() * 100}%`,
@@ -1090,9 +1090,9 @@ const handleApiError = (error: any, context: string) => {
                 <div
                   key={`data-stream-${i}`}
                   className={`ai-data-stream absolute w-1 h-6 ${
-                    i % 4 === 0 ? 'bg-gradient-to-b from-blue-400 to-transparent' :
-                    i % 4 === 1 ? 'bg-gradient-to-b from-purple-400 to-transparent' :
-                    i % 4 === 2 ? 'bg-gradient-to-b from-cyan-400 to-transparent' :
+                    i % 4 === 0 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
+                    i % 4 === 1 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
+                    i % 4 === 2 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
                     'bg-gradient-to-b from-green-400 to-transparent'
                   }`}
                   style={{
@@ -1108,9 +1108,9 @@ const handleApiError = (error: any, context: string) => {
                 <div
                   key={`circuit-flow-${i}`}
                   className={`ai-circuit-flow absolute w-1 h-1 ${
-                    i % 4 === 0 ? 'bg-blue-400' :
-                    i % 4 === 1 ? 'bg-purple-400' :
-                    i % 4 === 2 ? 'bg-cyan-400' : 'bg-green-400'
+                    i % 4 === 0 ? 'bg-gold-400' :
+                    i % 4 === 1 ? 'bg-gold-400' :
+                    i % 4 === 2 ? 'bg-gold-400' : 'bg-green-400'
                   } rounded-full`}
                   style={{
                     top: `${Math.random() * 100}%`,
@@ -1122,13 +1122,13 @@ const handleApiError = (error: any, context: string) => {
 
               {/* AI Constellation Orbiters */}
               <div className="absolute top-1/4 left-1/4 w-4 h-4">
-                <div className="ai-constellation w-2 h-2 bg-blue-400 rounded-full neural-network"></div>
+                <div className="ai-constellation w-2 h-2 bg-gold-400 rounded-full neural-network"></div>
               </div>
               <div className="absolute top-3/4 right-1/3 w-4 h-4">
-                <div className="ai-constellation w-2 h-2 bg-purple-400 rounded-full neural-network" style={{ animationDelay: '8s' }}></div>
+                <div className="ai-constellation w-2 h-2 bg-gold-400 rounded-full neural-network" style={{ animationDelay: '8s' }}></div>
               </div>
               <div className="absolute top-1/2 left-2/3 w-4 h-4">
-                <div className="ai-constellation w-2 h-2 bg-cyan-400 rounded-full neural-network" style={{ animationDelay: '12s' }}></div>
+                <div className="ai-constellation w-2 h-2 bg-gold-400 rounded-full neural-network" style={{ animationDelay: '12s' }}></div>
               </div>
 
               {/* AI Neural Pulse Elements */}
@@ -1136,10 +1136,10 @@ const handleApiError = (error: any, context: string) => {
                 <div
                   key={`ai-pulse-${i}`}
                   className={`ai-neural-pulse absolute ${
-                    i % 4 === 0 ? 'w-4 h-4 bg-gradient-to-br from-blue-500/40 to-cyan-500/40' :
-                    i % 4 === 1 ? 'w-3 h-3 bg-gradient-to-br from-purple-500/40 to-violet-500/40' :
-                    i % 4 === 2 ? 'w-3.5 h-3.5 bg-gradient-to-br from-green-500/40 to-teal-500/40' :
-                    'w-4 h-4 bg-gradient-to-br from-indigo-500/40 to-purple-500/40'
+                    i % 4 === 0 ? 'w-4 h-4 bg-gradient-to-br from-gold-500/40 to-gold-500/40' :
+                    i % 4 === 1 ? 'w-3 h-3 bg-gradient-to-br from-gold-500/40 to-gold-500/40' :
+                    i % 4 === 2 ? 'w-3.5 h-3.5 bg-gradient-to-br from-green-500/40 to-gold-500/40' :
+                    'w-4 h-4 bg-gradient-to-br from-gold-500/40 to-gold-500/40'
                   } rounded-full blur-sm`}
                   style={{
                     left: `${Math.random() * 100}%`,
@@ -1183,25 +1183,25 @@ const handleApiError = (error: any, context: string) => {
               }
               @keyframes ai-aurora {
                 0%, 100% { 
-                  background: linear-gradient(45deg, rgba(59, 130, 246, 0.12), rgba(147, 51, 234, 0.12));
+                  background: linear-gradient(45deg, rgba(245, 197, 24, 0.12), rgba(161, 98, 7, 0.12));
                   transform: scale(1) rotate(0deg);
                 }
                 33% { 
-                  background: linear-gradient(45deg, rgba(16, 185, 129, 0.12), rgba(59, 130, 246, 0.12));
+                  background: linear-gradient(45deg, rgba(16, 185, 129, 0.12), rgba(245, 197, 24, 0.12));
                   transform: scale(1.05) rotate(120deg);
                 }
                 66% { 
-                  background: linear-gradient(45deg, rgba(139, 92, 246, 0.12), rgba(16, 185, 129, 0.12));
+                  background: linear-gradient(45deg, rgba(161, 98, 7, 0.12), rgba(16, 185, 129, 0.12));
                   transform: scale(0.95) rotate(240deg);
                 }
               }
               @keyframes light-neural-glow {
                 0%, 100% { 
-                  box-shadow: 0 0 10px rgba(59, 130, 246, 0.3), 0 0 20px rgba(147, 51, 234, 0.2);
+                  box-shadow: 0 0 10px rgba(245, 197, 24, 0.3), 0 0 20px rgba(161, 98, 7, 0.2);
                   opacity: 0.5; 
                 }
                 50% { 
-                  box-shadow: 0 0 20px rgba(59, 130, 246, 0.5), 0 0 40px rgba(147, 51, 234, 0.4);
+                  box-shadow: 0 0 20px rgba(245, 197, 24, 0.5), 0 0 40px rgba(161, 98, 7, 0.4);
                   opacity: 1; 
                 }
               }
@@ -1230,12 +1230,12 @@ const handleApiError = (error: any, context: string) => {
                 <div
                   key={`light-neural-${i}`}
                   className={`light-neural-glow absolute ${
-                    i % 6 === 0 ? 'w-2 h-2 bg-blue-400/60 rounded-full' :
-                    i % 6 === 1 ? 'w-1.5 h-1.5 bg-purple-400/60 rounded-full' :
-                    i % 6 === 2 ? 'w-2 h-2 bg-cyan-400/60 rounded-full' :
+                    i % 6 === 0 ? 'w-2 h-2 bg-gold-400/60 rounded-full' :
+                    i % 6 === 1 ? 'w-1.5 h-1.5 bg-gold-400/60 rounded-full' :
+                    i % 6 === 2 ? 'w-2 h-2 bg-gold-400/60 rounded-full' :
                     i % 6 === 3 ? 'w-1 h-1 bg-green-400/60 rounded-full' :
-                    i % 6 === 4 ? 'w-1.5 h-1.5 bg-teal-400/60 rounded-full' :
-                    'w-2 h-2 bg-indigo-400/60 rounded-full'
+                    i % 6 === 4 ? 'w-1.5 h-1.5 bg-gold-400/60 rounded-full' :
+                    'w-2 h-2 bg-gold-400/60 rounded-full'
                   }`}
                   style={{
                     left: `${Math.random() * 100}%`,
@@ -1251,10 +1251,10 @@ const handleApiError = (error: any, context: string) => {
                 <div
                   key={`light-data-${i}`}
                   className={`light-data-particle absolute w-1 h-1 ${
-                    i % 5 === 0 ? 'bg-blue-300/50' :
-                    i % 5 === 1 ? 'bg-purple-300/50' :
-                    i % 5 === 2 ? 'bg-cyan-300/50' :
-                    i % 5 === 3 ? 'bg-green-300/50' : 'bg-teal-300/50'
+                    i % 5 === 0 ? 'bg-gold-300/50' :
+                    i % 5 === 1 ? 'bg-gold-300/50' :
+                    i % 5 === 2 ? 'bg-gold-300/50' :
+                    i % 5 === 3 ? 'bg-green-300/50' : 'bg-gold-300/50'
                   } rounded-full`}
                   style={{
                     left: `${Math.random() * 100}%`,
@@ -1269,10 +1269,10 @@ const handleApiError = (error: any, context: string) => {
                 <div
                   key={`light-ai-${i}`}
                   className={`light-ai-float absolute ${
-                    i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-blue-200/50 to-purple-200/50' :
-                    i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-cyan-200/50 to-teal-200/50' :
-                    i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-green-200/50 to-blue-200/50' :
-                    'w-2.5 h-2.5 bg-gradient-to-br from-indigo-200/50 to-violet-200/50'
+                    i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-gold-200/50 to-gold-200/50' :
+                    i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-gold-200/50 to-gold-200/50' :
+                    i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-green-200/50 to-gold-200/50' :
+                    'w-2.5 h-2.5 bg-gradient-to-br from-gold-200/50 to-gold-200/50'
                   } rounded-full blur-sm`}
                   style={{
                     left: `${Math.random() * 100}%`,
@@ -1290,7 +1290,7 @@ const handleApiError = (error: any, context: string) => {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="text-center mb-12">
             <div className="flex justify-center mb-6">
-              <div className="w-20 h-20 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
+              <div className="w-20 h-20 bg-gradient-to-br from-gold-500 to-gold-500 rounded-full flex items-center justify-center shadow-lg">
                 <Bot className="h-10 w-10 text-white" />
               </div>
             </div>
@@ -1305,22 +1305,22 @@ const handleApiError = (error: any, context: string) => {
             <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-6 text-center">Choose Your Target Role</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
-                { role: "Frontend Developer", icon: "🎨", color: "from-blue-500 to-cyan-500", description: "React, Vue, Angular" },
+                { role: "Frontend Developer", icon: "🎨", color: "from-gold-500 to-gold-500", description: "React, Vue, Angular" },
                 { role: "Backend Developer", icon: "⚙️", color: "from-green-500 to-emerald-500", description: "APIs, Databases, Server" },
-                { role: "Full Stack Developer", icon: "🚀", color: "from-purple-500 to-pink-500", description: "Frontend + Backend" },
+                { role: "Full Stack Developer", icon: "🚀", color: "from-gold-500 to-gold-500", description: "Frontend + Backend" },
                 { role: "Data Scientist", icon: "📊", color: "from-yellow-500 to-orange-500", description: "ML, Analytics, Python" },
                 { role: "DevOps Engineer", icon: "🔧", color: "from-red-500 to-rose-500", description: "CI/CD, Cloud, Docker" },
-                { role: "Mobile Developer", icon: "📱", color: "from-indigo-500 to-blue-500", description: "iOS, Android, React Native" },
-                { role: "Machine Learning Engineer", icon: "🤖", color: "from-teal-500 to-green-500", description: "AI, Deep Learning, Models" },
-                { role: "Product Manager", icon: "📈", color: "from-pink-500 to-purple-500", description: "Strategy, Roadmaps, Analytics" }
+                { role: "Mobile Developer", icon: "📱", color: "from-gold-500 to-gold-500", description: "iOS, Android, React Native" },
+                { role: "Machine Learning Engineer", icon: "🤖", color: "from-gold-500 to-green-500", description: "AI, Deep Learning, Models" },
+                { role: "Product Manager", icon: "📈", color: "from-gold-500 to-gold-500", description: "Strategy, Roadmaps, Analytics" }
               ].map((item) => (
                 <div
                   key={item.role}
                   onClick={() => setRole(item.role)}
                   className={`cursor-pointer rounded-xl p-6 transition-all duration-300 transform hover:scale-105 border-2 ${
                     role === item.role
-                      ? 'border-blue-500 shadow-lg bg-blue-50 dark:bg-blue-900/20'
-                      : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-gray-800'
+                      ? 'border-gold-500 shadow-lg bg-gold-50 dark:bg-gold-900/20'
+                      : 'border-gray-200 dark:border-ink-600 hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-ink-800'
                   }`}
                 >
                   <div className={`w-12 h-12 rounded-lg bg-gradient-to-r ${item.color} flex items-center justify-center mb-4 shadow-md`}>
@@ -1329,8 +1329,8 @@ const handleApiError = (error: any, context: string) => {
                   <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">{item.role}</h3>
                   <p className="text-sm text-gray-600 dark:text-gray-400">{item.description}</p>
                   {role === item.role && (
-                    <div className="mt-3 flex items-center text-blue-600 dark:text-blue-400">
-                      <div className="w-2 h-2 bg-blue-600 dark:bg-blue-400 rounded-full mr-2"></div>
+                    <div className="mt-3 flex items-center text-gold-700 dark:text-gold-400">
+                      <div className="w-2 h-2 bg-gold-500 dark:bg-gold-400 rounded-full mr-2"></div>
                       <span className="text-xs font-medium">Selected</span>
                     </div>
                   )}
@@ -1345,8 +1345,8 @@ const handleApiError = (error: any, context: string) => {
             <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
               {[
                 { level: "0", label: "Entry Level", years: "0-1 years", icon: "🌱", color: "from-green-400 to-green-500" },
-                { level: "2", label: "Junior", years: "2-3 years", icon: "🌿", color: "from-blue-400 to-blue-500" },
-                { level: "4", label: "Mid-Level", years: "4-6 years", icon: "🌳", color: "from-purple-400 to-purple-500" },
+                { level: "2", label: "Junior", years: "2-3 years", icon: "🌿", color: "from-gold-400 to-gold-500" },
+                { level: "4", label: "Mid-Level", years: "4-6 years", icon: "🌳", color: "from-gold-400 to-gold-500" },
                 { level: "7", label: "Senior", years: "7+ years", icon: "🏆", color: "from-orange-400 to-orange-500" },
                 { level: "10", label: "Staff/Principal", years: "10+ years", icon: "👑", color: "from-red-400 to-red-500" }
               ].map((item) => (
@@ -1355,8 +1355,8 @@ const handleApiError = (error: any, context: string) => {
                   onClick={() => setExperience(item.level)}
                   className={`cursor-pointer rounded-xl p-6 transition-all duration-300 transform hover:scale-105 border-2 text-center ${
                     experience === item.level
-                      ? 'border-blue-500 shadow-lg bg-blue-50 dark:bg-blue-900/20'
-                      : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-gray-800'
+                      ? 'border-gold-500 shadow-lg bg-gold-50 dark:bg-gold-900/20'
+                      : 'border-gray-200 dark:border-ink-600 hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-ink-800'
                   }`}
                 >
                   <div className={`w-12 h-12 rounded-lg bg-gradient-to-r ${item.color} flex items-center justify-center mb-4 shadow-md mx-auto`}>
@@ -1365,8 +1365,8 @@ const handleApiError = (error: any, context: string) => {
                   <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-1">{item.label}</h3>
                   <p className="text-sm text-gray-600 dark:text-gray-400">{item.years}</p>
                   {experience === item.level && (
-                    <div className="mt-3 flex items-center justify-center text-blue-600 dark:text-blue-400">
-                      <div className="w-2 h-2 bg-blue-600 dark:bg-blue-400 rounded-full mr-2"></div>
+                    <div className="mt-3 flex items-center justify-center text-gold-700 dark:text-gold-400">
+                      <div className="w-2 h-2 bg-gold-500 dark:bg-gold-400 rounded-full mr-2"></div>
                       <span className="text-xs font-medium">Selected</span>
                     </div>
                   )}
@@ -1379,36 +1379,36 @@ const handleApiError = (error: any, context: string) => {
           <div className="mb-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Enhanced Features Card */}
-              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6 shadow-sm">
+              <div className="bg-gradient-to-br from-gold-50 to-gold-50 dark:from-gold-900/20 dark:to-gold-900/20 border border-gold-200 dark:border-gold-700 rounded-xl p-6 shadow-sm">
                 <div className="flex items-center mb-4">
-                  <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center mr-3">
+                  <div className="w-10 h-10 bg-gold-500 rounded-lg flex items-center justify-center mr-3">
                     <span className="text-white text-xl">🎯</span>
                   </div>
-                  <h3 className="font-semibold text-blue-900 dark:text-blue-100 text-lg">Enhanced Features</h3>
+                  <h3 className="font-semibold text-gold-900 dark:text-gold-100 text-lg">Enhanced Features</h3>
                 </div>
-                <ul className="text-sm text-blue-800 dark:text-blue-200 space-y-2">
+                <ul className="text-sm text-gold-800 dark:text-gold-200 space-y-2">
                   <li className="flex items-start">
-                    <span className="text-blue-600 mr-2">•</span>
+                    <span className="text-gold-700 mr-2">•</span>
                     AI speaks questions aloud with professional voice
                   </li>
                   <li className="flex items-start">
-                    <span className="text-blue-600 mr-2">•</span>
+                    <span className="text-gold-700 mr-2">•</span>
                     Continuous speech-to-text with auto-restart
                   </li>
                   <li className="flex items-start">
-                    <span className="text-blue-600 mr-2">•</span>
+                    <span className="text-gold-700 mr-2">•</span>
                     10 adaptive technical questions
                   </li>
                   <li className="flex items-start">
-                    <span className="text-blue-600 mr-2">•</span>
+                    <span className="text-gold-700 mr-2">•</span>
                     Real-time AI evaluation and feedback
                   </li>
                   <li className="flex items-start">
-                    <span className="text-blue-600 mr-2">•</span>
+                    <span className="text-gold-700 mr-2">•</span>
                     Video presence scoring
                   </li>
                   <li className="flex items-start">
-                    <span className="text-blue-600 mr-2">•</span>
+                    <span className="text-gold-700 mr-2">•</span>
                     Comprehensive final report with recommendations
                   </li>
                 </ul>
@@ -1460,16 +1460,16 @@ const handleApiError = (error: any, context: string) => {
                   <h4 className="text-sm font-medium text-red-800 dark:text-red-200">Speech Recognition Notice</h4>
                   <p className="text-red-800 dark:text-red-200 mt-1">{recognitionError}</p>
                   {!speechRecognitionSupported && (
-                    <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700 rounded">
+                    <div className="mt-3 p-3 bg-gold-50 dark:bg-gold-900/30 border border-gold-200 dark:border-gold-700 rounded">
                       <div className="flex items-start space-x-2">
-                        <span className="text-blue-500 text-lg">💡</span>
+                        <span className="text-gold-600 text-lg">💡</span>
                         <div>
-                          <p className="text-sm font-medium text-blue-800 dark:text-blue-200">Don't worry! You can still complete the interview</p>
-                          <p className="text-xs text-blue-700 dark:text-blue-300 mt-1">
+                          <p className="text-sm font-medium text-gold-800 dark:text-gold-200">Don't worry! You can still complete the interview</p>
+                          <p className="text-xs text-gold-800 dark:text-gold-300 mt-1">
                             Speech-to-text is not compatible with your current device/browser. 
                             You can type your answers manually during the interview instead.
                           </p>
-                          <p className="text-xs text-blue-600 dark:text-blue-400 mt-2 font-medium">
+                          <p className="text-xs text-gold-700 dark:text-gold-400 mt-2 font-medium">
                             For best speech recognition support, try using: Chrome, Edge, or Safari browsers.
                           </p>
                         </div>
@@ -1483,11 +1483,11 @@ const handleApiError = (error: any, context: string) => {
 
           {/* Step 4: Start Interview Button */}
           <div className="text-center">
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 max-w-md mx-auto border border-gray-200 dark:border-gray-700">
+            <div className="bg-white dark:bg-ink-800 rounded-xl shadow-lg p-8 max-w-md mx-auto border border-gray-200 dark:border-ink-600">
               <div className="mb-6">
                 <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2">Ready to Start?</h3>
-                <p className="text-gray-600 dark:text-gray-400">Selected: <span className="font-semibold text-blue-600 dark:text-blue-400">{role}</span></p>
-                <p className="text-gray-600 dark:text-gray-400">Experience: <span className="font-semibold text-blue-600 dark:text-blue-400">
+                <p className="text-gray-600 dark:text-gray-400">Selected: <span className="font-semibold text-gold-700 dark:text-gold-400">{role}</span></p>
+                <p className="text-gray-600 dark:text-gray-400">Experience: <span className="font-semibold text-gold-700 dark:text-gold-400">
                   {experience === "0" ? "Entry Level" : 
                    experience === "2" ? "Junior" : 
                    experience === "4" ? "Mid-Level" : 
@@ -1497,7 +1497,7 @@ const handleApiError = (error: any, context: string) => {
               <button
                 onClick={startInterview}
                 disabled={loading}
-                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-4 rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-lg shadow-lg transform hover:scale-[1.02]"
+                className="w-full bg-gradient-to-r from-gold-500 to-gold-500 text-black py-4 rounded-xl hover:from-gold-600 hover:to-gold-600 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-lg shadow-lg transform hover:scale-[1.02]"
               >
                 {loading ? (
                   <div className="flex items-center justify-center">
@@ -1566,15 +1566,15 @@ const handleApiError = (error: any, context: string) => {
             }
             @keyframes quantum-field {
               0%, 100% { 
-                background: linear-gradient(45deg, rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1));
+                background: linear-gradient(45deg, rgba(245, 197, 24, 0.1), rgba(161, 98, 7, 0.1));
                 transform: scale(1) rotate(0deg);
               }
               33% { 
-                background: linear-gradient(45deg, rgba(16, 185, 129, 0.1), rgba(59, 130, 246, 0.1));
+                background: linear-gradient(45deg, rgba(16, 185, 129, 0.1), rgba(245, 197, 24, 0.1));
                 transform: scale(1.1) rotate(120deg);
               }
               66% { 
-                background: linear-gradient(45deg, rgba(139, 92, 246, 0.1), rgba(16, 185, 129, 0.1));
+                background: linear-gradient(45deg, rgba(161, 98, 7, 0.1), rgba(16, 185, 129, 0.1));
                 transform: scale(0.9) rotate(240deg);
               }
             }
@@ -1615,13 +1615,13 @@ const handleApiError = (error: any, context: string) => {
               <div
                 key={`neural-node-${i}`}
                 className={`neural-network absolute ${
-                  i % 7 === 0 ? 'w-2 h-2 bg-blue-400 rounded-full' :
-                  i % 7 === 1 ? 'w-1.5 h-1.5 bg-purple-400 rounded-full' :
-                  i % 7 === 2 ? 'w-2 h-2 bg-cyan-400 rounded-full' :
+                  i % 7 === 0 ? 'w-2 h-2 bg-gold-400 rounded-full' :
+                  i % 7 === 1 ? 'w-1.5 h-1.5 bg-gold-400 rounded-full' :
+                  i % 7 === 2 ? 'w-2 h-2 bg-gold-400 rounded-full' :
                   i % 7 === 3 ? 'w-1 h-1 bg-green-400 rounded-full' :
-                  i % 7 === 4 ? 'w-1.5 h-1.5 bg-teal-400 rounded-full' :
-                  i % 7 === 5 ? 'w-2 h-2 bg-indigo-400 rounded-full' :
-                  'w-1.5 h-1.5 bg-violet-400 rounded-full'
+                  i % 7 === 4 ? 'w-1.5 h-1.5 bg-gold-400 rounded-full' :
+                  i % 7 === 5 ? 'w-2 h-2 bg-gold-400 rounded-full' :
+                  'w-1.5 h-1.5 bg-gold-400 rounded-full'
                 }`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -1637,9 +1637,9 @@ const handleApiError = (error: any, context: string) => {
               <div
                 key={`data-stream-${i}`}
                 className={`ai-data-stream absolute w-1 h-6 ${
-                  i % 4 === 0 ? 'bg-gradient-to-b from-blue-400 to-transparent' :
-                  i % 4 === 1 ? 'bg-gradient-to-b from-purple-400 to-transparent' :
-                  i % 4 === 2 ? 'bg-gradient-to-b from-cyan-400 to-transparent' :
+                  i % 4 === 0 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
+                  i % 4 === 1 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
+                  i % 4 === 2 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
                   'bg-gradient-to-b from-green-400 to-transparent'
                 }`}
                 style={{
@@ -1655,9 +1655,9 @@ const handleApiError = (error: any, context: string) => {
               <div
                 key={`circuit-flow-${i}`}
                 className={`ai-circuit-flow absolute w-1 h-1 ${
-                  i % 4 === 0 ? 'bg-blue-400' :
-                  i % 4 === 1 ? 'bg-purple-400' :
-                  i % 4 === 2 ? 'bg-cyan-400' : 'bg-green-400'
+                  i % 4 === 0 ? 'bg-gold-400' :
+                  i % 4 === 1 ? 'bg-gold-400' :
+                  i % 4 === 2 ? 'bg-gold-400' : 'bg-green-400'
                 } rounded-full`}
                 style={{
                   top: `${Math.random() * 100}%`,
@@ -1669,13 +1669,13 @@ const handleApiError = (error: any, context: string) => {
 
             {/* AI Constellation Orbiters */}
             <div className="absolute top-1/4 left-1/4 w-4 h-4">
-              <div className="ai-constellation w-2 h-2 bg-blue-400 rounded-full neural-network"></div>
+              <div className="ai-constellation w-2 h-2 bg-gold-400 rounded-full neural-network"></div>
             </div>
             <div className="absolute top-3/4 right-1/3 w-4 h-4">
-              <div className="ai-constellation w-2 h-2 bg-purple-400 rounded-full neural-network" style={{ animationDelay: '8s' }}></div>
+              <div className="ai-constellation w-2 h-2 bg-gold-400 rounded-full neural-network" style={{ animationDelay: '8s' }}></div>
             </div>
             <div className="absolute top-1/2 left-2/3 w-4 h-4">
-              <div className="ai-constellation w-2 h-2 bg-cyan-400 rounded-full neural-network" style={{ animationDelay: '12s' }}></div>
+              <div className="ai-constellation w-2 h-2 bg-gold-400 rounded-full neural-network" style={{ animationDelay: '12s' }}></div>
             </div>
 
             {/* AI Neural Pulse Elements */}
@@ -1683,10 +1683,10 @@ const handleApiError = (error: any, context: string) => {
               <div
                 key={`ai-pulse-${i}`}
                 className={`ai-neural-pulse absolute ${
-                  i % 4 === 0 ? 'w-4 h-4 bg-gradient-to-br from-blue-500/40 to-cyan-500/40' :
-                  i % 4 === 1 ? 'w-3 h-3 bg-gradient-to-br from-purple-500/40 to-violet-500/40' :
-                  i % 4 === 2 ? 'w-3.5 h-3.5 bg-gradient-to-br from-green-500/40 to-teal-500/40' :
-                  'w-4 h-4 bg-gradient-to-br from-indigo-500/40 to-purple-500/40'
+                  i % 4 === 0 ? 'w-4 h-4 bg-gradient-to-br from-gold-500/40 to-gold-500/40' :
+                  i % 4 === 1 ? 'w-3 h-3 bg-gradient-to-br from-gold-500/40 to-gold-500/40' :
+                  i % 4 === 2 ? 'w-3.5 h-3.5 bg-gradient-to-br from-green-500/40 to-gold-500/40' :
+                  'w-4 h-4 bg-gradient-to-br from-gold-500/40 to-gold-500/40'
                 } rounded-full blur-sm`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -1730,25 +1730,25 @@ const handleApiError = (error: any, context: string) => {
             }
             @keyframes ai-aurora {
               0%, 100% { 
-                background: linear-gradient(45deg, rgba(59, 130, 246, 0.12), rgba(147, 51, 234, 0.12));
+                background: linear-gradient(45deg, rgba(245, 197, 24, 0.12), rgba(161, 98, 7, 0.12));
                 transform: scale(1) rotate(0deg);
               }
               33% { 
-                background: linear-gradient(45deg, rgba(16, 185, 129, 0.12), rgba(59, 130, 246, 0.12));
+                background: linear-gradient(45deg, rgba(16, 185, 129, 0.12), rgba(245, 197, 24, 0.12));
                 transform: scale(1.05) rotate(120deg);
               }
               66% { 
-                background: linear-gradient(45deg, rgba(139, 92, 246, 0.12), rgba(16, 185, 129, 0.12));
+                background: linear-gradient(45deg, rgba(161, 98, 7, 0.12), rgba(16, 185, 129, 0.12));
                 transform: scale(0.95) rotate(240deg);
               }
             }
             @keyframes light-neural-glow {
               0%, 100% { 
-                box-shadow: 0 0 10px rgba(59, 130, 246, 0.3), 0 0 20px rgba(147, 51, 234, 0.2);
+                box-shadow: 0 0 10px rgba(245, 197, 24, 0.3), 0 0 20px rgba(161, 98, 7, 0.2);
                 opacity: 0.5; 
               }
               50% { 
-                box-shadow: 0 0 20px rgba(59, 130, 246, 0.5), 0 0 40px rgba(147, 51, 234, 0.4);
+                box-shadow: 0 0 20px rgba(245, 197, 24, 0.5), 0 0 40px rgba(161, 98, 7, 0.4);
                 opacity: 1; 
               }
             }
@@ -1777,12 +1777,12 @@ const handleApiError = (error: any, context: string) => {
               <div
                 key={`light-neural-${i}`}
                 className={`light-neural-glow absolute ${
-                  i % 6 === 0 ? 'w-2 h-2 bg-blue-400/60 rounded-full' :
-                  i % 6 === 1 ? 'w-1.5 h-1.5 bg-purple-400/60 rounded-full' :
-                  i % 6 === 2 ? 'w-2 h-2 bg-cyan-400/60 rounded-full' :
+                  i % 6 === 0 ? 'w-2 h-2 bg-gold-400/60 rounded-full' :
+                  i % 6 === 1 ? 'w-1.5 h-1.5 bg-gold-400/60 rounded-full' :
+                  i % 6 === 2 ? 'w-2 h-2 bg-gold-400/60 rounded-full' :
                   i % 6 === 3 ? 'w-1 h-1 bg-green-400/60 rounded-full' :
-                  i % 6 === 4 ? 'w-1.5 h-1.5 bg-teal-400/60 rounded-full' :
-                  'w-2 h-2 bg-indigo-400/60 rounded-full'
+                  i % 6 === 4 ? 'w-1.5 h-1.5 bg-gold-400/60 rounded-full' :
+                  'w-2 h-2 bg-gold-400/60 rounded-full'
                 }`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -1798,10 +1798,10 @@ const handleApiError = (error: any, context: string) => {
               <div
                 key={`light-data-${i}`}
                 className={`light-data-particle absolute w-1 h-1 ${
-                  i % 5 === 0 ? 'bg-blue-300/50' :
-                  i % 5 === 1 ? 'bg-purple-300/50' :
-                  i % 5 === 2 ? 'bg-cyan-300/50' :
-                  i % 5 === 3 ? 'bg-green-300/50' : 'bg-teal-300/50'
+                  i % 5 === 0 ? 'bg-gold-300/50' :
+                  i % 5 === 1 ? 'bg-gold-300/50' :
+                  i % 5 === 2 ? 'bg-gold-300/50' :
+                  i % 5 === 3 ? 'bg-green-300/50' : 'bg-gold-300/50'
                 } rounded-full`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -1816,10 +1816,10 @@ const handleApiError = (error: any, context: string) => {
               <div
                 key={`light-ai-${i}`}
                 className={`light-ai-float absolute ${
-                  i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-blue-200/50 to-purple-200/50' :
-                  i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-cyan-200/50 to-teal-200/50' :
-                  i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-green-200/50 to-blue-200/50' :
-                  'w-2.5 h-2.5 bg-gradient-to-br from-indigo-200/50 to-violet-200/50'
+                  i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-gold-200/50 to-gold-200/50' :
+                  i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-gold-200/50 to-gold-200/50' :
+                  i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-green-200/50 to-gold-200/50' :
+                  'w-2.5 h-2.5 bg-gradient-to-br from-gold-200/50 to-gold-200/50'
                 } rounded-full blur-sm`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -1863,7 +1863,7 @@ const handleApiError = (error: any, context: string) => {
                   <div className="p-4 bg-gray-50 rounded-lg">
                     <div className="flex justify-between items-center mb-2">
                       <span className="font-medium">Technical Skills</span>
-                      <span className="text-blue-600 font-bold">{finalReport.technicalSkills.score}/10</span>
+                      <span className="text-gold-700 font-bold">{finalReport.technicalSkills.score}/10</span>
                     </div>
                     <p className="text-sm text-gray-600">{finalReport.technicalSkills.feedback}</p>
                   </div>
@@ -1881,7 +1881,7 @@ const handleApiError = (error: any, context: string) => {
                   <div className="p-4 bg-gray-50 rounded-lg">
                     <div className="flex justify-between items-center mb-2">
                       <span className="font-medium">Problem Solving</span>
-                      <span className="text-purple-600 font-bold">{finalReport.problemSolving.score}/10</span>
+                      <span className="text-gold-700 font-bold">{finalReport.problemSolving.score}/10</span>
                     </div>
                     <p className="text-sm text-gray-600">{finalReport.problemSolving.feedback}</p>
                   </div>
@@ -1920,9 +1920,9 @@ const handleApiError = (error: any, context: string) => {
                 </div>
               </div>
 
-              <div className="p-4 bg-blue-50 rounded-lg mb-8">
-                <h4 className="font-semibold text-blue-900 mb-3">Detailed Feedback</h4>
-                <p className="text-blue-800 text-sm">{finalReport.detailedFeedback}</p>
+              <div className="p-4 bg-gold-50 rounded-lg mb-8">
+                <h4 className="font-semibold text-gold-900 mb-3">Detailed Feedback</h4>
+                <p className="text-gold-800 text-sm">{finalReport.detailedFeedback}</p>
               </div>
 
               <div className="text-center">
@@ -1943,7 +1943,7 @@ const handleApiError = (error: any, context: string) => {
                     setInterimTranscript("")
                     disableVideo()
                   }}
-                  className="bg-blue-600 text-white px-6 py-3 rounded-md hover:bg-blue-700 transition-colors"
+                  className="bg-gold-500 text-black px-6 py-3 rounded-md hover:bg-gold-400 transition-colors"
                 >
                   Start New Interview
                 </button>
@@ -2012,7 +2012,7 @@ const handleApiError = (error: any, context: string) => {
                 <div className={`absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${
                   isAISpeaking ? 'opacity-0' : 'opacity-100'
                 }`}>
-                  <div className="w-32 h-32 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
+                  <div className="w-32 h-32 bg-gradient-to-br from-gold-500 to-gold-500 rounded-full flex items-center justify-center shadow-lg">
                     <Bot className="h-16 w-16 text-white" />
                   </div>
                 </div>
@@ -2071,7 +2071,7 @@ const handleApiError = (error: any, context: string) => {
                     }}
                     className={`p-2 rounded-full transition-colors ${
                       speechEnabled 
-                        ? "text-blue-600 hover:bg-blue-100" 
+                        ? "text-gold-700 hover:bg-gold-100" 
                         : "text-gray-400 hover:bg-gray-100"
                     }`}
                     title={speechEnabled ? "Mute AI speech" : "Unmute AI speech"}
@@ -2081,7 +2081,7 @@ const handleApiError = (error: any, context: string) => {
                   <button
                     onClick={() => speakText(session.question)}
                     disabled={isAISpeaking || !speechEnabled}
-                    className="p-2 text-blue-600 hover:bg-blue-100 rounded-full disabled:opacity-50"
+                    className="p-2 text-gold-700 hover:bg-gold-100 rounded-full disabled:opacity-50"
                     title="Repeat question"
                   >
                     <RotateCcw className="h-4 w-4" />
@@ -2095,7 +2095,7 @@ const handleApiError = (error: any, context: string) => {
                   <h4 className="font-medium text-gray-800 dark:text-gray-200 mb-2">Expected Topics:</h4>
                   <div className="flex flex-wrap gap-2">
                     {session.expectedTopics.map((topic, index) => (
-                      <span key={index} className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs rounded-full">
+                      <span key={index} className="px-2 py-1 bg-gold-100 dark:bg-gold-900 text-gold-800 dark:text-gold-200 text-xs rounded-full">
                         {topic}
                       </span>
                     ))}
@@ -2105,15 +2105,15 @@ const handleApiError = (error: any, context: string) => {
             </div>
 
             {session.evaluation && (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
-                <h3 className="font-semibold text-blue-900 mb-2">
+              <div className="bg-gold-50 border border-gold-200 rounded-lg p-4 mb-4">
+                <h3 className="font-semibold text-gold-900 mb-2">
                   Previous Answer Score: {session.evaluation.score}/10
                 </h3>
-                <p className="text-sm text-blue-800 mb-3">{session.evaluation.feedback}</p>
+                <p className="text-sm text-gold-800 mb-3">{session.evaluation.feedback}</p>
                 <div className="grid grid-cols-4 gap-2 text-xs">
                   <div className="text-center">
                     <div className="font-medium">Technical</div>
-                    <div className="text-blue-600">{session.evaluation.technicalAccuracy}/10</div>
+                    <div className="text-gold-700">{session.evaluation.technicalAccuracy}/10</div>
                   </div>
                   <div className="text-center">
                     <div className="font-medium">Communication</div>
@@ -2121,7 +2121,7 @@ const handleApiError = (error: any, context: string) => {
                   </div>
                   <div className="text-center">
                     <div className="font-medium">Depth</div>
-                    <div className="text-purple-600">{session.evaluation.depth}/10</div>
+                    <div className="text-gold-700">{session.evaluation.depth}/10</div>
                   </div>
                   <div className="text-center">
                     <div className="font-medium">Video</div>
@@ -2173,7 +2173,7 @@ const handleApiError = (error: any, context: string) => {
                 )}
 
                 {isListening && (
-                  <div className="absolute top-4 left-4 bg-blue-600 text-white px-3 py-1 rounded-full text-sm font-medium">
+                  <div className="absolute top-4 left-4 bg-gold-500 text-black px-3 py-1 rounded-full text-sm font-medium">
                     🎤 Listening...
                   </div>
                 )}
@@ -2223,7 +2223,7 @@ const handleApiError = (error: any, context: string) => {
                   {micEnabled ? <Mic className="h-5 w-5" /> : <MicOff className="h-5 w-5" />}
                   {/* Show restart indicator */}
                   {recognitionRestarting && (
-                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-blue-500 rounded-full animate-spin">
+                    <div className="absolute -top-1 -right-1 w-3 h-3 bg-gold-500 rounded-full animate-spin">
                       <div className="w-1 h-1 bg-white rounded-full absolute top-0.5 left-0.5"></div>
                     </div>
                   )}
@@ -2269,7 +2269,7 @@ const handleApiError = (error: any, context: string) => {
                     {/* ✅ ENHANCED: Detailed status indicator */}
                     <div className={`flex items-center px-3 py-1 text-sm rounded ${
                       recognitionRestarting
-                        ? "bg-blue-100 text-blue-700"
+                        ? "bg-gold-100 text-gold-800"
                         : isListening
                           ? "bg-green-100 text-green-700"
                           : micEnabled
@@ -2286,7 +2286,7 @@ const handleApiError = (error: any, context: string) => {
                             : "Off"
                       }
                       {recognitionRestarting && (
-                        <div className="ml-2 w-3 h-3 border border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                        <div className="ml-2 w-3 h-3 border border-gold-500 border-t-transparent rounded-full animate-spin"></div>
                       )}
                     </div>
                   </div>
@@ -2339,13 +2339,13 @@ const handleApiError = (error: any, context: string) => {
                   value={currentAnswer + (interimTranscript ? " " + interimTranscript : "")}
                   onChange={(e) => setCurrentAnswer(e.target.value)}
                   rows={6}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent"
                   placeholder="Supports speech input for some devices , other devices must check their Chrome settings whether they have enabled speech recording or not...."
                 />
               </div>
 
               {/* ✅ ENHANCED: Tips section with auto-restart information */}
-              <div className="text-sm text-gray-500 mb-4 p-3 bg-blue-50 rounded-lg">
+              <div className="text-sm text-gray-500 mb-4 p-3 bg-gold-50 rounded-lg">
                 <p className="mb-2">💡 <strong>Enhanced Speech Recognition:</strong></p>
                 <ul className="space-y-1 text-xs">
                   {speechRecognitionSupported ? (
@@ -2372,7 +2372,7 @@ const handleApiError = (error: any, context: string) => {
                 className={`w-full py-3 rounded-md transition-colors flex items-center justify-center ${
                   loading || !currentAnswer.trim()
                     ? 'bg-gray-400 text-gray-600 cursor-not-allowed' 
-                    : 'bg-blue-600 text-white hover:bg-blue-700'
+                    : 'bg-gold-500 text-black hover:bg-gold-400'
                 }`}
               >
                 <Send className="h-4 w-4 mr-2" />
@@ -2391,13 +2391,13 @@ const handleApiError = (error: any, context: string) => {
         style={{ scrollMarginTop: 80 }}
       >
         {session?.evaluation && (
-          <div className="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-4 mb-4 border border-blue-200 dark:border-slate-700">
-            <div className="font-bold text-lg mb-2 text-blue-700 dark:text-blue-300">Previous Answer Score: {session.evaluation.score}/10</div>
+          <div className="bg-white dark:bg-ink-800 rounded-xl shadow-lg p-4 mb-4 border border-gold-200 dark:border-ink-600">
+            <div className="font-bold text-lg mb-2 text-gold-800 dark:text-gold-300">Previous Answer Score: {session.evaluation.score}/10</div>
             <div className="text-gray-700 dark:text-gray-200 mb-2">{session.evaluation.feedback}</div>
             <div className="flex flex-wrap gap-2 mb-2">
-              <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs">Technical: {session.evaluation.technicalAccuracy}/10</span>
+              <span className="bg-gold-100 text-gold-800 px-2 py-1 rounded text-xs">Technical: {session.evaluation.technicalAccuracy}/10</span>
               <span className="bg-green-100 text-green-700 px-2 py-1 rounded text-xs">Communication: {session.evaluation.communication}/10</span>
-              <span className="bg-purple-100 text-purple-700 px-2 py-1 rounded text-xs">Depth: {session.evaluation.depth}/10</span>
+              <span className="bg-gold-100 text-gold-800 px-2 py-1 rounded text-xs">Depth: {session.evaluation.depth}/10</span>
               <span className="bg-yellow-100 text-yellow-700 px-2 py-1 rounded text-xs">Video: {calculateVideoScore()}/10</span>
             </div>
             {session.evaluation.improvements?.length > 0 && (

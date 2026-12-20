@@ -45,7 +45,6 @@ const upload = multer({
 
 // Initialize Gemini AI - Use the GoogleGenerativeAI SDK instead of direct API calls
 let genAI = null
-console.log(process.env.GEMINI_API_KEY);
 if (process.env.GEMINI_API_KEY!=null && process.env.GEMINI_API_KEY.length > 0) {
   genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
   console.log("🤖 Gemini AI SDK initialized successfully")
@@ -94,7 +93,7 @@ router.post("/start", authenticateToken, async (req, res) => {
 
     if (!process.env.GEMINI_API_KEY || !genAI) {
       console.log("❌ Gemini API key not found or SDK not initialized")
-      return res.status(500).json({ message: "AI service not configured" })
+      return res.status(503).json({ message: "AI Interview is unavailable right now: the AI service is not configured on this server. Please contact the administrator." })
     }
 
     // ✅ OPTIMIZED: Shorter, more focused prompt for faster response
@@ -320,7 +319,7 @@ router.post("/answer", authenticateToken, async (req, res) => {
     console.log("📝 User's answer:", answer.substring(0, 100) + "...")
 
     if (!process.env.GEMINI_API_KEY || !genAI) {
-      return res.status(500).json({ message: "AI service not configured" })
+      return res.status(503).json({ message: "AI Interview is unavailable right now: the AI service is not configured on this server. Please contact the administrator." })
     }
 
     // ✅ OPTIMIZED: Much shorter evaluation prompt for speed with CORRECT question context

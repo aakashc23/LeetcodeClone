@@ -87,7 +87,7 @@ const GameEndModal: React.FC<{
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 dark:bg-black dark:bg-opacity-70 flex items-center justify-center z-50">
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-8 max-w-md w-full mx-4 text-center border border-gray-200 dark:border-gray-700 transition-colors duration-200">
+      <div className="bg-white dark:bg-ink-800 rounded-lg shadow-xl p-8 max-w-md w-full mx-4 text-center border border-gray-200 dark:border-ink-600 transition-colors duration-200">
         {isWinner ? (
           <div>
             <Medal className="h-20 w-20 text-yellow-500 dark:text-yellow-400 mx-auto mb-4 animate-bounce" />
@@ -103,7 +103,7 @@ const GameEndModal: React.FC<{
           </div>
         ) : (
           <div>
-            <Heart className="h-20 w-20 text-pink-500 dark:text-pink-400 mx-auto mb-4" />
+            <Heart className="h-20 w-20 text-gold-600 dark:text-gold-400 mx-auto mb-4" />
             <h1 className="text-3xl font-bold text-red-600 dark:text-red-400 mb-2">Better Luck Next Time!</h1>
             <p className="text-gray-600 dark:text-gray-300 mb-4">Don't give up! Every challenge makes you stronger.</p>
             <div className="bg-red-50 dark:bg-red-900/30 p-4 rounded-lg mb-4 border border-red-200 dark:border-red-700">
@@ -117,15 +117,15 @@ const GameEndModal: React.FC<{
         )}
 
         <div className="grid grid-cols-2 gap-4 mb-6">
-          <div className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600">
+          <div className="p-3 bg-gray-50 dark:bg-ink-700 rounded-lg border border-gray-200 dark:border-ink-600">
             <h3 className="font-semibold text-sm text-gray-900 dark:text-gray-100">Your Score</h3>
-            <p className="text-lg font-bold text-blue-600 dark:text-blue-400">
+            <p className="text-lg font-bold text-gold-700 dark:text-gold-400">
               {currentPlayer?.testCasesPassed || 0}/{currentPlayer?.totalTestCases || 0}
             </p>
           </div>
-          <div className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600">
+          <div className="p-3 bg-gray-50 dark:bg-ink-700 rounded-lg border border-gray-200 dark:border-ink-600">
             <h3 className="font-semibold text-sm text-gray-900 dark:text-gray-100">Opponent Score</h3>
-            <p className="text-lg font-bold text-purple-600 dark:text-purple-400">
+            <p className="text-lg font-bold text-gold-700 dark:text-gold-400">
               {opponentPlayer?.testCasesPassed || 0}/{opponentPlayer?.totalTestCases || 0}
             </p>
           </div>
@@ -133,7 +133,7 @@ const GameEndModal: React.FC<{
 
         <button
           onClick={handleClose}
-          className="bg-blue-600 dark:bg-blue-700 text-white px-6 py-3 rounded-md hover:bg-blue-700 dark:hover:bg-blue-600 transition-colors"
+          className="bg-gold-500 dark:bg-gold-600 text-black px-6 py-3 rounded-md hover:bg-gold-400 dark:hover:bg-gold-400 transition-colors"
         >
           Back to Home page
         </button>
@@ -198,11 +198,11 @@ const GameStatusCard: React.FC<{
 
     }
     
-    return "bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-700 text-blue-800 dark:text-blue-200"
+    return "bg-gold-50 dark:bg-gold-900/30 border-gold-200 dark:border-gold-700 text-gold-800 dark:text-gold-200"
   }
 
   return (
-    <div className={`fixed top-4 right-4 z-50 p-4 rounded-lg border-2 shadow-lg transition-colors duration-200 ${getStatusColor()} max-w-xs`}>
+    <div className={`fixed bottom-4 right-4 z-40 p-3 text-sm rounded-lg border-2 shadow-lg transition-colors duration-200 ${getStatusColor()} max-w-xs`}>
       <div className="flex items-center space-x-2">
         {(searchingForMatch || (activeGame && activeGame.players.length === 1)) && (
           <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current"></div>
@@ -1215,7 +1215,7 @@ const getOpponentPlayer = () => {
       timeRemaining,
     })
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+      <div className="min-h-screen bg-gray-50 dark:bg-ink-900 transition-colors duration-300">
         {/* Game Status Card */}
         <GameStatusCard
           activeGame={activeGame}
@@ -1226,7 +1226,7 @@ const getOpponentPlayer = () => {
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Game Header */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-6 border border-gray-200 dark:border-gray-700 transition-colors duration-200">
+          <div className="bg-white dark:bg-ink-800 rounded-lg shadow-sm p-6 mb-6 border border-gray-200 dark:border-ink-600 transition-colors duration-200">
             <div className="flex items-center justify-between">
               <div>
                 <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">
@@ -1247,7 +1247,7 @@ const getOpponentPlayer = () => {
                 <div className="flex items-center space-x-4 mt-2">
                   <span
                     className={`text-sm px-2 py-1 rounded ${
-                      activeGame.status === "ongoing" ? "bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200" : "bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-200"
+                      activeGame.status === "ongoing" ? "bg-gold-100 dark:bg-gold-900/50 text-gold-800 dark:text-gold-200" : "bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-200"
                     }`}
                   >
                     {activeGame.status === "ongoing" ? "Game Active" : "Waiting for players"}
@@ -1273,7 +1273,7 @@ const getOpponentPlayer = () => {
             <div className="mt-4 flex justify-end">
               <button
                 onClick={resetGame}
-                className="flex items-center px-4 py-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
+                className="flex items-center px-4 py-2 bg-gray-200 dark:bg-ink-700 text-gray-800 dark:text-gray-200 rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
               >
                 <LogOut className="h-4 w-4 mr-2" />
                 Leave Game
@@ -1283,23 +1283,23 @@ const getOpponentPlayer = () => {
 
           {/* Players Progress */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-gray-700 transition-colors duration-200">
+            <div className="bg-white dark:bg-ink-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-ink-600 transition-colors duration-200">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{user?.username} (You)</h3>
                   <p className="text-sm text-gray-600 dark:text-gray-400">Rating: {currentPlayer?.user.ratings?.gameRating || 1200}</p>
                 </div>
                 <div className="text-right">
-                  <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                  <div className="text-2xl font-bold text-gold-700 dark:text-gold-400">
                     {currentPlayer?.testCasesPassed || 0}/{currentPlayer?.totalTestCases || 0}
                   </div>
                   <p className="text-sm text-gray-500 dark:text-gray-400">Tests passed</p>
                 </div>
               </div>
 
-              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div className="w-full bg-gray-200 dark:bg-ink-700 rounded-full h-2">
                 <div
-                  className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                  className="bg-gold-500 h-2 rounded-full transition-all duration-300"
                   style={{
                     width: `${
                       currentPlayer?.totalTestCases
@@ -1311,7 +1311,7 @@ const getOpponentPlayer = () => {
               </div>
             </div>
 
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-gray-700 transition-colors duration-200">
+            <div className="bg-white dark:bg-ink-800 rounded-lg shadow-sm p-6 border border-gray-200 dark:border-ink-600 transition-colors duration-200">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
@@ -1320,16 +1320,16 @@ const getOpponentPlayer = () => {
                   <p className="text-sm text-gray-600 dark:text-gray-400">Rating: {opponentPlayer?.user.ratings?.gameRating || "N/A"}</p>
                 </div>
                 <div className="text-right">
-                  <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
+                  <div className="text-2xl font-bold text-gold-700 dark:text-gold-400">
                     {opponentProgress.testCasesPassed}/{opponentProgress.totalTestCases || 0}
                   </div>
                   <p className="text-sm text-gray-500 dark:text-gray-400">Tests passed</p>
                 </div>
               </div>
 
-              <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+              <div className="w-full bg-gray-200 dark:bg-ink-700 rounded-full h-2">
                 <div
-                  className="bg-purple-600 h-2 rounded-full transition-all duration-300"
+                  className="bg-gold-500 h-2 rounded-full transition-all duration-300"
                   style={{
                     width: `${
                       opponentProgress.totalTestCases
@@ -1345,12 +1345,12 @@ const getOpponentPlayer = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Problem Description or Waiting Card */}
             {activeGame.problem && (
-              <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm p-6 transition-colors duration-200">
+              <div className="bg-white dark:bg-ink-900 border border-gray-200 dark:border-ink-600 rounded-lg shadow-sm p-6 transition-colors duration-200">
                 {/* Show waiting card if not all players have joined or game hasn't started */}
                 {(activeGame.players.length < 2 || !gameStarted) ? (
                   <div className="text-center py-12">
                     <div className="flex justify-center mb-6">
-                      <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-400"></div>
+                      <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-gold-500"></div>
                     </div>
                     <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-4">
                       {activeGame.players.length < 2 ? "Waiting for Opponent" : "Preparing Game..."}
@@ -1360,15 +1360,15 @@ const getOpponentPlayer = () => {
                         ? "The problem will be revealed once both players join to ensure fair competition." 
                         : "Game is starting soon..."}
                     </p>
-                    <div className="bg-gray-100 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-lg p-4 max-w-sm mx-auto">
+                    <div className="bg-gray-100 dark:bg-ink-800/50 border border-gray-200 dark:border-ink-600 rounded-lg p-4 max-w-sm mx-auto">
                       <div className="flex items-center justify-center space-x-2 text-sm text-gray-700 dark:text-gray-300">
                         <span>Players:</span>
-                        <span className="font-semibold text-blue-600 dark:text-blue-400">{activeGame.players.length}/2</span>
+                        <span className="font-semibold text-gold-700 dark:text-gold-400">{activeGame.players.length}/2</span>
                       </div>
                       {activeGame.gameMode === "room" && (
                         <div className="mt-2 text-sm text-gray-700 dark:text-gray-300">
                           <span>Room Code: </span>
-                          <span className="font-mono font-semibold text-purple-600 dark:text-purple-400">{activeGame.roomId}</span>
+                          <span className="font-mono font-semibold text-gold-700 dark:text-gold-400">{activeGame.roomId}</span>
                         </div>
                       )}
                     </div>
@@ -1386,14 +1386,14 @@ const getOpponentPlayer = () => {
                         <div className="mb-4">
                           <h4 className="font-semibold mb-2 text-gray-900 dark:text-gray-100">Examples:</h4>
                           {activeGame.problem.examples.map((example, index) => (
-                            <div key={index} className="mb-3 p-3 bg-gray-50 dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-600">
+                            <div key={index} className="mb-3 p-3 bg-gray-50 dark:bg-ink-800 rounded border border-gray-200 dark:border-ink-600">
                               <div className="mb-2">
                                 <strong className="text-gray-900 dark:text-gray-100">Input:</strong>
-                                <pre className="bg-gray-100 dark:bg-gray-900 p-2 rounded mt-1 text-sm text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600">{example.input}</pre>
+                                <pre className="bg-gray-100 dark:bg-ink-900 p-2 rounded mt-1 text-sm text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-ink-600">{example.input}</pre>
                               </div>
                               <div className="mb-2">
                                 <strong className="text-gray-900 dark:text-gray-100">Output:</strong>
-                                <pre className="bg-gray-100 dark:bg-gray-900 p-2 rounded mt-1 text-sm text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600">{example.output}</pre>
+                                <pre className="bg-gray-100 dark:bg-ink-900 p-2 rounded mt-1 text-sm text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-ink-600">{example.output}</pre>
                               </div>
                               {example.explanation && (
                                 <div>
@@ -1417,13 +1417,13 @@ const getOpponentPlayer = () => {
             )}
 
             {/* Code Editor */}
-            <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm p-6 transition-colors duration-200">
+            <div className="bg-white dark:bg-ink-900 border border-gray-200 dark:border-ink-600 rounded-lg shadow-sm p-6 transition-colors duration-200">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Code Editor</h3>
                 <select
                   value={language}
                   onChange={(e) => handleLanguageChange(e.target.value)}
-                  className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+                  className="px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent bg-white dark:bg-ink-800 text-gray-900 dark:text-gray-100"
                   disabled={gameFinished}
                 >
                   <option value="cpp">C++20</option>
@@ -1441,7 +1441,7 @@ const getOpponentPlayer = () => {
                   onClick={handleSubmitCode}
                   sound="interaction.confirm"
                   disabled={!isSubmitEnabled()}
-                  className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center px-4 py-2 bg-gold-500 text-black rounded-md hover:bg-gold-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Send className="h-4 w-4 mr-2" />
                   {submitting ? "Submitting..." : "Submit"}
@@ -1463,7 +1463,7 @@ const getOpponentPlayer = () => {
 
               {/* Submission Result */}
               {submissionResult && (
-                <div className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 transition-colors duration-200">
+                <div className="p-4 border border-gray-200 dark:border-ink-600 rounded-lg bg-gray-50 dark:bg-ink-800 transition-colors duration-200">
                   <div className="flex items-center mb-4">
                     {submissionResult.status === "Accepted" ? (
                       <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400 mr-2" />
@@ -1571,15 +1571,15 @@ const getOpponentPlayer = () => {
             @keyframes gaming-nebula {
               0%, 100% { 
                 transform: scale(1) rotate(0deg);
-                background: linear-gradient(45deg, rgba(34, 197, 94, 0.1), rgba(59, 130, 246, 0.1));
+                background: linear-gradient(45deg, rgba(34, 197, 94, 0.1), rgba(245, 197, 24, 0.1));
               }
               33% { 
                 transform: scale(1.1) rotate(120deg);
-                background: linear-gradient(45deg, rgba(147, 51, 234, 0.1), rgba(34, 197, 94, 0.1));
+                background: linear-gradient(45deg, rgba(161, 98, 7, 0.1), rgba(34, 197, 94, 0.1));
               }
               66% { 
                 transform: scale(0.9) rotate(240deg);
-                background: linear-gradient(45deg, rgba(239, 68, 68, 0.1), rgba(147, 51, 234, 0.1));
+                background: linear-gradient(45deg, rgba(239, 68, 68, 0.1), rgba(161, 98, 7, 0.1));
               }
             }
             .gaming-pulse {
@@ -1611,10 +1611,10 @@ const getOpponentPlayer = () => {
                 key={`neon-particle-${i}`}
                 className={`neon-glow absolute ${
                   i % 6 === 0 ? 'w-2 h-2 bg-green-400 rounded-full' :
-                  i % 6 === 1 ? 'w-1.5 h-1.5 bg-blue-400 rounded-full' :
-                  i % 6 === 2 ? 'w-2 h-2 bg-purple-400 rounded-full' :
-                  i % 6 === 3 ? 'w-1 h-1 bg-cyan-400 rounded-full' :
-                  i % 6 === 4 ? 'w-1.5 h-1.5 bg-pink-400 rounded-full' :
+                  i % 6 === 1 ? 'w-1.5 h-1.5 bg-gold-400 rounded-full' :
+                  i % 6 === 2 ? 'w-2 h-2 bg-gold-400 rounded-full' :
+                  i % 6 === 3 ? 'w-1 h-1 bg-gold-400 rounded-full' :
+                  i % 6 === 4 ? 'w-1.5 h-1.5 bg-gold-400 rounded-full' :
                   'w-2 h-2 bg-red-400 rounded-full'
                 }`}
                 style={{
@@ -1632,9 +1632,9 @@ const getOpponentPlayer = () => {
                 key={`digital-rain-${i}`}
                 className={`digital-rain absolute w-1 h-8 ${
                   i % 4 === 0 ? 'bg-gradient-to-b from-green-400 to-transparent' :
-                  i % 4 === 1 ? 'bg-gradient-to-b from-blue-400 to-transparent' :
-                  i % 4 === 2 ? 'bg-gradient-to-b from-purple-400 to-transparent' :
-                  'bg-gradient-to-b from-cyan-400 to-transparent'
+                  i % 4 === 1 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
+                  i % 4 === 2 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
+                  'bg-gradient-to-b from-gold-400 to-transparent'
                 }`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -1649,10 +1649,10 @@ const getOpponentPlayer = () => {
               <div className="cyber-orbit w-2 h-2 bg-green-400 rounded-full neon-glow"></div>
             </div>
             <div className="absolute top-3/4 right-1/3 w-4 h-4">
-              <div className="cyber-orbit w-2 h-2 bg-blue-400 rounded-full neon-glow" style={{ animationDelay: '5s' }}></div>
+              <div className="cyber-orbit w-2 h-2 bg-gold-400 rounded-full neon-glow" style={{ animationDelay: '5s' }}></div>
             </div>
             <div className="absolute top-1/2 left-2/3 w-4 h-4">
-              <div className="cyber-orbit w-2 h-2 bg-purple-400 rounded-full neon-glow" style={{ animationDelay: '10s' }}></div>
+              <div className="cyber-orbit w-2 h-2 bg-gold-400 rounded-full neon-glow" style={{ animationDelay: '10s' }}></div>
             </div>
 
             {/* Gaming pulse particles */}
@@ -1660,9 +1660,9 @@ const getOpponentPlayer = () => {
               <div
                 key={`gaming-pulse-${i}`}
                 className={`gaming-pulse absolute ${
-                  i % 4 === 0 ? 'w-4 h-4 bg-gradient-to-br from-green-500/40 to-blue-500/40' :
-                  i % 4 === 1 ? 'w-3 h-3 bg-gradient-to-br from-purple-500/40 to-pink-500/40' :
-                  i % 4 === 2 ? 'w-3.5 h-3.5 bg-gradient-to-br from-cyan-500/40 to-green-500/40' :
+                  i % 4 === 0 ? 'w-4 h-4 bg-gradient-to-br from-green-500/40 to-gold-500/40' :
+                  i % 4 === 1 ? 'w-3 h-3 bg-gradient-to-br from-gold-500/40 to-gold-500/40' :
+                  i % 4 === 2 ? 'w-3.5 h-3.5 bg-gradient-to-br from-gold-500/40 to-green-500/40' :
                   'w-4 h-4 bg-gradient-to-br from-red-500/40 to-orange-500/40'
                 } rounded-full blur-sm`}
                 style={{
@@ -1701,11 +1701,11 @@ const getOpponentPlayer = () => {
             }
             @keyframes pastel-glow {
               0%, 100% { 
-                box-shadow: 0 0 8px rgba(59, 130, 246, 0.3), 0 0 16px rgba(147, 51, 234, 0.2);
+                box-shadow: 0 0 8px rgba(245, 197, 24, 0.3), 0 0 16px rgba(161, 98, 7, 0.2);
                 opacity: 0.6; 
               }
               50% { 
-                box-shadow: 0 0 16px rgba(59, 130, 246, 0.5), 0 0 32px rgba(147, 51, 234, 0.4);
+                box-shadow: 0 0 16px rgba(245, 197, 24, 0.5), 0 0 32px rgba(161, 98, 7, 0.4);
                 opacity: 1; 
               }
             }
@@ -1717,11 +1717,11 @@ const getOpponentPlayer = () => {
             }
             @keyframes gaming-aurora {
               0%, 100% { 
-                background: linear-gradient(45deg, rgba(59, 130, 246, 0.15), rgba(147, 51, 234, 0.15));
+                background: linear-gradient(45deg, rgba(245, 197, 24, 0.15), rgba(161, 98, 7, 0.15));
                 transform: scale(1) rotate(0deg);
               }
               33% { 
-                background: linear-gradient(45deg, rgba(34, 197, 94, 0.15), rgba(59, 130, 246, 0.15));
+                background: linear-gradient(45deg, rgba(34, 197, 94, 0.15), rgba(245, 197, 24, 0.15));
                 transform: scale(1.05) rotate(120deg);
               }
               66% { 
@@ -1754,11 +1754,11 @@ const getOpponentPlayer = () => {
               <div
                 key={`pastel-particle-${i}`}
                 className={`pastel-glow absolute ${
-                  i % 6 === 0 ? 'w-2 h-2 bg-blue-400/70 rounded-full' :
-                  i % 6 === 1 ? 'w-1.5 h-1.5 bg-purple-400/70 rounded-full' :
+                  i % 6 === 0 ? 'w-2 h-2 bg-gold-400/70 rounded-full' :
+                  i % 6 === 1 ? 'w-1.5 h-1.5 bg-gold-400/70 rounded-full' :
                   i % 6 === 2 ? 'w-2 h-2 bg-green-400/70 rounded-full' :
-                  i % 6 === 3 ? 'w-1 h-1 bg-pink-400/70 rounded-full' :
-                  i % 6 === 4 ? 'w-1.5 h-1.5 bg-cyan-400/70 rounded-full' :
+                  i % 6 === 3 ? 'w-1 h-1 bg-gold-400/70 rounded-full' :
+                  i % 6 === 4 ? 'w-1.5 h-1.5 bg-gold-400/70 rounded-full' :
                   'w-2 h-2 bg-yellow-400/70 rounded-full'
                 }`}
                 style={{
@@ -1775,10 +1775,10 @@ const getOpponentPlayer = () => {
               <div
                 key={`pixel-fall-${i}`}
                 className={`light-pixel-fall absolute w-1 h-1 ${
-                  i % 5 === 0 ? 'bg-blue-300/60' :
-                  i % 5 === 1 ? 'bg-purple-300/60' :
+                  i % 5 === 0 ? 'bg-gold-300/60' :
+                  i % 5 === 1 ? 'bg-gold-300/60' :
                   i % 5 === 2 ? 'bg-green-300/60' :
-                  i % 5 === 3 ? 'bg-pink-300/60' : 'bg-cyan-300/60'
+                  i % 5 === 3 ? 'bg-gold-300/60' : 'bg-gold-300/60'
                 } rounded-full`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -1793,9 +1793,9 @@ const getOpponentPlayer = () => {
               <div
                 key={`light-gaming-${i}`}
                 className={`light-gaming-float absolute ${
-                  i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-blue-200/50 to-purple-200/50' :
-                  i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-green-200/50 to-cyan-200/50' :
-                  i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-pink-200/50 to-red-200/50' :
+                  i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-gold-200/50 to-gold-200/50' :
+                  i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-green-200/50 to-gold-200/50' :
+                  i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-gold-200/50 to-red-200/50' :
                   'w-2.5 h-2.5 bg-gradient-to-br from-yellow-200/50 to-orange-200/50'
                 } rounded-full blur-sm`}
                 style={{
@@ -1821,13 +1821,13 @@ const getOpponentPlayer = () => {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="text-center mb-12">
           <div className="flex justify-center mb-6">
-            <Gamepad2 className="h-16 w-16 text-blue-600 dark:text-blue-400" />
+            <Gamepad2 className="h-16 w-16 text-gold-700 dark:text-gold-400" />
           </div>
           <div className="flex flex-col items-center mb-4">
             <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-100 mb-4">Game Mode</h1>
             <button
               onClick={() => navigate('/game/leaderboard')}
-              className="mb-4 flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-green-600 text-white rounded-lg hover:from-blue-600 hover:to-green-700 transition-all duration-200 shadow-md hover:shadow-lg"
+              className="mb-4 flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-gold-500 to-green-600 text-black rounded-lg hover:from-gold-500 hover:to-green-700 transition-all duration-200 shadow-md hover:shadow-lg"
             >
               <Trophy className="h-5 w-5" />
               View Leaderboard
@@ -1837,17 +1837,17 @@ const getOpponentPlayer = () => {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {/* Random Match */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-8 border border-gray-200 dark:border-gray-700 transition-colors duration-200">
+          <div className="bg-white dark:bg-ink-800 rounded-lg shadow-sm p-8 border border-gray-200 dark:border-ink-600 transition-colors duration-200">
             <div className="text-center mb-6">
-              <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/50 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Zap className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+              <div className="w-16 h-16 bg-gold-100 dark:bg-gold-900/50 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Zap className="h-8 w-8 text-gold-700 dark:text-gold-400" />
               </div>
               <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">Random Match</h2>
               <p className="text-gray-600 dark:text-gray-300">Get matched with another player instantly</p>
             </div>
 
             <div className="space-y-4">
-              <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 border border-gray-200 dark:border-gray-600 transition-colors duration-200">
+              <div className="bg-gray-50 dark:bg-ink-700 rounded-lg p-4 border border-gray-200 dark:border-ink-600 transition-colors duration-200">
                 <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-2">How it works:</h3>
                 <ul className="text-sm text-gray-600 dark:text-gray-300 space-y-1">
                   <li>• Random difficulty problems (Easy, Medium, Hard)</li>
@@ -1860,7 +1860,7 @@ const getOpponentPlayer = () => {
               <button
                 onClick={findRandomMatch}
                 disabled={loading || searchingForMatch}
-                className="w-full bg-blue-600 dark:bg-blue-700 text-white py-3 rounded-md hover:bg-blue-700 dark:hover:bg-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full bg-gold-500 dark:bg-gold-600 text-black py-3 rounded-md hover:bg-gold-400 dark:hover:bg-gold-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {searchingForMatch ? "Searching for opponent..." : "Find Match"}
               </button>
@@ -1872,7 +1872,7 @@ const getOpponentPlayer = () => {
           </div>
 
           {/* Room Match */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-8 border border-gray-200 dark:border-gray-700 transition-colors duration-200">
+          <div className="bg-white dark:bg-ink-800 rounded-lg shadow-sm p-8 border border-gray-200 dark:border-ink-600 transition-colors duration-200">
             <div className="text-center mb-6">
               <div className="w-16 h-16 bg-green-100 dark:bg-green-900/50 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Users className="h-8 w-8 text-green-600 dark:text-green-400" />
@@ -1887,7 +1887,7 @@ const getOpponentPlayer = () => {
                 <select
                   value={selectedDifficulty}
                   onChange={(e) => setSelectedDifficulty(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition-colors duration-200"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent bg-white dark:bg-ink-700 text-gray-900 dark:text-gray-100 transition-colors duration-200"
                 >
                   <option value="Easy">Easy (30 mins)</option>
                   <option value="Medium">Medium (45 mins)</option>
@@ -1905,10 +1905,10 @@ const getOpponentPlayer = () => {
 
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-gray-300 dark:border-gray-600" />
+                  <div className="w-full border-t border-gray-300 dark:border-ink-600" />
                 </div>
                 <div className="relative flex justify-center text-sm">
-                  <span className="px-2 bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400">Or</span>
+                  <span className="px-2 bg-white dark:bg-ink-800 text-gray-500 dark:text-gray-400">Or</span>
                 </div>
               </div>
 
@@ -1918,14 +1918,14 @@ const getOpponentPlayer = () => {
                   placeholder="Enter room code"
                   value={roomCode}
                   onChange={(e) => setRoomCode(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 transition-colors duration-200"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent bg-white dark:bg-ink-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 transition-colors duration-200"
                 />
               </div>
 
               <button
                 onClick={joinRoom}
                 disabled={loading || !roomCode.trim()}
-                className="w-full bg-purple-600 dark:bg-purple-700 text-white py-3 rounded-md hover:bg-purple-700 dark:hover:bg-purple-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full bg-gold-500 dark:bg-gold-600 text-black py-3 rounded-md hover:bg-gold-400 dark:hover:bg-gold-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? "Joining Room..." : "Join Room"}
               </button>
@@ -1946,7 +1946,7 @@ const getOpponentPlayer = () => {
                 </div>
                 <h4 className="text-lg font-bold text-green-900 dark:text-green-100">Winning Conditions</h4>
               </div>
-              <div className="bg-white/60 dark:bg-gray-800/40 rounded-xl p-4 border border-green-200/30 dark:border-green-600/20">
+              <div className="bg-white/60 dark:bg-ink-800/40 rounded-xl p-4 border border-green-200/30 dark:border-green-600/20">
                 <ul className="text-sm text-gray-700 dark:text-gray-300 space-y-3">
                   <li className="flex items-start">
                     <CheckCircle className="h-4 w-4 text-green-500 mr-2 mt-0.5 flex-shrink-0" />
@@ -1973,29 +1973,29 @@ const getOpponentPlayer = () => {
             </div>
 
             {/* ELO Rating System Card */}
-            <div className="group bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-2xl p-6 border border-blue-200/50 dark:border-blue-600/30 hover:shadow-lg hover:scale-105 transition-all duration-200">
+            <div className="group bg-gradient-to-br from-gold-50 to-gold-50 dark:from-gold-900/20 dark:to-gold-900/20 rounded-2xl p-6 border border-gold-200/50 dark:border-gold-500/30 hover:shadow-lg hover:scale-105 transition-all duration-200">
               <div className="flex items-center mb-4">
-                <div className="flex items-center justify-center w-10 h-10 bg-blue-100 dark:bg-blue-800/50 rounded-full mr-3">
-                  <Zap className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                <div className="flex items-center justify-center w-10 h-10 bg-gold-100 dark:bg-gold-800/50 rounded-full mr-3">
+                  <Zap className="h-5 w-5 text-gold-700 dark:text-gold-400" />
                 </div>
-                <h4 className="text-lg font-bold text-blue-900 dark:text-blue-100">ELO Rating System</h4>
+                <h4 className="text-lg font-bold text-gold-900 dark:text-gold-100">ELO Rating System</h4>
               </div>
-              <div className="bg-white/60 dark:bg-gray-800/40 rounded-xl p-4 border border-blue-200/30 dark:border-blue-600/20">
+              <div className="bg-white/60 dark:bg-ink-800/40 rounded-xl p-4 border border-gold-200/30 dark:border-gold-500/20">
                 <ul className="text-sm text-gray-700 dark:text-gray-300 space-y-3">
                   <li className="flex items-start">
-                    <Zap className="h-4 w-4 text-blue-500 mr-2 mt-0.5 flex-shrink-0" />
+                    <Zap className="h-4 w-4 text-gold-600 mr-2 mt-0.5 flex-shrink-0" />
                     <span>Chess-style ELO calculation</span>
                   </li>
                   <li className="flex items-start">
-                    <Zap className="h-4 w-4 text-blue-500 mr-2 mt-0.5 flex-shrink-0" />
+                    <Zap className="h-4 w-4 text-gold-600 mr-2 mt-0.5 flex-shrink-0" />
                     <span>K-factor: 32 for dynamic changes</span>
                   </li>
                   <li className="flex items-start">
-                    <Zap className="h-4 w-4 text-blue-500 mr-2 mt-0.5 flex-shrink-0" />
+                    <Zap className="h-4 w-4 text-gold-600 mr-2 mt-0.5 flex-shrink-0" />
                     <span>Rating changes based on opponent skill</span>
                   </li>
                   <li className="flex items-start">
-                    <Zap className="h-4 w-4 text-blue-500 mr-2 mt-0.5 flex-shrink-0" />
+                    <Zap className="h-4 w-4 text-gold-600 mr-2 mt-0.5 flex-shrink-0" />
                     <span>Starting rating: 1200</span>
                   </li>
                 </ul>
@@ -2010,7 +2010,7 @@ const getOpponentPlayer = () => {
                 </div>
                 <h4 className="text-lg font-bold text-orange-900 dark:text-orange-100">Time Limits</h4>
               </div>
-              <div className="bg-white/60 dark:bg-gray-800/40 rounded-xl p-4 border border-orange-200/30 dark:border-orange-600/20">
+              <div className="bg-white/60 dark:bg-ink-800/40 rounded-xl p-4 border border-orange-200/30 dark:border-orange-600/20">
                 <ul className="text-sm text-gray-700 dark:text-gray-300 space-y-3">
                   <li className="flex items-start">
                     <Clock className="h-4 w-4 text-orange-500 mr-2 mt-0.5 flex-shrink-0" />
@@ -2033,29 +2033,29 @@ const getOpponentPlayer = () => {
             </div>
 
             {/* Fair Play Card */}
-            <div className="group bg-gradient-to-br from-purple-50 to-violet-50 dark:from-purple-900/20 dark:to-violet-900/20 rounded-2xl p-6 border border-purple-200/50 dark:border-purple-600/30 hover:shadow-lg hover:scale-105 transition-all duration-200">
+            <div className="group bg-gradient-to-br from-gold-50 to-gold-50 dark:from-gold-900/20 dark:to-gold-900/20 rounded-2xl p-6 border border-gold-200/50 dark:border-gold-500/30 hover:shadow-lg hover:scale-105 transition-all duration-200">
               <div className="flex items-center mb-4">
-                <div className="flex items-center justify-center w-10 h-10 bg-purple-100 dark:bg-purple-800/50 rounded-full mr-3">
-                  <Heart className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                <div className="flex items-center justify-center w-10 h-10 bg-gold-100 dark:bg-gold-800/50 rounded-full mr-3">
+                  <Heart className="h-5 w-5 text-gold-700 dark:text-gold-400" />
                 </div>
-                <h4 className="text-lg font-bold text-purple-900 dark:text-purple-100">Fair Play</h4>
+                <h4 className="text-lg font-bold text-gold-900 dark:text-gold-100">Fair Play</h4>
               </div>
-              <div className="bg-white/60 dark:bg-gray-800/40 rounded-xl p-4 border border-purple-200/30 dark:border-purple-600/20">
+              <div className="bg-white/60 dark:bg-ink-800/40 rounded-xl p-4 border border-gold-200/30 dark:border-gold-500/20">
                 <ul className="text-sm text-gray-700 dark:text-gray-300 space-y-3">
                   <li className="flex items-start">
-                    <Heart className="h-4 w-4 text-purple-500 mr-2 mt-0.5 flex-shrink-0" />
+                    <Heart className="h-4 w-4 text-gold-600 mr-2 mt-0.5 flex-shrink-0" />
                     <span>Real-time code submission</span>
                   </li>
                   <li className="flex items-start">
-                    <Heart className="h-4 w-4 text-purple-500 mr-2 mt-0.5 flex-shrink-0" />
+                    <Heart className="h-4 w-4 text-gold-600 mr-2 mt-0.5 flex-shrink-0" />
                     <span>Automatic test case validation</span>
                   </li>
                   <li className="flex items-start">
-                    <Heart className="h-4 w-4 text-purple-500 mr-2 mt-0.5 flex-shrink-0" />
+                    <Heart className="h-4 w-4 text-gold-600 mr-2 mt-0.5 flex-shrink-0" />
                     <span>Fair matchmaking system</span>
                   </li>
                   <li className="flex items-start">
-                    <Heart className="h-4 w-4 text-purple-500 mr-2 mt-0.5 flex-shrink-0" />
+                    <Heart className="h-4 w-4 text-gold-600 mr-2 mt-0.5 flex-shrink-0" />
                     <span>Equal problem difficulty for both players</span>
                   </li>
                 </ul>

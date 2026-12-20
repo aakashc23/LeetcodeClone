@@ -141,7 +141,7 @@ const Announcements: React.FC = () => {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-gold-500"></div>
       </div>
     )
   }
@@ -212,22 +212,22 @@ const Announcements: React.FC = () => {
           
           <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
             {/* Nebula backgrounds */}
-            <div className="absolute top-1/4 left-1/6 w-96 h-96 bg-gradient-to-br from-purple-900/20 to-blue-900/20 nebula-pulse rounded-full blur-3xl"></div>
-            <div className="absolute bottom-1/4 right-1/6 w-80 h-80 bg-gradient-to-br from-indigo-900/20 to-violet-900/20 nebula-pulse rounded-full blur-3xl" style={{ animationDelay: '7s' }}></div>
-            <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-gradient-to-br from-cyan-900/15 to-teal-900/15 nebula-pulse rounded-full blur-2xl" style={{ animationDelay: '3s' }}></div>
+            <div className="absolute top-1/4 left-1/6 w-96 h-96 bg-gradient-to-br from-gold-900/20 to-gold-900/20 nebula-pulse rounded-full blur-3xl"></div>
+            <div className="absolute bottom-1/4 right-1/6 w-80 h-80 bg-gradient-to-br from-gold-900/20 to-gold-900/20 nebula-pulse rounded-full blur-3xl" style={{ animationDelay: '7s' }}></div>
+            <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-gradient-to-br from-gold-900/15 to-gold-900/15 nebula-pulse rounded-full blur-2xl" style={{ animationDelay: '3s' }}></div>
             
             {/* Galaxy stars */}
             {Array.from({ length: 50 }).map((_, i) => (
               <div
                 key={`galaxy-star-${i}`}
                 className={`stellar-twinkle absolute ${
-                  i % 8 === 0 ? 'w-1 h-1 bg-blue-300' :
-                  i % 8 === 1 ? 'w-0.5 h-0.5 bg-purple-300' :
-                  i % 8 === 2 ? 'w-1.5 h-1.5 bg-cyan-300' :
+                  i % 8 === 0 ? 'w-1 h-1 bg-gold-300' :
+                  i % 8 === 1 ? 'w-0.5 h-0.5 bg-gold-300' :
+                  i % 8 === 2 ? 'w-1.5 h-1.5 bg-gold-300' :
                   i % 8 === 3 ? 'w-0.5 h-0.5 bg-white' :
-                  i % 8 === 4 ? 'w-1 h-1 bg-indigo-300' :
-                  i % 8 === 5 ? 'w-0.5 h-0.5 bg-violet-300' :
-                  i % 8 === 6 ? 'w-1 h-1 bg-teal-300' : 'w-0.5 h-0.5 bg-pink-300'
+                  i % 8 === 4 ? 'w-1 h-1 bg-gold-300' :
+                  i % 8 === 5 ? 'w-0.5 h-0.5 bg-gold-300' :
+                  i % 8 === 6 ? 'w-1 h-1 bg-gold-300' : 'w-0.5 h-0.5 bg-gold-300'
                 } rounded-full`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -243,10 +243,10 @@ const Announcements: React.FC = () => {
               <div
                 key={`cosmic-star-${i}`}
                 className={`cosmic-float absolute w-2 h-2 ${
-                  i % 4 === 0 ? 'bg-gradient-to-r from-blue-400 to-cyan-400' :
-                  i % 4 === 1 ? 'bg-gradient-to-r from-purple-400 to-pink-400' :
-                  i % 4 === 2 ? 'bg-gradient-to-r from-indigo-400 to-blue-400' :
-                  'bg-gradient-to-r from-violet-400 to-purple-400'
+                  i % 4 === 0 ? 'bg-gradient-to-r from-gold-400 to-gold-400' :
+                  i % 4 === 1 ? 'bg-gradient-to-r from-gold-400 to-gold-400' :
+                  i % 4 === 2 ? 'bg-gradient-to-r from-gold-400 to-gold-400' :
+                  'bg-gradient-to-r from-gold-400 to-gold-400'
                 } rounded-full blur-sm`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -261,11 +261,11 @@ const Announcements: React.FC = () => {
               <div
                 key={`galaxy-particle-${i}`}
                 className={`galaxy-drift absolute ${
-                  i % 5 === 0 ? 'w-3 h-3 bg-blue-500/30' :
-                  i % 5 === 1 ? 'w-2 h-2 bg-purple-500/30' :
-                  i % 5 === 2 ? 'w-2.5 h-2.5 bg-cyan-500/30' :
-                  i % 5 === 3 ? 'w-2 h-2 bg-indigo-500/30' :
-                  'w-3 h-3 bg-violet-500/30'
+                  i % 5 === 0 ? 'w-3 h-3 bg-gold-500/30' :
+                  i % 5 === 1 ? 'w-2 h-2 bg-gold-500/30' :
+                  i % 5 === 2 ? 'w-2.5 h-2.5 bg-gold-500/30' :
+                  i % 5 === 3 ? 'w-2 h-2 bg-gold-500/30' :
+                  'w-3 h-3 bg-gold-500/30'
                 } rounded-full blur-sm`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -313,15 +313,15 @@ const Announcements: React.FC = () => {
             }
             @keyframes aurora-glow {
               0%, 100% { 
-                background: linear-gradient(45deg, rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1));
+                background: linear-gradient(45deg, rgba(245, 197, 24, 0.1), rgba(161, 98, 7, 0.1));
                 transform: scale(1) rotate(0deg);
               }
               33% { 
-                background: linear-gradient(45deg, rgba(236, 72, 153, 0.1), rgba(59, 130, 246, 0.1));
+                background: linear-gradient(45deg, rgba(250, 204, 21, 0.1), rgba(245, 197, 24, 0.1));
                 transform: scale(1.1) rotate(120deg);
               }
               66% { 
-                background: linear-gradient(45deg, rgba(34, 197, 94, 0.1), rgba(236, 72, 153, 0.1));
+                background: linear-gradient(45deg, rgba(34, 197, 94, 0.1), rgba(250, 204, 21, 0.1));
                 transform: scale(0.9) rotate(240deg);
               }
             }
@@ -350,12 +350,12 @@ const Announcements: React.FC = () => {
               <div
                 key={`constellation-${i}`}
                 className={`light-sparkle-dance absolute ${
-                  i % 7 === 0 ? 'w-1.5 h-1.5 bg-blue-400/60' :
-                  i % 7 === 1 ? 'w-1 h-1 bg-purple-400/60' :
-                  i % 7 === 2 ? 'w-1.5 h-1.5 bg-pink-400/60' :
-                  i % 7 === 3 ? 'w-1 h-1 bg-indigo-400/60' :
-                  i % 7 === 4 ? 'w-1.5 h-1.5 bg-cyan-400/60' :
-                  i % 7 === 5 ? 'w-1 h-1 bg-violet-400/60' : 'w-1.5 h-1.5 bg-teal-400/60'
+                  i % 7 === 0 ? 'w-1.5 h-1.5 bg-gold-400/60' :
+                  i % 7 === 1 ? 'w-1 h-1 bg-gold-400/60' :
+                  i % 7 === 2 ? 'w-1.5 h-1.5 bg-gold-400/60' :
+                  i % 7 === 3 ? 'w-1 h-1 bg-gold-400/60' :
+                  i % 7 === 4 ? 'w-1.5 h-1.5 bg-gold-400/60' :
+                  i % 7 === 5 ? 'w-1 h-1 bg-gold-400/60' : 'w-1.5 h-1.5 bg-gold-400/60'
                 } rounded-full`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -371,10 +371,10 @@ const Announcements: React.FC = () => {
               <div
                 key={`stardust-${i}`}
                 className={`light-stardust absolute w-1 h-1 ${
-                  i % 5 === 0 ? 'bg-blue-300/50' :
-                  i % 5 === 1 ? 'bg-purple-300/50' :
-                  i % 5 === 2 ? 'bg-pink-300/50' :
-                  i % 5 === 3 ? 'bg-cyan-300/50' : 'bg-indigo-300/50'
+                  i % 5 === 0 ? 'bg-gold-300/50' :
+                  i % 5 === 1 ? 'bg-gold-300/50' :
+                  i % 5 === 2 ? 'bg-gold-300/50' :
+                  i % 5 === 3 ? 'bg-gold-300/50' : 'bg-gold-300/50'
                 } rounded-full`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -389,10 +389,10 @@ const Announcements: React.FC = () => {
               <div
                 key={`light-float-${i}`}
                 className={`light-constellation absolute ${
-                  i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-blue-200/40 to-purple-200/40' :
-                  i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-pink-200/40 to-cyan-200/40' :
-                  i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-indigo-200/40 to-violet-200/40' :
-                  'w-2.5 h-2.5 bg-gradient-to-br from-teal-200/40 to-blue-200/40'
+                  i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-gold-200/40 to-gold-200/40' :
+                  i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-gold-200/40 to-gold-200/40' :
+                  i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-gold-200/40 to-gold-200/40' :
+                  'w-2.5 h-2.5 bg-gradient-to-br from-gold-200/40 to-gold-200/40'
                 } rounded-full blur-sm`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -416,7 +416,7 @@ const Announcements: React.FC = () => {
               <button
                 onClick={() => setShowCreateForm(true)}
                 sound="overlay.open"
-                className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                className="flex items-center px-4 py-2 bg-gold-500 text-black rounded-md hover:bg-gold-400"
               >
                 <Plus className="h-4 w-4 mr-2" />
                 New Announcement
@@ -466,7 +466,7 @@ const Announcements: React.FC = () => {
                   </select>
                 </div>
                 <div className="flex space-x-3">
-                  <button type="submit" sound="interaction.confirm" className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                  <button type="submit" sound="interaction.confirm" className="px-4 py-2 bg-gold-500 text-black rounded-md hover:bg-gold-400">
                     Publish
                   </button>
                   <button type="button" onClick={() => setShowCreateForm(false)} sound="overlay.close" className="px-4 py-2 border rounded-md">
@@ -557,7 +557,7 @@ const Announcements: React.FC = () => {
 
                     <Link
                       to={`/announcements/${announcement._id}`}
-                      className="text-xl font-semibold text-gray-900 hover:text-blue-600 transition-colors"
+                      className="text-xl font-semibold text-gray-900 hover:text-gold-800 transition-colors"
                     >
                       {announcement.title}
                     </Link>
@@ -581,7 +581,7 @@ const Announcements: React.FC = () => {
                       </div>
                       <Link
                         to={`/announcements/${announcement._id}`}
-                        className="text-blue-600 hover:text-blue-700 font-medium"
+                        className="text-gold-700 hover:text-gold-800 font-medium"
                       >
                         Read more →
                       </Link>

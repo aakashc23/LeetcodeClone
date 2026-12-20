@@ -158,7 +158,7 @@ const AnnounceDetail: React.FC = () => {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gold-500"></div>
       </div>
     )
   }
@@ -171,7 +171,7 @@ const AnnounceDetail: React.FC = () => {
           <p className="text-gray-600 mb-6">The announcement you're looking for doesn't exist.</p>
           <Link
             to="/announcements"
-            className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+            className="inline-flex items-center px-4 py-2 bg-gold-500 text-black rounded-md hover:bg-gold-400"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Announcements
@@ -186,7 +186,7 @@ const AnnounceDetail: React.FC = () => {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-6">
-          <Link to="/announcements" className="inline-flex items-center text-blue-600 hover:text-blue-700 mb-4">
+          <Link to="/announcements" className="inline-flex items-center text-gold-700 hover:text-gold-800 mb-4">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Announcements
           </Link>
@@ -244,7 +244,7 @@ const AnnounceDetail: React.FC = () => {
                       </select>
                     </div>
                     <div className="flex space-x-3">
-                      <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                      <button type="submit" className="px-4 py-2 bg-gold-500 text-black rounded-md hover:bg-gold-400">
                         Save Changes
                       </button>
                       <button type="button" onClick={() => setIsEditing(false)} className="px-4 py-2 border rounded-md">
@@ -281,7 +281,7 @@ const AnnounceDetail: React.FC = () => {
                     <>
                       <button
                         onClick={() => setIsEditing(true)}
-                        className="p-2 text-blue-400 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-colors"
+                        className="p-2 text-gold-400 hover:text-gold-800 hover:bg-gold-50 rounded-full transition-colors"
                         title="Edit"
                       >
                         <Edit className="h-5 w-5" />
@@ -356,7 +356,7 @@ const AnnounceDetail: React.FC = () => {
             </Link>
             <button
               onClick={shareAnnouncement}
-              className="inline-flex items-center px-4 py-2 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition-colors"
+              className="inline-flex items-center px-4 py-2 bg-gold-100 text-gold-800 rounded-md hover:bg-gold-200 transition-colors"
             >
               <Share2 className="h-4 w-4 mr-2" />
               Share This Announcement

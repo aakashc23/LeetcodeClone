@@ -29,8 +29,8 @@ export const showInfo = (message: string) => {
     duration: 3000,
     icon: 'ℹ️',
     style: {
-      background: '#3b82f6',
-      color: '#fff',
+      background: '#F5C518',
+      color: '#000',
     },
   });
 };

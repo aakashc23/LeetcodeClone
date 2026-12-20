@@ -92,9 +92,9 @@ const Button: React.FC<{
 
   const variantClasses = {
     default: "bg-gold-500 text-black hover:bg-gold-400 shadow-md hover:shadow-lg dark:bg-gold-500 dark:hover:bg-gold-500/20",
-    outline: "border-2 border-gray-300 bg-white text-gray-700 hover:bg-gray-50 hover:border-gray-400 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600",
+    outline: "border-2 border-gray-300 bg-white text-gray-700 hover:bg-gray-50 hover:border-gray-400 dark:border-ink-600 dark:bg-ink-700 dark:text-gray-200 dark:hover:bg-gray-600",
     success: "bg-green-600 text-white hover:bg-green-700 shadow-md hover:shadow-lg dark:bg-green-700 dark:hover:bg-green-800",
-    secondary: "bg-gray-600 text-white hover:bg-gray-700 shadow-md hover:shadow-lg dark:bg-gray-700 dark:hover:bg-ink-800",
+    secondary: "bg-gray-600 text-white hover:bg-gray-700 shadow-md hover:shadow-lg dark:bg-ink-700 dark:hover:bg-ink-800",
   }
 
   const sizeClasses = {
@@ -115,7 +115,7 @@ const Button: React.FC<{
 }
 
 const Badge: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = "" }) => (
-  <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold border dark:border-gray-600 dark:text-gray-200 ${className}`}>
+  <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold border dark:border-ink-600 dark:text-gray-200 ${className}`}>
     {children}
   </span>
 )
@@ -236,7 +236,7 @@ const ContestProblems: React.FC = () => {
       case "Hard":
         return "bg-red-100 text-red-800 border-red-200 dark:bg-red-700 dark:text-red-100 dark:border-red-600"
       default:
-        return "bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600"
+        return "bg-gray-100 text-gray-800 border-gray-200 dark:bg-ink-700 dark:text-gray-100 dark:border-ink-600"
     }
   }
 
@@ -380,15 +380,15 @@ const ContestProblems: React.FC = () => {
         @keyframes gaming-nebula {
           0%, 100% { 
             transform: scale(1) rotate(0deg);
-            background: linear-gradient(45deg, rgba(34, 197, 94, 0.1), rgba(59, 130, 246, 0.1));
+            background: linear-gradient(45deg, rgba(34, 197, 94, 0.1), rgba(245, 197, 24, 0.1));
           }
           33% { 
             transform: scale(1.1) rotate(120deg);
-            background: linear-gradient(45deg, rgba(147, 51, 234, 0.1), rgba(34, 197, 94, 0.1));
+            background: linear-gradient(45deg, rgba(161, 98, 7, 0.1), rgba(34, 197, 94, 0.1));
           }
           66% { 
             transform: scale(0.9) rotate(240deg);
-            background: linear-gradient(45deg, rgba(239, 68, 68, 0.1), rgba(147, 51, 234, 0.1));
+            background: linear-gradient(45deg, rgba(239, 68, 68, 0.1), rgba(161, 98, 7, 0.1));
           }
         }
         .gaming-pulse {
@@ -426,11 +426,11 @@ const ContestProblems: React.FC = () => {
         }
         @keyframes pastel-glow {
           0%, 100% { 
-            box-shadow: 0 0 8px rgba(59, 130, 246, 0.3), 0 0 16px rgba(147, 51, 234, 0.2);
+            box-shadow: 0 0 8px rgba(245, 197, 24, 0.3), 0 0 16px rgba(161, 98, 7, 0.2);
             opacity: 0.6; 
           }
           50% { 
-            box-shadow: 0 0 16px rgba(59, 130, 246, 0.5), 0 0 32px rgba(147, 51, 234, 0.4);
+            box-shadow: 0 0 16px rgba(245, 197, 24, 0.5), 0 0 32px rgba(161, 98, 7, 0.4);
             opacity: 1; 
           }
         }
@@ -442,11 +442,11 @@ const ContestProblems: React.FC = () => {
         }
         @keyframes gaming-aurora {
           0%, 100% { 
-            background: linear-gradient(45deg, rgba(59, 130, 246, 0.15), rgba(147, 51, 234, 0.15));
+            background: linear-gradient(45deg, rgba(245, 197, 24, 0.15), rgba(161, 98, 7, 0.15));
             transform: scale(1) rotate(0deg);
           }
           33% { 
-            background: linear-gradient(45deg, rgba(34, 197, 94, 0.15), rgba(59, 130, 246, 0.15));
+            background: linear-gradient(45deg, rgba(34, 197, 94, 0.15), rgba(245, 197, 24, 0.15));
             transform: scale(1.05) rotate(120deg);
           }
           66% { 
@@ -783,7 +783,7 @@ const ContestProblems: React.FC = () => {
                       className={`flex items-center justify-between p-4 rounded-xl transition-all duration-200 ${
                         index < 3
                           ? "bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-200 shadow-md dark:from-ink-700 dark:to-ink-800 dark:border-yellow-600"
-                          : "bg-gray-50 hover:bg-gray-100 dark:bg-gray-700 dark:hover:bg-gray-600"
+                          : "bg-gray-50 hover:bg-gray-100 dark:bg-ink-700 dark:hover:bg-gray-600"
                       }`}
                     >
                       <div className="flex items-center space-x-4">
@@ -794,7 +794,7 @@ const ContestProblems: React.FC = () => {
                               : index === 1
                                 ? "bg-gradient-to-r from-gray-300 to-gray-500 text-white"
                                 : index === 2
-                                  ? "bg-gradient-to-r from-orange-400 to-orange-600 text-white"
+                                  ? "bg-gradient-to-r from-orange-400 to-orange-600 text-black"
                                   : "bg-gradient-to-r from-gold-400 to-gold-500 text-black"
                           }`}
                         >
@@ -851,7 +851,7 @@ const ContestProblems: React.FC = () => {
                     {editorial.editorial?.written && (
                       <div>
                         <h4 className="text-lg font-semibold mb-3 text-gray-900 dark:text-white">Solution Explanation</h4>
-                        <div className="prose prose-lg max-w-none bg-gray-50 p-6 rounded-lg border dark:bg-gray-700 dark:border-gray-600">
+                        <div className="prose prose-lg max-w-none bg-gray-50 p-6 rounded-lg border dark:bg-ink-700 dark:border-ink-600">
                           <div className="whitespace-pre-wrap text-gray-700 leading-relaxed dark:text-gray-200">
                             {editorial.editorial.written}
                           </div>
@@ -866,7 +866,7 @@ const ContestProblems: React.FC = () => {
                           <Play className="h-5 w-5 mr-2" />
                           Video Solution
                         </h4>
-                        <div className="bg-gray-100 p-4 rounded-lg dark:bg-gray-700">
+                        <div className="bg-gray-100 p-4 rounded-lg dark:bg-ink-700">
                           <a
                             href={editorial.editorial.videoUrl}
                             target="_blank"
@@ -895,8 +895,8 @@ const ContestProblems: React.FC = () => {
                         </h4>
                         <div className="space-y-4">
                           {editorial.referenceSolution.map((solution, solutionIndex) => (
-                            <div key={solutionIndex} className="border border-gray-200 rounded-lg overflow-hidden dark:border-gray-600">
-                              <div className="bg-gray-100 px-4 py-3 border-b border-gray-200 dark:bg-gray-700 dark:border-gray-600 flex items-center justify-between">
+                            <div key={solutionIndex} className="border border-gray-200 rounded-lg overflow-hidden dark:border-ink-600">
+                              <div className="bg-gray-100 px-4 py-3 border-b border-gray-200 dark:bg-ink-700 dark:border-ink-600 flex items-center justify-between">
                                 <span className="font-semibold text-gray-700 capitalize dark:text-gray-200">{solution.language}</span>
                                 <button
                                   onClick={() => {

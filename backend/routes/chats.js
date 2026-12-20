@@ -80,6 +80,11 @@ router.post("/rooms/:roomId/join", authenticateToken, async (req, res) => {
       return res.status(404).json({ error: "Room not found" })
     }
 
+    // Private rooms (e.g. 1:1 chats) can't be self-joined by outsiders
+    if (room.isPrivate && !room.participants.includes(req.user._id)) {
+      return res.status(403).json({ error: "Access denied" })
+    }
+
     if (!room.participants.includes(req.user._id)) {
       room.participants.push(req.user._id)
       await room.save()
@@ -157,6 +162,10 @@ router.post("/rooms/:roomId/messages", authenticateToken, async (req, res) => {
       return res.status(403).json({ error: "Access denied" })
     }
 
+    if (typeof content !== "string" || !content.trim()) {
+      return res.status(400).json({ error: "Message content is required" })
+    }
+
     const message = new Message({
       content,
       sender: req.user._id,
@@ -182,6 +191,10 @@ router.post("/rooms/:roomId/messages", authenticateToken, async (req, res) => {
     // Emit to room
     const io = req.app.get("io")
     if (io) {
+      // Make sure every participant's open sockets are in the room so private chats deliver live
+      if (room.isPrivate) {
+        room.participants.forEach((pid) => io.in(`user_${pid}`).socketsJoin(`room_${req.params.roomId}`))
+      }
       io.to(`room_${req.params.roomId}`).emit("newMessage", message)
       console.log(`📡 New message event emitted to room ${room.name}`)
     }

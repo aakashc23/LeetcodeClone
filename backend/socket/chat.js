@@ -149,6 +149,8 @@ export const setupChatSocket = (io) => {
           console.log(`❌ Message not found: ${messageId}`)
           return
         }
+        const rxRoom = await ChatRoom.findById(message.room).select("isPrivate participants")
+        if (!rxRoom || (rxRoom.isPrivate && !rxRoom.participants.some((p) => p.toString() === socket.userId))) return
 
         const existingReaction = message.reactions.find((r) => r.user.toString() === socket.userId && r.emoji === emoji)
 
@@ -246,6 +248,7 @@ export const setupChatSocket = (io) => {
 
         // Join both users to the room
         socket.join(`room_${room._id}`)
+        io.in(`user_${targetUserId}`).socketsJoin(`room_${room._id}`) // recipient receives messages live
         io.to(`user_${targetUserId}`).emit("privateRoomCreated", room)
         socket.emit("privateRoomCreated", room)
 

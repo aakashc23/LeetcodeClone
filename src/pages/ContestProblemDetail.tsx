@@ -69,8 +69,8 @@ interface RunResult {
 
 // Custom Components
 const Card = React.forwardRef<HTMLDivElement, { children: React.ReactNode; className?: string }>(({ children, className = "" }, ref) => (
-  <div ref={ref} className={`bg-white rounded-xl shadow-lg border border-gray-100 transition-all duration-300 hover:shadow-xl hover:border-blue-400
-               dark:bg-gray-800 dark:border-gray-700 dark:hover:border-blue-500 ${className}`}>
+  <div ref={ref} className={`bg-white rounded-xl shadow-lg border border-gray-100 transition-all duration-300 hover:shadow-xl hover:border-gold-500
+               dark:bg-ink-800 dark:border-ink-600 dark:hover:border-gold-500 ${className}`}>
     {children}
   </div>
 ))
@@ -94,11 +94,11 @@ const Button: React.FC<{
   size?: "sm" | "default" | "lg"
 }> = ({ children, onClick, disabled = false, className = "", variant = "default", size = "default" }) => {
   const baseClasses =
-    "inline-flex items-center justify-center rounded-lg font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none transform hover:scale-105 active:scale-95"
+    "inline-flex items-center justify-center rounded-lg font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none transform hover:scale-105 active:scale-95"
 
   const variantClasses = {
-    default: "bg-blue-600 text-white hover:bg-blue-700 shadow-md",
-    outline: "border-2 border-blue-400 bg-white text-blue-700 hover:bg-blue-50 hover:border-blue-500 dark:border-blue-500 dark:bg-transparent dark:text-blue-300 dark:hover:bg-blue-900/20 dark:hover:border-blue-600",
+    default: "bg-gold-500 text-black hover:bg-gold-400 shadow-md",
+    outline: "border-2 border-gold-500 bg-white text-gold-800 hover:bg-gold-50 hover:border-gold-500 dark:border-gold-500 dark:bg-transparent dark:text-gold-300 dark:hover:bg-gold-900/20 dark:hover:border-gold-500",
     success: "bg-green-600 text-white hover:bg-green-700 shadow-md",
     danger: "bg-red-600 text-white hover:bg-red-700 shadow-md",
   }
@@ -126,7 +126,7 @@ const Badge: React.FC<{ children: React.ReactNode; className?: string; variant?:
   variant = "default",
 }) => {
   const variantClasses = {
-    default: "bg-indigo-100 text-indigo-800 border-indigo-200 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600",
+    default: "bg-gold-100 text-gold-800 border-gold-200 dark:bg-ink-700 dark:text-gray-200 dark:border-ink-600",
     success: "bg-green-100 text-green-800 border-green-200 dark:bg-green-700 dark:text-green-100 dark:border-green-600",
     warning: "bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-700 dark:text-yellow-100 dark:border-yellow-600",
     danger: "bg-red-100 text-red-800 border-red-200 dark:bg-red-700 dark:text-red-100 dark:border-red-600",
@@ -148,8 +148,8 @@ const Select: React.FC<{
   <select
     value={value}
     onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onValueChange(e.target.value)}
-    className="px-4 py-2 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors cursor-pointer hover:border-blue-400 bg-white text-gray-900
-               dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:hover:border-blue-400"
+    className="px-4 py-2 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500 transition-colors cursor-pointer hover:border-gold-500 bg-white text-gray-900
+               dark:border-ink-600 dark:bg-ink-700 dark:text-gray-100 dark:hover:border-gold-500"
   >
     {children}
   </select>
@@ -516,7 +516,7 @@ const ContestProblemDetail: React.FC = () => {
       case "Hard":
         return "bg-red-100 text-red-800 border-red-200 dark:bg-red-700 dark:text-red-100 dark:border-red-600"
       default:
-        return "bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600"
+        return "bg-gray-100 text-gray-800 border-gray-200 dark:bg-ink-700 dark:text-gray-200 dark:border-ink-600"
     }
   }
 
@@ -558,7 +558,7 @@ const ContestProblemDetail: React.FC = () => {
         <div className="min-h-screen bg-gradient-to-br from-gray-900 via-slate-900 to-gray-900 flex items-center justify-center">
           <div className="text-center">
             <div className="relative mb-6">
-              <div className="absolute inset-0 animate-pulse rounded-full bg-gradient-to-br from-blue-900 via-purple-900 to-gray-900 blur-2xl opacity-60"></div>
+              <div className="absolute inset-0 animate-pulse rounded-full bg-gradient-to-br from-gold-900 via-gold-900 to-gray-900 blur-2xl opacity-60"></div>
               <div className="relative z-10 flex items-center justify-center">
                 <Trophy className="h-20 w-20 text-yellow-400 animate-bounce drop-shadow-lg" />
               </div>
@@ -575,9 +575,9 @@ const ContestProblemDetail: React.FC = () => {
       )
     }
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center dark:bg-gray-950">
+      <div className="min-h-screen bg-gradient-to-br from-gold-50 to-gold-100 flex items-center justify-center dark:from-ink-900 dark:to-ink-950 dark:bg-ink-900">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-20 w-20 border-4 border-blue-500 border-t-transparent mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-20 w-20 border-4 border-gold-500 border-t-transparent mx-auto mb-4"></div>
           <p className="text-gray-700 font-medium text-lg dark:text-gray-300">Loading problem details and contest info...</p>
         </div>
       </div>
@@ -588,7 +588,7 @@ const ContestProblemDetail: React.FC = () => {
 
   if (!problem || !contest) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center dark:bg-gray-950">
+      <div className="min-h-screen bg-gradient-to-br from-gold-50 to-gold-100 flex items-center justify-center dark:from-ink-900 dark:to-ink-950 dark:bg-ink-900">
         <div className="text-center">
           <h2 className="text-3xl font-bold text-gray-900 mb-4 dark:text-gray-100">Problem or Contest Not Found</h2>
           <p className="text-gray-700 text-lg dark:text-gray-300">The problem or contest you're looking for doesn't exist or is inaccessible.</p>
@@ -599,7 +599,7 @@ const ContestProblemDetail: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 font-sans text-gray-900 dark:bg-gray-900 dark:from-gray-950 dark:to-gray-800 dark:text-gray-100">
+    <div className="min-h-screen bg-gradient-to-br from-gold-50 to-gold-100 font-sans text-gray-900 dark:bg-ink-900 dark:from-gray-950 dark:to-gray-800 dark:text-gray-100">
       {/* Animated Backgrounds (from Discussion.tsx) */}
       {/* Dark Mode Galaxy Animation */}
       <style>{`
@@ -685,15 +685,15 @@ const ContestProblemDetail: React.FC = () => {
         }
         @keyframes aurora-glow {
           0%, 100% { 
-            background: linear-gradient(45deg, rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1));
+            background: linear-gradient(45deg, rgba(245, 197, 24, 0.1), rgba(161, 98, 7, 0.1));
             transform: scale(1) rotate(0deg);
           }
           33% { 
-            background: linear-gradient(45deg, rgba(236, 72, 153, 0.1), rgba(59, 130, 246, 0.1));
+            background: linear-gradient(45deg, rgba(250, 204, 21, 0.1), rgba(245, 197, 24, 0.1));
             transform: scale(1.1) rotate(120deg);
           }
           66% { 
-            background: linear-gradient(45deg, rgba(34, 197, 94, 0.1), rgba(236, 72, 153, 0.1));
+            background: linear-gradient(45deg, rgba(34, 197, 94, 0.1), rgba(250, 204, 21, 0.1));
             transform: scale(0.9) rotate(240deg);
           }
         }
@@ -712,20 +712,20 @@ const ContestProblemDetail: React.FC = () => {
       `}</style>
       {/* Dark mode background */}
       <div className="dark:block hidden fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute top-1/4 left-1/6 w-96 h-96 bg-gradient-to-br from-purple-900/20 to-blue-900/20 nebula-pulse rounded-full blur-3xl"></div>
-        <div className="absolute bottom-1/4 right-1/6 w-80 h-80 bg-gradient-to-br from-indigo-900/20 to-violet-900/20 nebula-pulse rounded-full blur-3xl" style={{ animationDelay: '7s' }}></div>
-        <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-gradient-to-br from-cyan-900/15 to-teal-900/15 nebula-pulse rounded-full blur-2xl" style={{ animationDelay: '3s' }}></div>
+        <div className="absolute top-1/4 left-1/6 w-96 h-96 bg-gradient-to-br from-gold-900/20 to-gold-900/20 nebula-pulse rounded-full blur-3xl"></div>
+        <div className="absolute bottom-1/4 right-1/6 w-80 h-80 bg-gradient-to-br from-gold-900/20 to-gold-900/20 nebula-pulse rounded-full blur-3xl" style={{ animationDelay: '7s' }}></div>
+        <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-gradient-to-br from-gold-900/15 to-gold-900/15 nebula-pulse rounded-full blur-2xl" style={{ animationDelay: '3s' }}></div>
         {Array.from({ length: 50 }).map((_, i) => (
           <div
             key={`galaxy-star-${i}`}
             className={`stellar-twinkle absolute ${
-              i % 8 === 0 ? 'w-1 h-1 bg-blue-300' :
-              i % 8 === 1 ? 'w-0.5 h-0.5 bg-purple-300' :
-              i % 8 === 2 ? 'w-1.5 h-1.5 bg-cyan-300' :
+              i % 8 === 0 ? 'w-1 h-1 bg-gold-300' :
+              i % 8 === 1 ? 'w-0.5 h-0.5 bg-gold-300' :
+              i % 8 === 2 ? 'w-1.5 h-1.5 bg-gold-300' :
               i % 8 === 3 ? 'w-0.5 h-0.5 bg-white' :
-              i % 8 === 4 ? 'w-1 h-1 bg-indigo-300' :
-              i % 8 === 5 ? 'w-0.5 h-0.5 bg-violet-300' :
-              i % 8 === 6 ? 'w-1 h-1 bg-teal-300' : 'w-0.5 h-0.5 bg-pink-300'
+              i % 8 === 4 ? 'w-1 h-1 bg-gold-300' :
+              i % 8 === 5 ? 'w-0.5 h-0.5 bg-gold-300' :
+              i % 8 === 6 ? 'w-1 h-1 bg-gold-300' : 'w-0.5 h-0.5 bg-gold-300'
             } rounded-full`}
             style={{
               left: `${Math.random() * 100}%`,
@@ -739,10 +739,10 @@ const ContestProblemDetail: React.FC = () => {
           <div
             key={`cosmic-star-${i}`}
             className={`cosmic-float absolute w-2 h-2 ${
-              i % 4 === 0 ? 'bg-gradient-to-r from-blue-400 to-cyan-400' :
-              i % 4 === 1 ? 'bg-gradient-to-r from-purple-400 to-pink-400' :
-              i % 4 === 2 ? 'bg-gradient-to-r from-indigo-400 to-blue-400' :
-              'bg-gradient-to-r from-violet-400 to-purple-400'
+              i % 4 === 0 ? 'bg-gradient-to-r from-gold-400 to-gold-400' :
+              i % 4 === 1 ? 'bg-gradient-to-r from-gold-400 to-gold-400' :
+              i % 4 === 2 ? 'bg-gradient-to-r from-gold-400 to-gold-400' :
+              'bg-gradient-to-r from-gold-400 to-gold-400'
             } rounded-full blur-sm`}
             style={{
               left: `${Math.random() * 100}%`,
@@ -755,11 +755,11 @@ const ContestProblemDetail: React.FC = () => {
           <div
             key={`galaxy-particle-${i}`}
             className={`galaxy-drift absolute ${
-              i % 5 === 0 ? 'w-3 h-3 bg-blue-500/30' :
-              i % 5 === 1 ? 'w-2 h-2 bg-purple-500/30' :
-              i % 5 === 2 ? 'w-2.5 h-2.5 bg-cyan-500/30' :
-              i % 5 === 3 ? 'w-2 h-2 bg-indigo-500/30' :
-              'w-3 h-3 bg-violet-500/30'
+              i % 5 === 0 ? 'w-3 h-3 bg-gold-500/30' :
+              i % 5 === 1 ? 'w-2 h-2 bg-gold-500/30' :
+              i % 5 === 2 ? 'w-2.5 h-2.5 bg-gold-500/30' :
+              i % 5 === 3 ? 'w-2 h-2 bg-gold-500/30' :
+              'w-3 h-3 bg-gold-500/30'
             } rounded-full blur-sm`}
             style={{
               left: `${Math.random() * 100}%`,
@@ -779,12 +779,12 @@ const ContestProblemDetail: React.FC = () => {
           <div
             key={`constellation-${i}`}
             className={`light-sparkle-dance absolute ${
-              i % 7 === 0 ? 'w-1.5 h-1.5 bg-blue-400/60' :
-              i % 7 === 1 ? 'w-1 h-1 bg-purple-400/60' :
-              i % 7 === 2 ? 'w-1.5 h-1.5 bg-pink-400/60' :
-              i % 7 === 3 ? 'w-1 h-1 bg-indigo-400/60' :
-              i % 7 === 4 ? 'w-1.5 h-1.5 bg-cyan-400/60' :
-              i % 7 === 5 ? 'w-1 h-1 bg-violet-400/60' : 'w-1.5 h-1.5 bg-teal-400/60'
+              i % 7 === 0 ? 'w-1.5 h-1.5 bg-gold-400/60' :
+              i % 7 === 1 ? 'w-1 h-1 bg-gold-400/60' :
+              i % 7 === 2 ? 'w-1.5 h-1.5 bg-gold-400/60' :
+              i % 7 === 3 ? 'w-1 h-1 bg-gold-400/60' :
+              i % 7 === 4 ? 'w-1.5 h-1.5 bg-gold-400/60' :
+              i % 7 === 5 ? 'w-1 h-1 bg-gold-400/60' : 'w-1.5 h-1.5 bg-gold-400/60'
             } rounded-full`}
             style={{
               left: `${Math.random() * 100}%`,
@@ -798,10 +798,10 @@ const ContestProblemDetail: React.FC = () => {
           <div
             key={`stardust-${i}`}
             className={`light-stardust absolute w-1 h-1 ${
-              i % 5 === 0 ? 'bg-blue-300/50' :
-              i % 5 === 1 ? 'bg-purple-300/50' :
-              i % 5 === 2 ? 'bg-pink-300/50' :
-              i % 5 === 3 ? 'bg-cyan-300/50' : 'bg-indigo-300/50'
+              i % 5 === 0 ? 'bg-gold-300/50' :
+              i % 5 === 1 ? 'bg-gold-300/50' :
+              i % 5 === 2 ? 'bg-gold-300/50' :
+              i % 5 === 3 ? 'bg-gold-300/50' : 'bg-gold-300/50'
             } rounded-full`}
             style={{
               left: `${Math.random() * 100}%`,
@@ -814,10 +814,10 @@ const ContestProblemDetail: React.FC = () => {
           <div
             key={`light-float-${i}`}
             className={`light-constellation absolute ${
-              i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-blue-200/40 to-purple-200/40' :
-              i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-pink-200/40 to-cyan-200/40' :
-              i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-indigo-200/40 to-violet-200/40' :
-              'w-2.5 h-2.5 bg-gradient-to-br from-teal-200/40 to-blue-200/40'
+              i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-gold-200/40 to-gold-200/40' :
+              i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-gold-200/40 to-gold-200/40' :
+              i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-gold-200/40 to-gold-200/40' :
+              'w-2.5 h-2.5 bg-gradient-to-br from-gold-200/40 to-gold-200/40'
             } rounded-full blur-sm`}
             style={{
               left: `${Math.random() * 100}%`,
@@ -830,7 +830,7 @@ const ContestProblemDetail: React.FC = () => {
       </div>
 
       {/* Contest Header */}
-      <div className="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm py-4 dark:bg-gray-800 dark:border-gray-700">
+      <div className="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm py-4 dark:bg-ink-800 dark:border-ink-600">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
@@ -854,8 +854,8 @@ const ContestProblemDetail: React.FC = () => {
                   Tab switches: {tabSwitchCount}
                 </Badge>
               )}
-              <div className="flex items-center space-x-2 bg-blue-50 px-4 py-2 rounded-lg shadow-inner text-blue-600
-                          dark:bg-blue-900/30 dark:border dark:border-blue-700 dark:text-blue-400">
+              <div className="flex items-center space-x-2 bg-gold-50 px-4 py-2 rounded-lg shadow-inner text-gold-700
+                          dark:bg-gold-900/30 dark:border dark:border-gold-700 dark:text-gold-400">
                 <Timer className="h-5 w-5" />
                 <span className="text-xl font-bold">{timeRemaining}</span>
               </div>
@@ -877,11 +877,11 @@ const ContestProblemDetail: React.FC = () => {
             <CardContent className="space-y-8">
               <div>
                 <h3 className="text-lg font-semibold mb-3 text-gray-800 flex items-center dark:text-gray-50">
-                  <Code className="h-5 w-5 mr-2 text-blue-500 dark:text-blue-400" />
+                  <Code className="h-5 w-5 mr-2 text-gold-600 dark:text-gold-400" />
                   Problem Description
                 </h3>
                 <div className="whitespace-pre-wrap text-gray-700 leading-relaxed bg-gray-50 p-5 rounded-xl border border-gray-200 shadow-inner
-                            dark:text-gray-200 dark:bg-gray-800 dark:border-gray-700">
+                            dark:text-gray-200 dark:bg-ink-800 dark:border-ink-600">
                   {problem.description}
                 </div>
               </div>
@@ -893,26 +893,26 @@ const ContestProblemDetail: React.FC = () => {
                 </h3>
                 {problem.examples.map((example, index) => (
                   <div key={index} className="mb-6 p-5 bg-white rounded-xl border border-gray-200 shadow-sm transition-all duration-200 hover:shadow-md
-                              dark:bg-gray-700 dark:border-gray-600">
+                              dark:bg-ink-700 dark:border-ink-600">
                     <div className="mb-4">
                       <strong className="text-sm font-bold text-gray-700 block mb-2 dark:text-gray-200">Input:</strong>
                       <pre className="bg-gray-100 p-3 rounded-lg text-sm font-mono border border-gray-300 overflow-x-auto
-                                  dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100">
+                                  dark:bg-ink-800 dark:border-ink-600 dark:text-gray-100">
                         {example.input}
                       </pre>
                     </div>
                     <div className="mb-4">
                       <strong className="text-sm font-bold text-gray-700 block mb-2 dark:text-gray-200">Output:</strong>
                       <pre className="bg-gray-100 p-3 rounded-lg text-sm font-mono border border-gray-300 overflow-x-auto
-                                  dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100">
+                                  dark:bg-ink-800 dark:border-ink-600 dark:text-gray-100">
                         {example.output}
                       </pre>
                     </div>
                     {example.explanation && (
                       <div>
                         <strong className="text-sm font-bold text-gray-700 block mb-2 dark:text-gray-200">Explanation:</strong>
-                        <p className="mt-1 text-sm text-gray-600 bg-blue-50 p-3 rounded-lg border border-blue-200
-                                  dark:text-gray-300 dark:bg-blue-900/20 dark:border-blue-700">
+                        <p className="mt-1 text-sm text-gray-600 bg-gold-50 p-3 rounded-lg border border-gold-200
+                                  dark:text-gray-300 dark:bg-gold-900/20 dark:border-gold-700">
                           {example.explanation}
                         </p>
                       </div>
@@ -927,7 +927,7 @@ const ContestProblemDetail: React.FC = () => {
                   Constraints
                 </h3>
                 <div className="whitespace-pre-wrap text-gray-700 bg-gray-50 p-5 rounded-xl border border-gray-200 shadow-inner
-                            dark:text-gray-200 dark:bg-gray-800 dark:border-gray-700">
+                            dark:text-gray-200 dark:bg-ink-800 dark:border-ink-600">
                   {problem.constraints}
                 </div>
               </div>
@@ -939,7 +939,7 @@ const ContestProblemDetail: React.FC = () => {
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center">
-                  <Code className="h-6 w-6 mr-2 text-blue-600 dark:text-blue-500" />
+                  <Code className="h-6 w-6 mr-2 text-gold-700 dark:text-gold-400" />
                   Code Editor
                 </CardTitle>
                 <div className="flex items-center space-x-2">
@@ -972,7 +972,7 @@ const ContestProblemDetail: React.FC = () => {
                   onChange={setCode}
                   language={language}
                   disabled={contest.status === "ended"}
-                  className="h-96 rounded-lg overflow-hidden border border-gray-300 dark:border-gray-600"
+                  className="h-96 rounded-lg overflow-hidden border border-gray-300 dark:border-ink-600"
                   contestMode={true}
                   height="384px"
                 />
@@ -1004,14 +1004,14 @@ const ContestProblemDetail: React.FC = () => {
               </div>
 
               {/* Results Panel */}
-              <Card ref={consoleOutputRef} className="bg-gray-50 border-dashed border-gray-200 dark:bg-gray-800 dark:border-dashed dark:border-gray-700">
+              <Card ref={consoleOutputRef} className="bg-gray-50 border-dashed border-gray-200 dark:bg-ink-800 dark:border-dashed dark:border-ink-600">
                 <CardHeader>
                   <CardTitle className="text-xl text-gray-800 dark:text-gray-50">Console Output</CardTitle>
                 </CardHeader>
                 <CardContent className="h-96 overflow-y-auto custom-scrollbar">
                   {running && (
                     <div className="text-center py-16 text-gray-600 dark:text-gray-400">
-                      <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent mx-auto mb-4"></div>
+                      <div className="animate-spin rounded-full h-12 w-12 border-4 border-gold-500 border-t-transparent mx-auto mb-4"></div>
                       <p className="font-semibold text-lg dark:text-gray-400">Executing code...</p>
                       <p className="text-sm mt-2 text-gray-500">Please wait for the results.</p>
                     </div>
@@ -1026,7 +1026,7 @@ const ContestProblemDetail: React.FC = () => {
 
                   {runResult && !running && (
                     <div className="space-y-5 animate-fade-in">
-                      <div className="flex items-center justify-between pb-3 border-b border-gray-200 dark:border-gray-700">
+                      <div className="flex items-center justify-between pb-3 border-b border-gray-200 dark:border-ink-600">
                         <div className="flex items-center space-x-2">
                           {getStatusIcon(runResult.status)}
                           <span className={`font-extrabold text-xl ${getStatusColor(runResult.status)}`}>
@@ -1076,14 +1076,14 @@ const ContestProblemDetail: React.FC = () => {
                                   <div>
                                     <div className="font-semibold text-gray-700 mb-1 dark:text-gray-300">Expected Output:</div>
                                     <pre className="bg-white p-3 rounded-md text-xs border border-gray-300 overflow-x-auto max-h-24
-                                                dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100">
+                                                dark:bg-ink-800 dark:border-ink-600 dark:text-gray-100">
                                       {result.expectedOutput}
                                     </pre>
                                   </div>
                                   <div>
                                     <div className="font-semibold text-gray-700 mb-1 dark:text-gray-300">Your Output:</div>
                                     <pre className="bg-white p-3 rounded-md text-xs border border-gray-300 overflow-x-auto max-h-24
-                                                dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100">
+                                                dark:bg-ink-800 dark:border-ink-600 dark:text-gray-100">
                                       {result.actualOutput}
                                     </pre>
                                   </div>
@@ -1102,7 +1102,7 @@ const ContestProblemDetail: React.FC = () => {
                   )}
 
                   {submissionResult && !submitting && (
-                    <div className="space-y-5 border-t-2 border-blue-200 pt-5 mt-5 animate-fade-in dark:border-gray-700">
+                    <div className="space-y-5 border-t-2 border-gold-200 pt-5 mt-5 animate-fade-in dark:border-ink-600">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-2">
                           {getStatusIcon(submissionResult.status)}
@@ -1116,20 +1116,20 @@ const ContestProblemDetail: React.FC = () => {
                       </div>
 
                       <div className="grid grid-cols-2 gap-4">
-                        <div className="flex items-center bg-blue-50 p-4 rounded-lg shadow-sm border border-blue-200
-                                    dark:bg-blue-900/30 dark:border dark:border-blue-700">
-                          <Clock className="h-6 w-6 mr-3 text-blue-500 dark:text-blue-400" />
+                        <div className="flex items-center bg-gold-50 p-4 rounded-lg shadow-sm border border-gold-200
+                                    dark:bg-gold-900/30 dark:border dark:border-gold-700">
+                          <Clock className="h-6 w-6 mr-3 text-gold-600 dark:text-gold-400" />
                           <div>
                             <div className="text-sm text-gray-600 font-medium dark:text-gray-300">Runtime</div>
-                            <div className="font-bold text-blue-700 text-lg dark:text-blue-300">{submissionResult.executionTime}ms</div>
+                            <div className="font-bold text-gold-800 text-lg dark:text-gold-300">{submissionResult.executionTime}ms</div>
                           </div>
                         </div>
-                        <div className="flex items-center bg-purple-50 p-4 rounded-lg shadow-sm border border-purple-200
-                                    dark:bg-purple-900/30 dark:border dark:border-purple-700">
-                          <Memory className="h-6 w-6 mr-3 text-purple-500 dark:text-purple-400" />
+                        <div className="flex items-center bg-gold-50 p-4 rounded-lg shadow-sm border border-gold-200
+                                    dark:bg-gold-900/30 dark:border dark:border-gold-700">
+                          <Memory className="h-6 w-6 mr-3 text-gold-600 dark:text-gold-400" />
                           <div>
                             <div className="text-sm text-gray-600 font-medium dark:text-gray-300">Memory</div>
-                            <div className="font-bold text-purple-700 text-lg dark:text-purple-300">{submissionResult.memory}MB</div>
+                            <div className="font-bold text-gold-800 text-lg dark:text-gold-300">{submissionResult.memory}MB</div>
                           </div>
                         </div>
                       </div>
@@ -1150,7 +1150,7 @@ const ContestProblemDetail: React.FC = () => {
 
                   {!runResult && !submissionResult && !running && !submitting && (
                     <div className="text-center py-16 text-gray-400">
-                      <Trophy className="h-16 w-16 mx-auto mb-5 opacity-40 text-blue-400 animate-float dark:text-blue-600" />
+                      <Trophy className="h-16 w-16 mx-auto mb-5 opacity-40 text-gold-400 animate-float dark:text-gold-400" />
                       <p className="font-semibold text-lg text-gray-600 dark:text-gray-400">Run your code to see the output here!</p>
                       <p className="text-sm mt-2 text-gray-500">
                         Test your solution against example cases before a final submission.
@@ -1189,7 +1189,7 @@ const ContestProblemDetail: React.FC = () => {
                 setShowResultCard(false)
                 setResultCardData(null)
               }}
-              className="absolute top-4 right-4 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white/80 hover:bg-white dark:bg-gray-700/80 dark:hover:bg-gray-600 transition-all duration-200 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white shadow-md hover:shadow-lg transform hover:scale-110"
+              className="absolute top-4 right-4 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white/80 hover:bg-white dark:bg-ink-700/80 dark:hover:bg-gray-600 transition-all duration-200 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white shadow-md hover:shadow-lg transform hover:scale-110"
               title="Close"
               type="button"
             >
@@ -1265,7 +1265,7 @@ const ContestProblemDetail: React.FC = () => {
                         setShowResultCard(false)
                         setResultCardData(null)
                       }}
-                      className="flex-1 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-0 shadow-lg"
+                      className="flex-1 bg-gradient-to-r from-gold-500 to-gold-500 hover:from-gold-500 hover:to-gold-600 text-black border-0 shadow-lg"
                       variant="default"
                     >
                       <Code className="w-4 h-4 mr-2" />

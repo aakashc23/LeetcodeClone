@@ -79,7 +79,7 @@ const Redeem: React.FC = () => {
           description: 'Premium quality cotton t-shirt with coding quotes',
           coinsCost: 500,
           category: 'clothing',
-          imageUrl: 'https://via.placeholder.com/300x300/3B82F6/FFFFFF?text=Coding+T-Shirt',
+          imageUrl: 'https://via.placeholder.com/300x300/F5C518/000000?text=Coding+T-Shirt',
           inStock: true,
           popularity: 95
         },
@@ -99,7 +99,7 @@ const Redeem: React.FC = () => {
           description: 'Wireless headphones perfect for coding sessions',
           coinsCost: 1200,
           category: 'electronics',
-          imageUrl: 'https://via.placeholder.com/300x300/8B5CF6/FFFFFF?text=Headphones',
+          imageUrl: 'https://via.placeholder.com/300x300/A16207/FFFFFF?text=Headphones',
           inStock: true,
           popularity: 92
         },
@@ -222,20 +222,20 @@ const Redeem: React.FC = () => {
 
   const getCategoryColor = (category: string) => {
     const colors = {
-      electronics: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
-      clothing: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
+      electronics: 'bg-gold-100 text-gold-800 dark:bg-gold-900/30 dark:text-gold-300',
+      clothing: 'bg-gold-100 text-gold-800 dark:bg-gold-900/30 dark:text-gold-300',
       books: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
       accessories: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
       vouchers: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
     };
-    return colors[category as keyof typeof colors] || 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300';
+    return colors[category as keyof typeof colors] || 'bg-gray-100 text-gray-800 dark:bg-ink-700 dark:text-gray-300';
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-ink-900">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-600 border-t-transparent mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-16 w-16 border-4 border-gold-500 border-t-transparent mx-auto mb-4"></div>
           <p className="text-gray-600 dark:text-gray-400">Loading redemption store...</p>
         </div>
       </div>
@@ -292,15 +292,15 @@ const Redeem: React.FC = () => {
             }
             @keyframes quantum-field {
               0%, 100% { 
-                background: linear-gradient(45deg, rgba(59, 130, 246, 0.1), rgba(147, 51, 234, 0.1));
+                background: linear-gradient(45deg, rgba(245, 197, 24, 0.1), rgba(161, 98, 7, 0.1));
                 transform: scale(1) rotate(0deg);
               }
               33% { 
-                background: linear-gradient(45deg, rgba(16, 185, 129, 0.1), rgba(59, 130, 246, 0.1));
+                background: linear-gradient(45deg, rgba(16, 185, 129, 0.1), rgba(245, 197, 24, 0.1));
                 transform: scale(1.1) rotate(120deg);
               }
               66% { 
-                background: linear-gradient(45deg, rgba(139, 92, 246, 0.1), rgba(16, 185, 129, 0.1));
+                background: linear-gradient(45deg, rgba(161, 98, 7, 0.1), rgba(16, 185, 129, 0.1));
                 transform: scale(0.9) rotate(240deg);
               }
             }
@@ -341,13 +341,13 @@ const Redeem: React.FC = () => {
               <div
                 key={`neural-node-${i}`}
                 className={`neural-network absolute ${
-                  i % 7 === 0 ? 'w-2 h-2 bg-blue-400 rounded-full' :
-                  i % 7 === 1 ? 'w-1.5 h-1.5 bg-purple-400 rounded-full' :
-                  i % 7 === 2 ? 'w-2 h-2 bg-cyan-400 rounded-full' :
+                  i % 7 === 0 ? 'w-2 h-2 bg-gold-400 rounded-full' :
+                  i % 7 === 1 ? 'w-1.5 h-1.5 bg-gold-400 rounded-full' :
+                  i % 7 === 2 ? 'w-2 h-2 bg-gold-400 rounded-full' :
                   i % 7 === 3 ? 'w-1 h-1 bg-green-400 rounded-full' :
-                  i % 7 === 4 ? 'w-1.5 h-1.5 bg-teal-400 rounded-full' :
-                  i % 7 === 5 ? 'w-2 h-2 bg-indigo-400 rounded-full' :
-                  'w-1.5 h-1.5 bg-violet-400 rounded-full'
+                  i % 7 === 4 ? 'w-1.5 h-1.5 bg-gold-400 rounded-full' :
+                  i % 7 === 5 ? 'w-2 h-2 bg-gold-400 rounded-full' :
+                  'w-1.5 h-1.5 bg-gold-400 rounded-full'
                 }`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -363,9 +363,9 @@ const Redeem: React.FC = () => {
               <div
                 key={`data-stream-${i}`}
                 className={`ai-data-stream absolute w-1 h-6 ${
-                  i % 4 === 0 ? 'bg-gradient-to-b from-blue-400 to-transparent' :
-                  i % 4 === 1 ? 'bg-gradient-to-b from-purple-400 to-transparent' :
-                  i % 4 === 2 ? 'bg-gradient-to-b from-cyan-400 to-transparent' :
+                  i % 4 === 0 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
+                  i % 4 === 1 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
+                  i % 4 === 2 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
                   'bg-gradient-to-b from-green-400 to-transparent'
                 }`}
                 style={{
@@ -381,9 +381,9 @@ const Redeem: React.FC = () => {
               <div
                 key={`circuit-flow-${i}`}
                 className={`ai-circuit-flow absolute w-1 h-1 ${
-                  i % 4 === 0 ? 'bg-blue-400' :
-                  i % 4 === 1 ? 'bg-purple-400' :
-                  i % 4 === 2 ? 'bg-cyan-400' : 'bg-green-400'
+                  i % 4 === 0 ? 'bg-gold-400' :
+                  i % 4 === 1 ? 'bg-gold-400' :
+                  i % 4 === 2 ? 'bg-gold-400' : 'bg-green-400'
                 } rounded-full`}
                 style={{
                   top: `${Math.random() * 100}%`,
@@ -395,13 +395,13 @@ const Redeem: React.FC = () => {
 
             {/* AI Constellation Orbiters */}
             <div className="absolute top-1/4 left-1/4 w-4 h-4">
-              <div className="ai-constellation w-2 h-2 bg-blue-400 rounded-full neural-network"></div>
+              <div className="ai-constellation w-2 h-2 bg-gold-400 rounded-full neural-network"></div>
             </div>
             <div className="absolute top-3/4 right-1/3 w-4 h-4">
-              <div className="ai-constellation w-2 h-2 bg-purple-400 rounded-full neural-network" style={{ animationDelay: '8s' }}></div>
+              <div className="ai-constellation w-2 h-2 bg-gold-400 rounded-full neural-network" style={{ animationDelay: '8s' }}></div>
             </div>
             <div className="absolute top-1/2 left-2/3 w-4 h-4">
-              <div className="ai-constellation w-2 h-2 bg-cyan-400 rounded-full neural-network" style={{ animationDelay: '12s' }}></div>
+              <div className="ai-constellation w-2 h-2 bg-gold-400 rounded-full neural-network" style={{ animationDelay: '12s' }}></div>
             </div>
 
             {/* AI Neural Pulse Elements */}
@@ -409,10 +409,10 @@ const Redeem: React.FC = () => {
               <div
                 key={`ai-pulse-${i}`}
                 className={`ai-neural-pulse absolute ${
-                  i % 4 === 0 ? 'w-4 h-4 bg-gradient-to-br from-blue-500/40 to-cyan-500/40' :
-                  i % 4 === 1 ? 'w-3 h-3 bg-gradient-to-br from-purple-500/40 to-violet-500/40' :
-                  i % 4 === 2 ? 'w-3.5 h-3.5 bg-gradient-to-br from-green-500/40 to-teal-500/40' :
-                  'w-4 h-4 bg-gradient-to-br from-indigo-500/40 to-purple-500/40'
+                  i % 4 === 0 ? 'w-4 h-4 bg-gradient-to-br from-gold-500/40 to-gold-500/40' :
+                  i % 4 === 1 ? 'w-3 h-3 bg-gradient-to-br from-gold-500/40 to-gold-500/40' :
+                  i % 4 === 2 ? 'w-3.5 h-3.5 bg-gradient-to-br from-green-500/40 to-gold-500/40' :
+                  'w-4 h-4 bg-gradient-to-br from-gold-500/40 to-gold-500/40'
                 } rounded-full blur-sm`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -456,25 +456,25 @@ const Redeem: React.FC = () => {
             }
             @keyframes ai-aurora {
               0%, 100% { 
-                background: linear-gradient(45deg, rgba(59, 130, 246, 0.12), rgba(147, 51, 234, 0.12));
+                background: linear-gradient(45deg, rgba(245, 197, 24, 0.12), rgba(161, 98, 7, 0.12));
                 transform: scale(1) rotate(0deg);
               }
               33% { 
-                background: linear-gradient(45deg, rgba(16, 185, 129, 0.12), rgba(59, 130, 246, 0.12));
+                background: linear-gradient(45deg, rgba(16, 185, 129, 0.12), rgba(245, 197, 24, 0.12));
                 transform: scale(1.05) rotate(120deg);
               }
               66% { 
-                background: linear-gradient(45deg, rgba(139, 92, 246, 0.12), rgba(16, 185, 129, 0.12));
+                background: linear-gradient(45deg, rgba(161, 98, 7, 0.12), rgba(16, 185, 129, 0.12));
                 transform: scale(0.95) rotate(240deg);
               }
             }
             @keyframes light-neural-glow {
               0%, 100% { 
-                box-shadow: 0 0 10px rgba(59, 130, 246, 0.3), 0 0 20px rgba(147, 51, 234, 0.2);
+                box-shadow: 0 0 10px rgba(245, 197, 24, 0.3), 0 0 20px rgba(161, 98, 7, 0.2);
                 opacity: 0.5; 
               }
               50% { 
-                box-shadow: 0 0 20px rgba(59, 130, 246, 0.5), 0 0 40px rgba(147, 51, 234, 0.4);
+                box-shadow: 0 0 20px rgba(245, 197, 24, 0.5), 0 0 40px rgba(161, 98, 7, 0.4);
                 opacity: 1; 
               }
             }
@@ -503,12 +503,12 @@ const Redeem: React.FC = () => {
               <div
                 key={`light-neural-${i}`}
                 className={`light-neural-glow absolute ${
-                  i % 6 === 0 ? 'w-2 h-2 bg-blue-400/60 rounded-full' :
-                  i % 6 === 1 ? 'w-1.5 h-1.5 bg-purple-400/60 rounded-full' :
-                  i % 6 === 2 ? 'w-2 h-2 bg-cyan-400/60 rounded-full' :
+                  i % 6 === 0 ? 'w-2 h-2 bg-gold-400/60 rounded-full' :
+                  i % 6 === 1 ? 'w-1.5 h-1.5 bg-gold-400/60 rounded-full' :
+                  i % 6 === 2 ? 'w-2 h-2 bg-gold-400/60 rounded-full' :
                   i % 6 === 3 ? 'w-1 h-1 bg-green-400/60 rounded-full' :
-                  i % 6 === 4 ? 'w-1.5 h-1.5 bg-teal-400/60 rounded-full' :
-                  'w-2 h-2 bg-indigo-400/60 rounded-full'
+                  i % 6 === 4 ? 'w-1.5 h-1.5 bg-gold-400/60 rounded-full' :
+                  'w-2 h-2 bg-gold-400/60 rounded-full'
                 }`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -524,10 +524,10 @@ const Redeem: React.FC = () => {
               <div
                 key={`light-data-${i}`}
                 className={`light-data-particle absolute w-1 h-1 ${
-                  i % 5 === 0 ? 'bg-blue-300/50' :
-                  i % 5 === 1 ? 'bg-purple-300/50' :
-                  i % 5 === 2 ? 'bg-cyan-300/50' :
-                  i % 5 === 3 ? 'bg-green-300/50' : 'bg-teal-300/50'
+                  i % 5 === 0 ? 'bg-gold-300/50' :
+                  i % 5 === 1 ? 'bg-gold-300/50' :
+                  i % 5 === 2 ? 'bg-gold-300/50' :
+                  i % 5 === 3 ? 'bg-green-300/50' : 'bg-gold-300/50'
                 } rounded-full`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -542,10 +542,10 @@ const Redeem: React.FC = () => {
               <div
                 key={`light-ai-${i}`}
                 className={`light-ai-float absolute ${
-                  i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-blue-200/50 to-purple-200/50' :
-                  i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-cyan-200/50 to-teal-200/50' :
-                  i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-green-200/50 to-blue-200/50' :
-                  'w-2.5 h-2.5 bg-gradient-to-br from-indigo-200/50 to-violet-200/50'
+                  i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-gold-200/50 to-gold-200/50' :
+                  i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-gold-200/50 to-gold-200/50' :
+                  i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-green-200/50 to-gold-200/50' :
+                  'w-2.5 h-2.5 bg-gradient-to-br from-gold-200/50 to-gold-200/50'
                 } rounded-full blur-sm`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -562,10 +562,10 @@ const Redeem: React.FC = () => {
       <div className="relative z-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-6 mb-8 shadow-sm border border-gray-200 dark:border-gray-700">
+        <div className="bg-white dark:bg-ink-800 rounded-lg p-6 mb-8 shadow-sm border border-gray-200 dark:border-ink-600">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center">
-              <Gift className="h-8 w-8 text-purple-500 mr-3" />
+              <Gift className="h-8 w-8 text-gold-600 mr-3" />
               <div>
                 <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Coin Redemption Store</h1>
                 <p className="text-gray-600 dark:text-gray-400">Exchange your hard-earned coins for amazing rewards!</p>
@@ -588,8 +588,8 @@ const Redeem: React.FC = () => {
                 onClick={() => setSelectedCategory(category)}
                 className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 capitalize ${
                   selectedCategory === category
-                    ? 'bg-blue-600 text-white shadow-md'
-                    : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-600'
+                    ? 'bg-gold-500 text-black shadow-md'
+                    : 'bg-white dark:bg-ink-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-ink-600'
                 }`}
               >
                 {category === 'all' ? 'All Items' : category}
@@ -603,7 +603,7 @@ const Redeem: React.FC = () => {
           {filteredItems.map((item) => (
             <div
               key={item._id}
-              className={`bg-white dark:bg-gray-800 rounded-lg overflow-hidden shadow-sm border border-gray-200 dark:border-gray-700 transition-all duration-200 hover:shadow-md hover:scale-[1.02] ${
+              className={`bg-white dark:bg-ink-800 rounded-lg overflow-hidden shadow-sm border border-gray-200 dark:border-ink-600 transition-all duration-200 hover:shadow-md hover:scale-[1.02] ${
                 !item.inStock ? 'opacity-60' : ''
               }`}
             >
@@ -623,7 +623,7 @@ const Redeem: React.FC = () => {
                     {item.category}
                   </span>
                 </div>
-                <div className="absolute top-3 right-3 flex items-center bg-white dark:bg-gray-800 px-2 py-1 rounded-full">
+                <div className="absolute top-3 right-3 flex items-center bg-white dark:bg-ink-800 px-2 py-1 rounded-full">
                   <Star className="h-3 w-3 text-yellow-500 mr-1" />
                   <span className="text-xs font-medium text-gray-900 dark:text-gray-100">{item.popularity}</span>
                 </div>
@@ -645,7 +645,7 @@ const Redeem: React.FC = () => {
                     disabled={!item.inStock || (user?.coins || 0) < item.coinsCost}
                     className={`px-4 py-2 rounded-md text-sm font-medium transition-all duration-200 flex items-center ${
                       item.inStock && (user?.coins || 0) >= item.coinsCost
-                        ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm hover:shadow-md'
+                        ? 'bg-gold-500 hover:bg-gold-400 text-black shadow-sm hover:shadow-md'
                         : 'bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed'
                     }`}
                   >
@@ -670,10 +670,10 @@ const Redeem: React.FC = () => {
       {/* Redemption Modal */}
       {showRedeemModal && selectedItem && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-gray-800 rounded-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white dark:bg-ink-800 rounded-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-4 flex items-center">
-                <Gift className="h-6 w-6 mr-2 text-purple-500" />
+                <Gift className="h-6 w-6 mr-2 text-gold-600" />
                 Redeem {selectedItem.name}
               </h3>
               
@@ -704,7 +704,7 @@ const Redeem: React.FC = () => {
                     max="10"
                     value={quantity}
                     onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:outline-none bg-white dark:bg-ink-700 text-gray-900 dark:text-gray-100"
                   />
                 </div>
               </div>
@@ -726,7 +726,7 @@ const Redeem: React.FC = () => {
                         type="text"
                         value={deliveryAddress.fullName}
                         onChange={(e) => setDeliveryAddress({...deliveryAddress, fullName: e.target.value})}
-                        className="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                        className="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:outline-none bg-white dark:bg-ink-700 text-gray-900 dark:text-gray-100"
                         placeholder="John Doe"
                       />
                     </div>
@@ -742,7 +742,7 @@ const Redeem: React.FC = () => {
                         type="tel"
                         value={deliveryAddress.phone}
                         onChange={(e) => setDeliveryAddress({...deliveryAddress, phone: e.target.value})}
-                        className="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                        className="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:outline-none bg-white dark:bg-ink-700 text-gray-900 dark:text-gray-100"
                         placeholder="+1234567890"
                       />
                     </div>
@@ -759,7 +759,7 @@ const Redeem: React.FC = () => {
                       value={deliveryAddress.address}
                       onChange={(e) => setDeliveryAddress({...deliveryAddress, address: e.target.value})}
                       rows={3}
-                      className="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                      className="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:outline-none bg-white dark:bg-ink-700 text-gray-900 dark:text-gray-100"
                       placeholder="123 Main Street, Apartment 4B"
                     />
                   </div>
@@ -774,7 +774,7 @@ const Redeem: React.FC = () => {
                       type="text"
                       value={deliveryAddress.city}
                       onChange={(e) => setDeliveryAddress({...deliveryAddress, city: e.target.value})}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:outline-none bg-white dark:bg-ink-700 text-gray-900 dark:text-gray-100"
                       placeholder="New York"
                     />
                   </div>
@@ -787,7 +787,7 @@ const Redeem: React.FC = () => {
                       type="text"
                       value={deliveryAddress.state}
                       onChange={(e) => setDeliveryAddress({...deliveryAddress, state: e.target.value})}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:outline-none bg-white dark:bg-ink-700 text-gray-900 dark:text-gray-100"
                       placeholder="NY"
                     />
                   </div>
@@ -800,7 +800,7 @@ const Redeem: React.FC = () => {
                       type="text"
                       value={deliveryAddress.pincode}
                       onChange={(e) => setDeliveryAddress({...deliveryAddress, pincode: e.target.value})}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:outline-none bg-white dark:bg-ink-700 text-gray-900 dark:text-gray-100"
                       placeholder="10001"
                     />
                   </div>
@@ -810,14 +810,14 @@ const Redeem: React.FC = () => {
               <div className="flex space-x-4">
                 <button
                   onClick={() => setShowRedeemModal(false)}
-                  className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                  className="flex-1 px-4 py-2 border border-gray-300 dark:border-ink-600 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleRedeemSubmit}
                   disabled={submitting}
-                  className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+                  className="flex-1 px-4 py-2 bg-gold-500 hover:bg-gold-400 text-black rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
                 >
                   {submitting ? (
                     <>

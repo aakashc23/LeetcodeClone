@@ -169,14 +169,14 @@ router.get("/:id/problems", async (req, res) => {
     // Transform the response to flatten the problem structure
     const transformedContest = {
       ...contest.toObject(),
-      problems: contest.problems.map((p) => ({
+      problems: contest.problems.filter((p) => p.problem).map((p) => ({
         _id: p.problem._id,
         title: p.problem.title,
         difficulty: p.problem.difficulty,
         score: p.score,
         order: p.order,
       })),
-      participants: contest.participants.map((p) => ({
+      participants: contest.participants.filter((p) => p.user).map((p) => ({
         user: {
           _id: p.user._id,
           username: p.user.username
@@ -217,7 +217,9 @@ router.post("/:contestId/submit/:problemId", authenticateToken, async (req, res)
 
   try {
     const { contestId, problemId } = req.params
-    const { score: submissionScore, timeSubmitted, passedTests, totalTests } = req.body
+    const { score: submissionScore, passedTests, totalTests } = req.body
+    // SECURITY: never trust a client-supplied timestamp for scoring - use server time
+    const timeSubmitted = new Date()
     
     console.log("📊 Submission details:", { submissionScore, timeSubmitted, passedTests, totalTests })
 
@@ -257,6 +259,19 @@ router.post("/:contestId/submit/:problemId", authenticateToken, async (req, res)
 
     // Only award points if all test cases passed
     if (passedTests === totalTests && passedTests > 0) {
+      // SECURITY: the client-reported test counts are not enough - require an accepted submission
+      // (judged server-side by POST /problems/:id/submit) made during this contest.
+      const hasVerifiedAC = (req.user.submissions || []).some(
+        (sub) =>
+          sub.status === "accepted" &&
+          sub.problem &&
+          sub.problem.toString() === problemId &&
+          new Date(sub.date) >= new Date(contest.startTime),
+      )
+      if (!hasVerifiedAC) {
+        console.log("❌ No verified accepted submission for contest problem")
+        return res.status(400).json({ message: "No accepted submission found for this problem during the contest" })
+      }
       console.log("🎉 All test cases passed, calculating score...")
       // Only update if submission passed
       const dynamicScore = calculateDynamicScore(
@@ -474,14 +489,14 @@ router.post("/admin/backfill-ended-contests", authenticateToken, requireAdmin, a
         const participant = validParticipants[i]
         const user = await User.findById(participant.user._id)
         if (user) {
-          user.ratings.contestRating = (user.ratings.contestRating || 1200) + ratingChanges[i];
-          
           // Improved duplicate check - ensure no duplicate contest history entries
           const existingEntry = user.contestHistory.find(h => 
             h.contest && h.contest.toString() === contest._id.toString()
           );
           
           if (!existingEntry) {
+            // Only apply the rating change once per contest
+            user.ratings.contestRating = (user.ratings.contestRating || 1200) + ratingChanges[i];
             user.contestHistory.push({
               contest: contest._id,
               rank: participant.rank,
@@ -548,6 +563,7 @@ router.get("/:contestId/problem/:problemId", async (req, res) => {
 
     // Find the right problem in the contest
     const contestProblemEntry = contest.problems.find((p) => {
+      if (!p.problem) return false
       const problemIdStr = p.problem._id.toString()
       return problemIdStr === problemId
     })
@@ -557,7 +573,14 @@ router.get("/:contestId/problem/:problemId", async (req, res) => {
       return res.status(404).json({ message: "Problem not found in this contest" })
     }
 
-    const problem = contestProblemEntry.problem
+    // Don't reveal problem statements before the contest starts
+    if (getContestStatus(contest.startTime, contest.endTime) === "upcoming") {
+      return res.status(403).json({ message: "Contest has not started yet" })
+    }
+
+    // Only expose public (sample) test cases - hidden ones must stay server-side
+    const problem = contestProblemEntry.problem.toObject()
+    problem.testCases = (problem.testCases || []).filter((tc) => tc.isPublic)
     console.log("✅ Contest problem found:", problem.title)
 
     // Update contest status
@@ -632,7 +655,7 @@ router.post("/admin/cleanup-duplicate-history", authenticateToken, requireAdmin,
 });
 
 // Scheduled job: Update all users' contest history for ended contests (call every 10 minutes)
-router.post("/admin/sync-contest-history", async (req, res) => {
+router.post("/admin/sync-contest-history", authenticateToken, requireAdmin, async (req, res) => {
   try {
     const contests = await Contest.find({ status: "ended" }).populate("participants.user").populate("problems");
     let updatedUsers = 0;
@@ -647,13 +670,13 @@ router.post("/admin/sync-contest-history", async (req, res) => {
           if (!Array.isArray(user.contestHistory)) {
             user.contestHistory = [];
           }
-          // Always update contest rating
-          user.ratings.contestRating = (user.ratings.contestRating || 1200) + ratingChanges[i];
           // Check for duplicate contest history entry
           const alreadyExists = user.contestHistory.some(h =>
             h.contest && h.contest.toString() === contest._id.toString()
           );
           if (!alreadyExists) {
+            // Only apply the rating change once per contest (re-runs must not double-count)
+            user.ratings.contestRating = (user.ratings.contestRating || 1200) + ratingChanges[i];
             user.contestHistory.push({
               contest: contest._id,
               rank: participant.rank,

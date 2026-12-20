@@ -201,7 +201,7 @@ const SubjectDocuments: React.FC = () => {
             </div>
             <button
               onClick={handleAddDocument}
-              className="flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-lg transition-colors font-medium shadow-lg hover:shadow-xl"
+              className="flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-black px-6 py-3 rounded-lg transition-colors font-medium shadow-lg hover:shadow-xl"
             >
               <Plus size={20} />
               Add Article
@@ -237,7 +237,7 @@ const SubjectDocuments: React.FC = () => {
             </p>
             <button
               onClick={handleAddDocument}
-              className="inline-flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-lg transition-colors font-medium"
+              className="inline-flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-black px-6 py-3 rounded-lg transition-colors font-medium"
             >
               <Plus size={20} />
               Create First Article
@@ -321,7 +321,7 @@ const SubjectDocuments: React.FC = () => {
                                   <div className="flex items-center gap-3 mb-2">
                                     <span className={`inline-block w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${
                                       isDark
-                                        ? 'bg-orange-600 text-white'
+                                        ? 'bg-orange-600 text-black'
                                         : 'bg-orange-100 text-orange-700'
                                     }`}>
                                       {index + 1}
@@ -353,8 +353,8 @@ const SubjectDocuments: React.FC = () => {
                                     onClick={() => navigate(`/admin/view-document/${doc._id}`)}
                                     className={`p-2 rounded-lg transition-colors ${
                                       isDark
-                                        ? 'bg-gray-600 hover:bg-gray-500 text-blue-400'
-                                        : 'bg-gray-100 hover:bg-gray-200 text-blue-600'
+                                        ? 'bg-gray-600 hover:bg-gray-500 text-gold-400'
+                                        : 'bg-gray-100 hover:bg-gray-200 text-gold-700'
                                     }`}
                                     title="View"
                                   >

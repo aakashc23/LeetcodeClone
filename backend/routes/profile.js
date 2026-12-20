@@ -2,6 +2,7 @@ import express from 'express';
 import multer from 'multer';
 import User from '../models/User.js';
 import Problem from '../models/Problem.js';
+import jwt from 'jsonwebtoken';
 import { authenticateToken } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -50,7 +51,7 @@ router.get('/:username', async (req, res) => {
       
       // Try case-insensitive search as fallback
       user = await User.findOne({ 
-        username: { $regex: new RegExp(`^${username}$`, 'i') }
+        username: { $regex: new RegExp(`^${username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
       })
         .select('-password')
         .populate('solvedProblems', 'title difficulty')
@@ -249,6 +250,22 @@ router.get('/:username', async (req, res) => {
       ...user.toObject(),
       totalProblemsCount: totalProblemsCount
     };
+
+    // Privacy: this route is public. Never expose other users' submitted code, and only
+    // expose the email / googleId to the profile owner (optional bearer token).
+    responseData.submissions = (responseData.submissions || []).map(({ code, ...rest }) => rest);
+    let isOwner = false;
+    try {
+      const bearer = (req.headers['authorization'] || '').split(' ')[1];
+      if (bearer) {
+        const decoded = jwt.verify(bearer, process.env.JWT_SECRET);
+        isOwner = String(decoded.userId) === String(user._id);
+      }
+    } catch (e) { /* anonymous viewer */ }
+    if (!isOwner) {
+      delete responseData.email;
+      delete responseData.googleId;
+    }
     
     res.json(responseData);
   } catch (error) {
@@ -327,7 +344,7 @@ router.get('/:username/solved', async (req, res) => {
     console.log('🔍 Looking for solved problems for user:', username);
     
     const user = await User.findOne({ 
-      username: { $regex: new RegExp(`^${username}$`, 'i') }
+      username: { $regex: new RegExp(`^${username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
     })
       .select('solvedProblems')
       .populate('solvedProblems', 'title difficulty tags');

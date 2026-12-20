@@ -266,7 +266,7 @@ const TiptapEditor: React.FC<TiptapEditorProps> = ({
       Link.configure({
         openOnClick: false,
         HTMLAttributes: {
-          class: 'text-blue-600 hover:text-blue-800 underline'
+          class: 'text-gold-700 hover:text-gold-800 underline'
         }
       }),
       Table.configure({
@@ -289,7 +289,7 @@ const TiptapEditor: React.FC<TiptapEditorProps> = ({
       CodeBlockLowlight.configure({
         lowlight,
         HTMLAttributes: {
-          class: 'bg-gray-100 dark:bg-gray-800 p-4 rounded-lg overflow-x-auto'
+          class: 'bg-gray-100 dark:bg-ink-800 p-4 rounded-lg overflow-x-auto'
         }
       }),
       Highlight.configure({
@@ -365,7 +365,7 @@ const TiptapEditor: React.FC<TiptapEditorProps> = ({
       title={title}
       className={`p-2 rounded-md transition-colors ${
         isActive
-          ? 'bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-300'
+          ? 'bg-gold-100 text-gold-700 dark:bg-gold-900 dark:text-gold-300'
           : 'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700'
       } ${
         disabled ? 'opacity-50 cursor-not-allowed' : 'hover:text-gray-900 dark:hover:text-gray-200'
@@ -597,7 +597,7 @@ const TiptapEditor: React.FC<TiptapEditorProps> = ({
         </div>
         {isUploading && (
           <div className="flex items-center justify-center py-4">
-            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gold-500"></div>
             <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">Uploading image...</span>
           </div>
         )}

@@ -86,7 +86,7 @@ const ViewDocument: React.FC = () => {
           </p>
           <button
             onClick={() => navigate('/admin/documents')}
-            className="bg-orange-600 hover:bg-orange-700 text-white px-6 py-2 rounded-lg transition-colors"
+            className="bg-orange-600 hover:bg-orange-700 text-black px-6 py-2 rounded-lg transition-colors"
           >
             Go Back
           </button>

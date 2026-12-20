@@ -64,7 +64,8 @@ class POTDService {
       
       // Get a random problem that hasn't been used recently
       const availableProblems = await Problem.find({
-        _id: { $nin: usedProblemIds }
+        _id: { $nin: usedProblemIds },
+        isPublished: true
       });
       
       console.log(`📅 ${availableProblems.length} problems available for selection`);
@@ -73,7 +74,8 @@ class POTDService {
       
       if (availableProblems.length === 0) {
         // If all problems used recently, just get any problem
-        const allProblems = await Problem.find({});
+        let allProblems = await Problem.find({ isPublished: true });
+        if (allProblems.length === 0) allProblems = await Problem.find({});
         if (allProblems.length === 0) {
           throw new Error('No problems available in database');
         }
