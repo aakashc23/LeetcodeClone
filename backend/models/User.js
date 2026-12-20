@@ -195,7 +195,12 @@ const userSchema = new mongoose.Schema({
 
   // Admin/Verification Flags
   isVerified: { type: Boolean, default: false },
-  isBanned: { type: Boolean, default: false }
+  isBanned: { type: Boolean, default: false },
+  // Set when the owner deletes their account: the record is anonymised (not removed) so old
+  // games, contests and chats that reference it keep working. Never listed, never able to sign in.
+  isDeleted: { type: Boolean, default: false },
+  deletedAt: { type: Date },
+  usernameChangedAt: { type: Date }
 
 }, {
   timestamps: true

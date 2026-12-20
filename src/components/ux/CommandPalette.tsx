@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   Search, Code, MessageSquare, Trophy, Swords, Zap, Mic, Video, MessageCircle, Megaphone, User, Gift,
   Shield, Sun, Moon, Shuffle, LogOut, CornerDownLeft, Clock, FileCode2, Keyboard,
+  GraduationCap, ListChecks, RotateCcw, Rss, Bell, Settings,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -105,11 +106,17 @@ const CommandPalette: React.FC<{ onClose: () => void; onShowShortcuts: () => voi
       { id: 'nav:meet', label: 'Meet', hint: 'Live collaborative rooms', icon: <Video />, path: '/meet', keywords: 'video call room' },
       { id: 'nav:chat', label: 'Chat', hint: 'Message other coders', icon: <MessageCircle />, path: '/chats', keywords: 'messages dm' },
       { id: 'nav:announcements', label: 'Announcements', hint: 'Product and contest news', icon: <Megaphone />, path: '/announcements', keywords: 'news updates' },
+      { id: 'nav:plans', label: 'Study plans', hint: 'Guided paths with progress tracking', icon: <GraduationCap />, path: '/study-plans', keywords: 'learn roadmap course path curriculum' },
     ];
     if (user) {
       nav.push(
         { id: 'nav:profile', label: 'Profile', hint: `Signed in as ${user.username}`, icon: <User />, path: `/profile/${user.username}`, keywords: 'account me stats' },
         { id: 'nav:redeem', label: 'Redeem', hint: 'Spend your coins', icon: <Gift />, path: '/redeem', keywords: 'coins rewards store' },
+        { id: 'nav:lists', label: 'My lists', hint: 'Favorites and your problem lists', icon: <ListChecks />, path: '/lists', keywords: 'bookmarks favorites saved collection' },
+        { id: 'nav:review', label: 'Review queue', hint: 'Revisit solved problems before you forget them', icon: <RotateCcw />, path: '/review', keywords: 'revision spaced repetition revise practice again' },
+        { id: 'nav:feed', label: 'Following feed', hint: 'What the people you follow are up to', icon: <Rss />, path: '/feed', keywords: 'friends activity follow social' },
+        { id: 'nav:notifications', label: 'Notifications', hint: 'Replies, mentions, upvotes and follows', icon: <Bell />, path: '/notifications', keywords: 'inbox alerts mentions' },
+        { id: 'nav:settings', label: 'Settings', hint: 'Profile, password, preferences, your data', icon: <Settings />, path: '/settings', keywords: 'account preferences password privacy export delete' },
       );
       if (user.role === 'admin') nav.push({ id: 'nav:admin', label: 'Admin', hint: 'Admin dashboard', icon: <Shield />, path: '/admin', keywords: 'dashboard manage' });
     }

@@ -520,16 +520,32 @@ router.post('/:id/run', authenticateToken, async (req, res) => {
   console.log('💻 Language:', req.body.language);
   
   try {
-    const { code, language } = req.body;
-    
+    const { code, language, customInput } = req.body;
+
     if (!code || !language) {
       return res.status(400).json({ message: 'Code and language are required' });
     }
 
+    if (customInput !== undefined && customInput !== null) {
+      if (typeof customInput !== 'string') {
+        return res.status(400).json({ message: 'customInput must be a string' });
+      }
+      if (customInput.length > 10000) {
+        return res.status(400).json({ message: 'Custom input is too long (max 10,000 characters)' });
+      }
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: 'Problem not found' });
+    }
     const problem = await Problem.findById(req.params.id);
     if (!problem) {
       console.log('❌ Problem not found');
       return res.status(404).json({ message: 'Problem not found' });
+    }
+
+    if (typeof customInput === 'string') {
+      return await runCustomInput(res, problem, code, language, customInput);
     }
 
     console.log('🧪 Running code with public test cases only');
@@ -565,6 +581,71 @@ router.post('/:id/run', authenticateToken, async (req, res) => {
     res.status(500).json({ message: 'Server error', error: error.message });
   }
 });
+
+// Custom-input run: the reference solution (same language if possible) produces the expected output,
+// then the user's code runs on the same stdin. Hidden test cases are never touched or revealed.
+async function runCustomInput(res, problem, code, language, customInput) {
+  const caseFor = (input) => [{ input, output: '' }];
+  const refs = (problem.referenceSolution || []).filter(r => r && r.completeCode);
+  const ref = refs.find(r => r.language === language) || refs[0];
+
+  let expectedOutput = null;
+  if (ref) {
+    try {
+      const refRun = await executeCodeWithJudge0(ref.completeCode, ref.language, caseFor(customInput), true);
+      const r = refRun.testResults && refRun.testResults[0];
+      if (refRun.success && r) {
+        expectedOutput = r.actualOutput;
+      }
+    } catch (e) {
+      console.error('Reference run failed:', e.message);
+    }
+  }
+
+  const userRun = await executeCodeWithJudge0(code, language, caseFor(customInput), true);
+  if (userRun.serviceUnavailable) {
+    return res.status(503).json({
+      status: 'Service Unavailable',
+      message: userRun.error,
+      error: userRun.error,
+      isCustom: true,
+      expectedAvailable: expectedOutput !== null,
+      testResults: []
+    });
+  }
+
+  const raw = (userRun.testResults && userRun.testResults[0]) || null;
+  const failed = !userRun.success;
+  const actualOutput = raw ? raw.actualOutput : '';
+  const passed = expectedOutput === null || failed ? (failed ? false : null) : actualOutput.trim() === expectedOutput.trim();
+  const result = {
+    input: customInput,
+    expectedOutput,
+    actualOutput,
+    passed,
+    executionTime: raw ? raw.executionTime : 0,
+    memory: raw ? raw.memory : 0,
+    status: raw ? raw.status : failureStatus(userRun),
+    stderr: raw ? raw.stderr : (userRun.error || null)
+  };
+
+  let status;
+  if (failed) status = failureStatus(userRun);
+  else if (passed === null) status = 'Success';
+  else status = passed ? 'Success' : 'Failed';
+
+  return res.json({
+    status,
+    isCustom: true,
+    expectedAvailable: expectedOutput !== null,
+    passedTests: passed ? 1 : 0,
+    totalTests: 1,
+    testResults: [result],
+    executionTime: result.executionTime,
+    memory: result.memory,
+    ...(failed ? { error: userRun.error } : {})
+  });
+}
 
 // Submit solution
 router.post('/:id/submit', authenticateToken, async (req, res) => {

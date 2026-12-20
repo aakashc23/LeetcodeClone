@@ -3,13 +3,14 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import {
   Search, CheckCircle2, Circle, CircleDot, Shuffle, Star, Trophy, ArrowUp, ArrowDown, ChevronsUpDown,
-  ChevronLeft, ChevronRight, X, Building2, ListChecks,
+  ChevronLeft, ChevronRight, X, Building2, ListChecks, GraduationCap, Bookmark,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { API_URL } from '../config/api';
 import { showError } from '../utils/toast';
 import { DIFFICULTY_STYLES, Skeleton, SURFACE } from '../components/discuss/shared';
 import ProgressSummary from '../components/problems/ProgressSummary';
+import ReviewDueBanner from '../components/lists/ReviewDueBanner';
 
 interface Problem {
   _id: string;
@@ -230,15 +231,33 @@ const Problems: React.FC = () => {
             <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-4xl">Problems</h1>
             <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">Sharpen your skills one problem at a time.</p>
           </div>
-          <button
-            type="button"
-            onClick={pickRandom}
-            disabled={picking}
-            className="btn-gold inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm disabled:opacity-60"
-          >
-            <Shuffle className="h-4 w-4" /> {picking ? 'Picking…' : 'Pick One'}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/study-plans"
+              className="inline-flex items-center gap-2 rounded-xl border border-gold-500/40 bg-white/70 px-4 py-2.5 text-sm font-semibold text-gold-800 transition-colors hover:border-gold-500 hover:bg-gold-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 dark:bg-ink-800/70 dark:text-gold-300 dark:hover:bg-gold-400/10"
+            >
+              <GraduationCap className="h-4 w-4" aria-hidden="true" /> Study plans
+            </Link>
+            {user && (
+              <Link
+                to="/lists"
+                className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white/70 px-4 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:border-gold-500 hover:text-gold-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 dark:border-white/10 dark:bg-ink-800/70 dark:text-gray-200 dark:hover:text-gold-300"
+              >
+                <Bookmark className="h-4 w-4" aria-hidden="true" /> My lists
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={pickRandom}
+              disabled={picking}
+              className="btn-gold inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm disabled:opacity-60"
+            >
+              <Shuffle className="h-4 w-4" /> {picking ? 'Picking…' : 'Pick One'}
+            </button>
+          </div>
         </header>
+
+        <ReviewDueBanner className="mb-6" />
 
         {/* Summary row */}
         <div className="mb-6 grid gap-4 lg:grid-cols-5">

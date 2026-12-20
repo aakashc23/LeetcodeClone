@@ -3,6 +3,7 @@ import express from "express"
 import Contest from "../models/Contest.js"
 import User from "../models/User.js"
 import Problem from "../models/Problem.js"
+import { notify } from '../services/notify.js';
 const router = express.Router()
 
 // Calculate Codeforces-style Elo rating changes
@@ -136,6 +137,7 @@ const updateContestStatusesAndRatings = async () => {
         if (user) {
           const oldRating = user.ratings.contestRating || 1200;
           const newRating = Math.max(800, oldRating + ratingChanges[i]); // Minimum 800 rating
+          let appliedRating = false;
 
           // Ensure contestHistory array exists
           if (!Array.isArray(user.contestHistory)) {
@@ -148,6 +150,7 @@ const updateContestStatusesAndRatings = async () => {
           );
 
           if (!alreadyExists) {
+            appliedRating = true;
             // Apply the rating change only once per contest
             user.ratings.contestRating = newRating;
             user.contestHistory.push({
@@ -173,6 +176,14 @@ const updateContestStatusesAndRatings = async () => {
           
           await user.save();
           updatedUsers++;
+          if (appliedRating) {
+            const delta = ratingChanges[i];
+            notify({
+              recipient: user._id, type: 'contest', contest: contest._id,
+              message: `${contest.name} results are in: rank #${participant.rank}, rating ${delta >= 0 ? '+' : ''}${delta} (now ${newRating})`,
+              link: `/contest/leaderboard`
+            }); // fire-and-forget
+          }
         }
       }
 

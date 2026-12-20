@@ -11,6 +11,10 @@ import { showError, showSuccess } from '../utils/toast';
 import SubmissionCalendar from '../components/SubmissionCalendar';
 import DifficultyDonut from '../components/profile/DifficultyDonut';
 import RatingChart, { RatingPoint } from '../components/profile/RatingChart';
+import ShareProfile from '../components/profile/ShareProfile';
+import FollowButton from '../components/social/FollowButton';
+import FollowStats from '../components/social/FollowStats';
+import ReportButton from '../components/social/ReportButton';
 import { Avatar, DIFFICULTY_STYLES, Skeleton, SURFACE, fullDate, ratingTier, timeAgo } from '../components/discuss/shared';
 
 interface Profile {
@@ -299,7 +303,12 @@ const ProfilePage: React.FC = () => {
         <div className="grid gap-6 lg:grid-cols-12">
           {/* ================= LEFT ================= */}
           <aside className="min-w-0 space-y-6 lg:col-span-4 xl:col-span-3">
-            <section className={`${SURFACE} overflow-hidden`}>
+            <section className={`${SURFACE} relative overflow-hidden`}>
+              {!isOwnProfile && (
+                <div className="absolute right-3 top-3 z-10">
+                  <ReportButton targetType="user" username={profile.username} compact />
+                </div>
+              )}
               <div className="h-20 bg-gradient-to-r from-gold-500/30 via-gold-300/20 to-transparent dark:from-gold-400/25" />
               <div className="-mt-12 px-5 pb-5 sm:px-6">
                 <div className="relative mb-3 inline-block">
@@ -323,6 +332,9 @@ const ProfilePage: React.FC = () => {
                     <Crown className="h-3 w-3" /> {tier.name} · {ratings.contestRating}
                   </span>
                   {profile.role === 'admin' && <span className="rounded-full bg-gold-400 px-2 py-0.5 text-[10px] font-extrabold uppercase text-ink-950">Admin</span>}
+                </div>
+                <div className="mt-2">
+                  <FollowStats username={profile.username} />
                 </div>
 
                 {profile.profile.bio && <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-gray-600 dark:text-gray-300">{profile.profile.bio}</p>}
@@ -367,6 +379,19 @@ const ProfilePage: React.FC = () => {
                     {isEditing ? 'Cancel' : 'Edit Profile'}
                   </button>
                 )}
+
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {!isOwnProfile && <FollowButton username={profile.username} />}
+                  <ShareProfile username={profile.username} />
+                  {isOwnProfile && (
+                    <Link
+                      to="/settings"
+                      className="inline-flex items-center gap-2 rounded-lg border border-gray-200 px-3.5 py-2 text-sm font-semibold text-gray-700 transition-colors hover:border-gold-500/60 hover:text-gold-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 dark:border-white/10 dark:text-gray-200 dark:hover:text-gold-300"
+                    >
+                      Settings
+                    </Link>
+                  )}
+                </div>
 
                 {isOwnProfile && isEditing && (
                   <form onSubmit={handleUpdateProfile} className="mt-4 space-y-3 border-t border-gray-200 pt-4 dark:border-white/10">

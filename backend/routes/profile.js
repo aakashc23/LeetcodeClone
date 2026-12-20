@@ -36,7 +36,8 @@ router.get('/:username', async (req, res) => {
     // First try exact match
     console.log('🔍 Attempting exact match search...');
     let user = await User.findOne({ 
-      username: username
+      username: username,
+      isDeleted: { $ne: true }
     })
       .select('-password')
       .populate('solvedProblems', 'title difficulty tags serialNumber')
@@ -51,7 +52,8 @@ router.get('/:username', async (req, res) => {
       
       // Try case-insensitive search as fallback
       user = await User.findOne({ 
-        username: { $regex: new RegExp(`^${username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
+        username: { $regex: new RegExp(`^${username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
+        isDeleted: { $ne: true }
       })
         .select('-password')
         .populate('solvedProblems', 'title difficulty tags serialNumber')

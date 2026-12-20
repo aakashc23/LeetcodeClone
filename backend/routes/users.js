@@ -4,6 +4,9 @@ import { authenticateToken } from '../middleware/auth.js';
 
 const router = express.Router();
 
+// Deleted (anonymised) accounts never appear on leaderboards.
+const LISTED = { isDeleted: { $ne: true } };
+
 // GET /api/users/contest-leaderboard - Contest leaderboard (MOVED TO TOP)
 router.get('/contest-leaderboard', async (req, res) => {
   try {
@@ -14,11 +17,11 @@ router.get('/contest-leaderboard', async (req, res) => {
     console.log('[Leaderboard] Params:', { page, limit, skip, all: req.query.all });
 
     // Get total user count
-    const totalUsers = await User.countDocuments();
+    const totalUsers = await User.countDocuments(LISTED);
     console.log('[Leaderboard] Total users:', totalUsers);
 
     // Get leaderboard users
-    let query = User.find({})
+    let query = User.find(LISTED)
       .select('username avatar ratings.contestRating stats.contestsPlayed stats.contestsWon stats.contestsLost stats.contestsTied contestHistory recentGameForm')
       .sort({ 'ratings.contestRating': -1 });
     
@@ -115,10 +118,10 @@ router.get('/game/leaderboard', async (req, res) => {
     const skip = (page - 1) * limit;
 
     // Get total user count
-    const totalUsers = await User.countDocuments();
+    const totalUsers = await User.countDocuments(LISTED);
 
     // Get leaderboard users
-    const users = await User.find({})
+    const users = await User.find(LISTED)
       .select('username avatar ratings.gameRating stats.gamesPlayed stats.gamesWon stats.gamesLost stats.gamesTied recentGameForm gameHistory')
       .sort({ 'ratings.gameRating': -1 })
       .skip(skip)
@@ -204,10 +207,10 @@ router.get('/rapidfire-leaderboard', async (req, res) => {
     const skip = (page - 1) * limit;
 
     // Get total user count
-    const totalUsers = await User.countDocuments();
+    const totalUsers = await User.countDocuments(LISTED);
 
     // Get leaderboard users
-    const users = await User.find({})
+    const users = await User.find(LISTED)
       .select('username avatar ratings.rapidFireRating stats.rapidFireGamesPlayed stats.rapidFireGamesWon stats.rapidFireGamesLost stats.rapidFireGamesTied recentGameForm rapidFireHistory')
       .sort({ 'ratings.rapidFireRating': -1 })
       .skip(skip)

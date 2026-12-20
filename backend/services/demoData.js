@@ -3318,6 +3318,172 @@ async function seedChat({ adminId, userIds, voterPool, log }) {
   return { chatRooms: CHAT_ROOMS_DEMO.length, chatMessages: total };
 }
 
+// ---------------------------------------------------------------------------
+// v2 COMMUNITY EXTRAS: follows, notifications, lists, favorites, notes, a report
+// Written through raw collections so this file does not depend on those models.
+// Every record carries isDemo: true; removal also sweeps anything tied to demo users/problems.
+// ---------------------------------------------------------------------------
+const V2_COLLECTIONS = ['follows', 'notifications', 'problemlists', 'problemnotes', 'reviewitems', 'studyplanenrollments', 'reports'];
+const col = (name) => mongoose.connection.collection(name);
+
+const DEMO_LISTS = [
+  { owner: 'aakash', name: 'Before my onsite', description: 'Must-revise problems for the final round. One pass every evening.', isPublic: false,
+    problems: ['Two Sum', 'Trapping Rain Water', 'Merge Intervals', 'Course Schedule', 'Edit Distance', 'Top K Frequent Elements'] },
+  { owner: 'aakash', name: 'Weekend DP grind', description: 'Dynamic programming, easiest to hardest. Do them in order.', isPublic: true,
+    problems: ['Climbing Stairs', 'Maximum Subarray', 'Coin Change', 'Edit Distance'] },
+  { owner: 'ananya_gm', name: 'Hard problems that taught me the most', description: 'Each one changed how I think about a pattern. Solve without hints first.', isPublic: true,
+    problems: ['Trapping Rain Water', 'Edit Distance', 'Course Schedule', 'Daily Temperatures', 'Product of Array Except Self'] },
+  { owner: 'priya', name: 'Sliding window, all of it', description: 'Every window problem on the platform, in the order I would teach them.', isPublic: true,
+    problems: ['Longest Substring Without Repeating Characters', 'Best Time to Buy and Sell Stock', 'Maximum Subarray'] },
+];
+
+const DEMO_NOTES = [
+  ['Two Sum', `## Key idea\nStore \`value -> index\` in a hash map while scanning. For each \`x\`, check whether \`target - x\` is already in the map.\n\n- O(n) time, O(n) space\n- Check **before** inserting, so the same element is never used twice\n\n**Mistake I made:** returning values instead of indices.`],
+  ['Trapping Rain Water', `Water at i = min(maxLeft[i], maxRight[i]) - height[i].\n\nTwo pointers version: move the side with the **smaller** max, because that side bounds the water.\n\n\`\`\`cpp\nwhile (l < r) {\n  if (h[l] < h[r]) { lmax = max(lmax, h[l]); ans += lmax - h[l]; l++; }\n  else { rmax = max(rmax, h[r]); ans += rmax - h[r]; r--; }\n}\n\`\`\``],
+  ['Edit Distance', `dp[i][j] = edits to turn a[0..i) into b[0..j).\n\n- same char: dp[i-1][j-1]\n- else 1 + min(insert dp[i][j-1], delete dp[i-1][j], replace dp[i-1][j-1])\n\nRolling array brings space down to O(min(m, n)). Re-solve this one in a week.`],
+];
+
+async function seedCommunityExtras({ userIds, problemIds, log }) {
+  const now = new Date();
+  const demoKeys = USERS.filter((u) => u.role === 'user').map((u) => u.key).filter((k) => userIds[k]);
+  const id = (k) => userIds[k];
+  const out = { follows: 0, notifications: 0, lists: 0, notes: 0, favorites: 0, reports: 0 };
+
+  // -- follows: a small, believable graph (everyone follows a few people; the strongest players are followed most)
+  const follows = col('follows');
+  await follows.deleteMany({ isDemo: true });
+  const pairs = new Set();
+  const n = demoKeys.length;
+  demoKeys.forEach((k, i) => {
+    const k2 = 3 + (i % 5);
+    for (let j = 1; j <= k2; j++) pairs.add(`${k}>${demoKeys[(i + j * 2) % n]}`);
+    if (k !== 'ananya_gm' && userIds.ananya_gm) pairs.add(`${k}>ananya_gm`);
+  });
+  ['priya', 'rahul', 'sneha', 'ananya_gm', 'vikram_cp'].forEach((k) => userIds[k] && pairs.add(`${k}>aakash`));
+  const followDocs = [...pairs].map((p, i) => {
+    const [a, b] = p.split('>');
+    return a === b ? null : { follower: id(a), following: id(b), isDemo: true, createdAt: daysAgo(2 + (i * 7) % 90), updatedAt: daysAgo(2 + (i * 7) % 90) };
+  }).filter(Boolean);
+  for (const d of followDocs) {
+    const r = await follows.updateOne({ follower: d.follower, following: d.following }, { $setOnInsert: d }, { upsert: true });
+    if (r.upsertedCount) out.follows++;
+  }
+
+  // -- lists + favorites + notes
+  const lists = col('problemlists');
+  await lists.deleteMany({ isDemo: true });
+  for (const l of DEMO_LISTS) {
+    if (!id(l.owner)) continue;
+    const probs = l.problems.map((t, i) => problemIds[t] && { problem: problemIds[t], addedAt: daysAgo(30 - i) }).filter(Boolean);
+    if (!probs.length) continue;
+    await lists.insertOne({ owner: id(l.owner), name: l.name, description: l.description, isPublic: l.isPublic, problems: probs, forkedFrom: null, isDemo: true, createdAt: daysAgo(31), updatedAt: daysAgo(3) });
+    out.lists++;
+  }
+  const favs = ['Two Sum', 'Merge Intervals', 'Course Schedule', 'Trapping Rain Water'].map((t) => problemIds[t]).filter(Boolean);
+  if (id('aakash') && favs.length) {
+    await User.updateOne({ _id: id('aakash') }, { $addToSet: { bookmarkedProblems: { $each: favs } } });
+    out.favorites = favs.length;
+  }
+  const notes = col('problemnotes');
+  for (const [title, content] of DEMO_NOTES) {
+    if (!problemIds[title] || !id('aakash')) continue;
+    await notes.updateOne(
+      { user: id('aakash'), problem: problemIds[title] },
+      { $set: { content, isDemo: true, updatedAt: daysAgo(4) }, $setOnInsert: { createdAt: daysAgo(20) } },
+      { upsert: true },
+    );
+    out.notes++;
+  }
+
+  // -- aakash_dev is 4 days into the interview crash course
+  if (id('aakash')) {
+    await col('studyplanenrollments').updateOne(
+      { user: id('aakash'), slug: 'interview-crash-course' },
+      { $setOnInsert: { user: id('aakash'), slug: 'interview-crash-course', startedAt: daysAgo(3), isDemo: true, createdAt: daysAgo(3), updatedAt: daysAgo(3) } },
+      { upsert: true },
+    );
+  }
+
+  // -- a mention comment so the mention notification points at real text
+  const aakashPost = id('aakash') && await Discussion.collection.findOne({ author: id('aakash'), isDemo: true }, { sort: { createdAt: -1 } });
+  const otherPost = id('aakash') && await Discussion.collection.findOne({ author: { $nin: [id('aakash')] }, isDemo: true, 'comments.0': { $exists: true } }, { sort: { createdAt: -1 } });
+  let mentionCommentId = null;
+  if (otherPost && id('priya')) {
+    const text = '@aakash_dev your roadmap post helped me here. The hash map trick finally clicked after reading it.';
+    const existing = (otherPost.comments || []).find((c) => c.content === text);
+    if (existing) mentionCommentId = existing._id;
+    else {
+      mentionCommentId = new mongoose.Types.ObjectId();
+      await Discussion.collection.updateOne({ _id: otherPost._id }, { $push: { comments: { _id: mentionCommentId, content: text, author: id('priya'), upvotes: [id('rahul')].filter(Boolean), downvotes: [], createdAt: daysAgo(0, -5) } } });
+    }
+  }
+
+  // -- notifications (mostly for aakash_dev, so the demo login has a lively bell)
+  const notifs = col('notifications');
+  await notifs.deleteMany({ isDemo: true });
+  const N = [];
+  const add = (doc) => N.push({ count: 1, read: false, isDemo: true, updatedAt: doc.createdAt, ...doc });
+  if (id('aakash')) {
+    const me = id('aakash');
+    if (aakashPost) {
+      const c = (aakashPost.comments || []).filter((x) => x.author && !x.author.equals(me)).slice(-1)[0];
+      if (c) {
+        const who = USERS.find((u) => userIds[u.key] && userIds[u.key].equals(c.author));
+        add({ recipient: me, actor: c.author, type: 'comment', discussion: aakashPost._id, commentId: c._id, message: `${who ? who.username : 'Someone'} commented on your post "${aakashPost.title}"`, link: `/top/${aakashPost._id}#comment-${c._id}`, createdAt: daysAgo(0, -2) });
+      }
+      const ups = (aakashPost.upvotes || []).filter((u) => !u.equals(me));
+      if (ups.length) {
+        const who = USERS.find((u) => userIds[u.key] && userIds[u.key].equals(ups[0]));
+        add({ recipient: me, actor: ups[0], actors: ups, type: 'upvote', discussion: aakashPost._id, commentId: null, count: ups.length, message: `${who ? who.username : 'Someone'}${ups.length > 1 ? ` and ${ups.length - 1} others` : ''} upvoted your post "${aakashPost.title}"`, link: `/top/${aakashPost._id}`, createdAt: daysAgo(0, -7) });
+      }
+    }
+    if (otherPost && mentionCommentId) add({ recipient: me, actor: id('priya'), type: 'mention', discussion: otherPost._id, commentId: mentionCommentId, message: `priya_codes mentioned you in "${otherPost.title}"`, link: `/top/${otherPost._id}#comment-${mentionCommentId}`, createdAt: daysAgo(0, -5) });
+    ['ananya_gm', 'vikram_cp', 'rahul', 'sneha'].filter((k) => id(k)).forEach((k, i) => {
+      const u = USERS.find((x) => x.key === k);
+      add({ recipient: me, actor: id(k), type: 'follow', message: `${u.username} started following you`, link: `/profile/${u.username}`, read: i > 1, createdAt: daysAgo(1 + i * 3) });
+    });
+    const meDoc = await User.findById(me).select('contestHistory').lean();
+    const lastContest = (meDoc?.contestHistory || []).slice().sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+    if (lastContest) {
+      const delta = lastContest.ratingChange || 0;
+      add({ recipient: me, type: 'contest', contest: lastContest.contest, message: `Contest results are out: rank #${lastContest.rank}, rating ${delta >= 0 ? '+' : ''}${delta}`, link: '/contest', read: true, createdAt: new Date(new Date(lastContest.date).getTime() + 3 * 3600 * 1000) });
+    }
+    add({ recipient: me, type: 'system', message: 'New: study plans, lists, a review queue and a following feed. Take a look!', link: '/study-plans', createdAt: daysAgo(0, -1) });
+  }
+  if (N.length) { await notifs.insertMany(N); out.notifications = N.length; }
+
+  // -- one open report so the admin moderation queue has something to review
+  const reports = col('reports');
+  await reports.deleteMany({ isDemo: true });
+  const general = await Discussion.collection.findOne({ isDemo: true, problem: { $exists: false }, 'comments.1': { $exists: true } }, { sort: { createdAt: 1 } });
+  if (general && id('rahul')) {
+    const target = general.comments.find((c) => c.author && !c.author.equals(id('rahul')));
+    if (target) {
+      await reports.insertOne({ reporter: id('rahul'), targetType: 'comment', discussion: general._id, commentId: target._id, targetUser: target.author, reason: 'off-topic', details: 'This reply is about a different problem than the thread. Maybe move it?', status: 'open', isDemo: true, createdAt: daysAgo(0, -3), updatedAt: daysAgo(0, -3) });
+      out.reports = 1;
+    }
+  }
+  log(`   v2 extras: ${JSON.stringify(out)}`);
+  return out;
+}
+
+async function removeCommunityExtras(demoUserIds, demoProblemIds) {
+  const r = {};
+  const u = { $in: demoUserIds };
+  const p = { $in: demoProblemIds };
+  const demoDiscussionIds = (await Discussion.collection.find({ isDemo: true }, { projection: { _id: 1 } }).toArray()).map((d) => d._id);
+  r.follows = (await col('follows').deleteMany({ $or: [{ isDemo: true }, { follower: u }, { following: u }] })).deletedCount;
+  r.notifications = (await col('notifications').deleteMany({ $or: [{ isDemo: true }, { recipient: u }, { actor: u }, { discussion: { $in: demoDiscussionIds } }, { problem: p }] })).deletedCount;
+  r.problemLists = (await col('problemlists').deleteMany({ $or: [{ isDemo: true }, { owner: u }] })).deletedCount;
+  await col('problemlists').updateMany({ 'problems.problem': p }, { $pull: { problems: { problem: p } } }); // real users' lists keep their real problems
+  r.problemNotes = (await col('problemnotes').deleteMany({ $or: [{ isDemo: true }, { user: u }, { problem: p }] })).deletedCount;
+  r.reviewItems = (await col('reviewitems').deleteMany({ $or: [{ user: u }, { problem: p }] })).deletedCount;
+  r.studyPlanEnrollments = (await col('studyplanenrollments').deleteMany({ $or: [{ isDemo: true }, { user: u }] })).deletedCount;
+  r.reports = (await col('reports').deleteMany({ $or: [{ isDemo: true }, { reporter: u }, { targetUser: u }, { discussion: { $in: demoDiscussionIds } }] })).deletedCount;
+  await User.updateMany({ bookmarkedProblems: p }, { $pull: { bookmarkedProblems: p } });
+  return r;
+}
+
 export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, log = console.log } = {}) {
   if (!includeDemoAdmin && !ownerId) throw new Error('ownerId is required when includeDemoAdmin is false');
   const t0 = Date.now();
@@ -3596,6 +3762,9 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
   // ---- chat rooms + history
   const chat = await seedChat({ adminId, userIds, voterPool, log });
 
+  // ---- v2 community extras (follows, notifications, lists, notes, favorites, a report)
+  const extras = await seedCommunityExtras({ userIds, problemIds, log });
+
   // ---- redeem store
   for (const it of REDEEM_DEMO) {
     await RedeemItem.collection.updateOne(
@@ -3619,6 +3788,7 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
       mcqQuestions: mcq.length, chatRooms: chat.chatRooms, chatMessages: chat.chatMessages,
       games: gameDocs.length, rapidFireGames: rfDocs.length, redeemItems: REDEEM_DEMO.length,
       submissions: Object.values(world.perUser).reduce((a, w) => a + w.submissions.length, 0),
+      follows: extras.follows, notifications: extras.notifications, problemLists: extras.lists, notes: extras.notes,
     },
   };
 }
@@ -3650,6 +3820,7 @@ export async function removeDemoData({ log = () => {} } = {}) {
   r.chatMessages = (await Message.collection.deleteMany({ $or: [{ room: { $in: goneRooms } }, { room: { $in: demoRoomIds }, isDemo: true }] })).deletedCount;
   r.chatRooms = (await ChatRoom.deleteMany({ _id: { $in: goneRooms } })).deletedCount;
   r.mcqQuestions = (await MCQQuestion.deleteMany({ isDemo: true })).deletedCount;
+  Object.assign(r, await removeCommunityExtras(demoUserIds, demoProblemIds));
   r.problems = (await Problem.deleteMany({ _id: { $in: demoProblemIds } })).deletedCount;
   r.users = (await User.deleteMany({ email: DEMO_EMAIL_RE })).deletedCount; // ONLY the demo email domain
   clearInsightCache(demoProblemIds);

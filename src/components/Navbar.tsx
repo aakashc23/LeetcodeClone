@@ -15,9 +15,26 @@ import {
   Coins,
   Flame,
   ChevronDown,
-  Search
+  Search,
+  Rss,
+  ListChecks,
+  GraduationCap,
+  RotateCcw,
+  Settings as SettingsIcon,
+  Bell
 } from 'lucide-react';
 import { OPEN_PALETTE_EVENT } from './ux/GlobalUX';
+import NotificationBell from './social/NotificationBell';
+
+/** Personal pages shown in the account menu (desktop) and the drawer (mobile). */
+const ACCOUNT_LINKS = [
+  { to: '/feed', label: 'Following feed', icon: Rss },
+  { to: '/lists', label: 'My lists', icon: ListChecks },
+  { to: '/study-plans', label: 'Study plans', icon: GraduationCap },
+  { to: '/review', label: 'Review queue', icon: RotateCcw },
+  { to: '/notifications', label: 'Notifications', icon: Bell },
+  { to: '/settings', label: 'Settings', icon: SettingsIcon },
+];
 
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '');
 const openPalette = () => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT));
@@ -166,6 +183,7 @@ const Navbar: React.FC = () => {
                 <span className="text-sm font-medium">{user.stats?.currentStreak || 0}</span>
               </div>
             )}
+            {user && <NotificationBell />}
             {/* Theme Toggle */}
             <button
               onClick={toggleTheme}
@@ -244,7 +262,7 @@ const Navbar: React.FC = () => {
                   </button>
                   
                   {isProfileOpen && (
-                    <div role="menu" className={`absolute right-0 mt-2 w-48 rounded-lg shadow-lg border py-1 ${
+                    <div role="menu" className={`absolute right-0 mt-2 w-56 rounded-lg shadow-lg border py-1 ${
                       isDark
                         ? 'bg-ink-800 border-yellow-400/20'
                         : 'bg-white border-gray-200'
@@ -276,6 +294,22 @@ const Navbar: React.FC = () => {
                         <User className="h-4 w-4 mr-3" />
                         Profile
                       </Link>
+                      {ACCOUNT_LINKS.map(({ to, label, icon: Icon }) => (
+                        <Link
+                          key={to}
+                          to={to}
+                          role="menuitem"
+                          className={`flex items-center px-4 py-2 text-sm transition-colors ${
+                            isDark
+                              ? 'text-gray-300 hover:bg-gray-700'
+                              : 'text-gray-700 hover:bg-gray-50'
+                          }`}
+                          onClick={() => setIsProfileOpen(false)}
+                        >
+                          <Icon className="h-4 w-4 mr-3" aria-hidden="true" />
+                          {label}
+                        </Link>
+                      ))}
                       
                       <hr className={`my-1 ${isDark ? 'border-gray-700' : 'border-gray-200'}`} />
                       
@@ -324,6 +358,7 @@ const Navbar: React.FC = () => {
           >
             <Search className="h-5 w-5" aria-hidden="true" />
           </button>
+          {user && <NotificationBell />}
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -454,6 +489,21 @@ const Navbar: React.FC = () => {
                     <User className="h-4 w-4 mr-3" />
                     Profile
                   </Link>
+                  {ACCOUNT_LINKS.map(({ to, label, icon: Icon }) => (
+                    <Link
+                      key={to}
+                      to={to}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className={`flex items-center px-4 py-3 rounded-lg text-sm font-medium transition-colors duration-200 ${
+                        isDark
+                          ? 'text-gray-300 hover:text-white hover:bg-gray-800'
+                          : 'text-gray-700 hover:text-gray-900 hover:bg-gray-50'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 mr-3" aria-hidden="true" />
+                      {label}
+                    </Link>
+                  ))}
                   
                   <button
                     onClick={handleLogout}
