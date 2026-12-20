@@ -2,6 +2,7 @@
 // Used by backend/seed.js (CLI) and routes/demoData.js (Admin Dashboard button).
 // No DB connection handling, process.exit or top-level await here: the caller owns the connection.
 import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
 import Problem from '../models/Problem.js';
 import Discussion from '../models/Discussion.js';
@@ -25,6 +26,16 @@ import { USERS_MORE, GEN_MORE, GENERAL_EXTRA, CHAT_MORE, LISTS_MORE } from './de
 export { DEMO_DOMAIN, ADMIN_PASSWORD, USER_PASSWORD };
 
 const DAY = 24 * 60 * 60 * 1000;
+
+// Run fn over items with at most `limit` calls in flight. On a hosted database each query costs a
+// network round trip, so the seed overlaps independent writes instead of awaiting them one by one.
+async function pmap(items, limit, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  const worker = async () => { while (next < items.length) { const i = next++; out[i] = await fn(items[i], i); } };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
+}
 const daysAgo = (d, extraHours = 0) => new Date(Date.now() - d * DAY + extraHours * 3600 * 1000);
 
 // ---------------------------------------------------------------------------
@@ -3260,7 +3271,7 @@ const AVATAR_THEMES = ['monokai', 'github', 'dracula', 'monokai'];
 
 async function seedMcq(adminId, log) {
   let q = 0;
-  for (const [domain, difficulty, question, opts, correct, explanation] of MCQ_DEMO) {
+  await pmap(MCQ_DEMO, 8, async ([domain, difficulty, question, opts, correct, explanation]) => {
     await MCQQuestion.findOneAndUpdate(
       { question, isDemo: true },
       {
@@ -3274,7 +3285,7 @@ async function seedMcq(adminId, log) {
       { upsert: true, new: true, setDefaultsOnInsert: true },
     );
     q += 1;
-  }
+  });
   log(`   ${q} Rapid Fire MCQ questions upserted`);
   const docs = await MCQQuestion.find({ isDemo: true }).select('_id domain options').lean();
   return docs.map((d) => ({ _id: d._id, domain: d.domain, correct: Math.max(0, d.options.findIndex((o) => o.isCorrect)) }));
@@ -3366,9 +3377,9 @@ async function seedCommunityExtras({ userIds, problemIds, log }) {
     const [a, b] = p.split('>');
     return a === b ? null : { follower: id(a), following: id(b), isDemo: true, createdAt: daysAgo(2 + (i * 7) % 90), updatedAt: daysAgo(2 + (i * 7) % 90) };
   }).filter(Boolean);
-  for (const d of followDocs) {
-    const r = await follows.updateOne({ follower: d.follower, following: d.following }, { $setOnInsert: d }, { upsert: true });
-    if (r.upsertedCount) out.follows++;
+  if (followDocs.length) {
+    const r = await follows.bulkWrite(followDocs.map((d) => ({ updateOne: { filter: { follower: d.follower, following: d.following }, update: { $setOnInsert: d }, upsert: true } })), { ordered: false });
+    out.follows += r.upsertedCount;
   }
 
   // -- lists + favorites + notes
@@ -3494,9 +3505,10 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
   const userIds = {};
   const docs = {};
   const isNewUser = {};
+  const existingUsers = new Map((await User.find({ email: { $in: USERS.map((u) => u.email) } })).map((d) => [d.email, d]));
   for (const u of USERS) {
     if (u.key === 'admin' && !includeDemoAdmin) continue; // never create/modify the demo admin on the web path
-    let doc = await User.findOne({ email: u.email });
+    let doc = existingUsers.get(u.email) || null;
     isNewUser[u.key] = !doc;
     if (!doc) doc = new User({ email: u.email });
     docs[u.key] = doc;
@@ -3510,12 +3522,13 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
   const problemIds = {};
   const problemsOut = [];
   const probs = {};
-  for (const p of PROBLEMS) {
+  const existingProblems = new Map((await Problem.find({ serialNumber: { $in: PROBLEMS.map((p) => p.serialNumber) } })).map((d) => [d.serialNumber, d]));
+  const savedProblems = await pmap(PROBLEMS, 8, async (p) => {
     const data = buildProblemDoc(p, adminId);
-    let doc = await Problem.findOne({ serialNumber: p.serialNumber });
+    let doc = existingProblems.get(p.serialNumber) || null;
     if (doc && doc.title !== p.title) {
       log(`   skipped "${p.title}": serialNumber ${p.serialNumber} belongs to a non-demo problem`);
-      continue;
+      return null;
     }
     const isNew = !doc;
     if (!doc) doc = new Problem();
@@ -3525,10 +3538,15 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
     // The problem list defaults to newest-first. Back-date the demo set so that it reads in
     // serial order (#9001 Two Sum first) and anything an admin adds later still lands on top.
     await Problem.collection.updateOne({ _id: doc._id }, { $set: { createdAt: new Date(Date.now() - 120 * 86400000 - (p.serialNumber - 9001) * 3600000) } });
+    if (isNew) log(`   problem created: #${p.serialNumber} ${p.title}`);
+    return { p, doc };
+  });
+  for (const r of savedProblems) {
+    if (!r) continue;
+    const { p, doc } = r;
     problemIds[p.title] = doc._id;
     probs[p.title] = { id: doc._id, difficulty: p.difficulty, tags: p.tags, serial: p.serialNumber };
     problemsOut.push({ id: String(doc._id), title: p.title, difficulty: p.difficulty });
-    if (isNew) log(`   problem created: #${p.serialNumber} ${p.title}`);
   }
   log(`   ${problemsOut.length} problems upserted`);
 
@@ -3548,15 +3566,18 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
   const world = buildWorld({ users: genUsers, probs, contestIds, mcq });
 
   // ---- save users
+  // a real person may already own a demo username: keep the demo email, pick a unique demo username
+  const takenNames = new Set((await User.find({ username: { $in: USERS.map((u) => u.username) }, email: { $nin: USERS.map((u) => u.email) } }).select('username').lean()).map((x) => x.username));
+  // bcrypt is slow on a small server: hash each distinct demo password once and write the hashes
+  // directly after the saves (the model's pre-save hook would hash an assigned value again)
+  const pwHash = new Map();
+  for (const u of USERS) if (!pwHash.has(u.password)) pwHash.set(u.password, await bcrypt.hash(u.password, 10));
   const saveUser = async (u) => {
     const doc = docs[u.key];
-    // a real person may already own the username: keep the demo email, pick a unique demo username
-    let username = u.username;
-    const clash = await User.findOne({ username, email: { $ne: u.email } }).select('_id');
-    if (clash) username = `${u.username.slice(0, 14)}_demo`;
+    const username = takenNames.has(u.username) ? `${u.username.slice(0, 14)}_demo` : u.username;
     doc.username = username;
     doc.role = u.role === 'admin' ? 'admin' : 'user';
-    doc.password = u.password; // hashed by the model's pre-save hook (never pre-hash here)
+    if (!doc.password) doc.password = pwHash.get(u.password); // satisfies validation; replaced with the same hash below
     doc.profile = u.profile;
     doc.coins = u.coins;
     doc.isVerified = true;
@@ -3587,9 +3608,8 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
     await doc.save();
     return { username: doc.username, email: doc.email, role: doc.role };
   };
-  const usersOut = [];
   const todo = USERS.filter((u) => docs[u.key]);
-  for (let i = 0; i < todo.length; i += 6) usersOut.push(...(await Promise.all(todo.slice(i, i + 6).map(saveUser))));
+  const usersOut = await pmap(todo, 10, saveUser);
   log(`   ${usersOut.length} demo users upserted (${Object.values(isNewUser).filter(Boolean).length} new)`);
   // "Joined <month>" on profiles: date each demo account a little before its first recorded activity
   // (raw collection write: Mongoose timestamps would otherwise pin createdAt to the first seed run).
@@ -3597,7 +3617,7 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
     const w = world.perUser[u.key];
     const dates = w ? [...w.submissions, ...w.contestHistory, ...w.gameHistory, ...w.rapidFireHistory].map((x) => +new Date(x.date)).filter(Boolean) : [];
     const first = dates.length ? Math.min(...dates) : Date.now() - 200 * DAY;
-    return { updateOne: { filter: { _id: userIds[u.key] }, update: { $set: { createdAt: new Date(first - (3 + hash32(u.key) % 25) * DAY) } } } };
+    return { updateOne: { filter: { _id: userIds[u.key] }, update: { $set: { password: pwHash.get(u.password), createdAt: new Date(first - (3 + hash32(u.key) % 25) * DAY) } } } };
   }));
 
   // keep the problems' solvedBy list consistent with the generated solves
@@ -3610,6 +3630,7 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
   let seed = 0;
   const approachSpec = (t) => APPROACHES[t] || APPROACHES_MORE[t] || APPROACHES_EXTRA[t];
   const approachList = PROBLEMS.filter((p) => approachSpec(p.title) && problemIds[p.title]);
+  const discussionDocs = [];
   for (let idx = 0; idx < approachList.length; idx++) {
     const p = approachList[idx];
     const spec = approachSpec(p.title);
@@ -3618,7 +3639,7 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
     const comments = spec.age
       ? buildComments(spec.comments.map(([k, t, u, d, off]) => [k, t, u, d, Math.max(age - off, 0.3)]), userIds, seed, voterPool)
       : buildComments(spec.comments, userIds, seed, voterPool);
-    await upsertDiscussion({
+    discussionDocs.push({
       title: approachTitle(p.title),
       content: spec.intro,
       author: adminId,
@@ -3633,12 +3654,11 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
     });
     linked++;
   }
-  log(`   ${linked} "Approaches & Insights" discussions upserted`);
 
   for (const g of GENERAL_ALL) {
     seed += 2;
     const author = userIds[g.author];
-    await upsertDiscussion({
+    discussionDocs.push({
       title: g.title, content: g.content, author, tags: g.tags,
       upvotes: pickVoters(voterPool, g.up, seed, [author]),
       downvotes: pickVoters(voterPool.filter((id) => !id.equals(author)).reverse(), g.down, seed + 1, [author]),
@@ -3646,10 +3666,11 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
       isPinned: !!g.pinned, isLocked: false, createdAt: daysAgo(g.days),
     });
   }
-  log(`   ${GENERAL_ALL.length} general discussions upserted`);
+  await pmap(discussionDocs, 8, upsertDiscussion);
+  log(`   ${linked} "Approaches & Insights" and ${GENERAL_ALL.length} general discussions upserted`);
 
   // ---- announcements (matched by fixed title so CLI- and web-seeded copies never duplicate)
-  for (const a of ANNOUNCEMENTS_DEMO) {
+  await pmap(ANNOUNCEMENTS_DEMO, 6, async (a) => {
     const created = daysAgo(a.ageDays);
     const doc = {
       title: a.title, content: a.content, type: a.type, priority: a.priority, pinned: a.pinned, tags: a.tags,
@@ -3662,7 +3683,7 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
       { $set: { ...doc, updatedAt: created }, $setOnInsert: { createdAt: created, __v: 0 } },
       { upsert: true },
     );
-  }
+  });
   log(`   ${ANNOUNCEMENTS_DEMO.length} announcements upserted`);
 
   // ---- contests
@@ -3717,11 +3738,11 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
   }
   const demoIdSet = new Set(Object.values(problemIds).map(String));
   let potdHistory = 0;
-  for (const h of world.potdDays) {
+  await pmap(world.potdDays, 7, async (h) => {
     const ex = await ProblemOfTheDay.findOne({ date: h.date });
     if (!ex) { await ProblemOfTheDay.create({ problem: problemIds[h.title], date: h.date, isActive: true, solvedCount: h.solvedCount }); potdHistory++; }
     else if (demoIdSet.has(String(ex.problem))) { ex.problem = problemIds[h.title]; ex.solvedCount = h.solvedCount; await ex.save(); potdHistory++; }
-  }
+  });
   log(`   ${potdHistory} past problem-of-the-day entries ensured`);
 
   // ---- finished 1v1 games and rapid fire games (raw collections: flagged isDemo)
@@ -3781,13 +3802,11 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
   const extras = await seedCommunityExtras({ userIds, problemIds, log });
 
   // ---- redeem store
-  for (const it of REDEEM_DEMO) {
-    await RedeemItem.collection.updateOne(
-      { name: it.name, isDemo: true },
-      { $set: { ...it, inStock: true, isDemo: true }, $setOnInsert: { createdAt: daysAgo(40), __v: 0 } },
-      { upsert: true },
-    );
-  }
+  if (REDEEM_DEMO.length) await RedeemItem.collection.bulkWrite(REDEEM_DEMO.map((it) => ({ updateOne: {
+    filter: { name: it.name, isDemo: true },
+    update: { $set: { ...it, inStock: true, isDemo: true }, $setOnInsert: { createdAt: daysAgo(40), __v: 0 } },
+    upsert: true,
+  } })), { ordered: false });
   log(`   ${REDEEM_DEMO.length} redeem store items upserted`);
 
   clearInsightCache(Object.values(problemIds));
