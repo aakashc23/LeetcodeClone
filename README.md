@@ -177,7 +177,9 @@ For questions, suggestions, or support, please open an issue in the GitHub repos
 
 ## 🧪 Demo data
 
-Populate a local database with demo users, 8 problems (with code templates, hidden tests and editorials), "Approaches & Insights" discussions for the Community Insights feature, announcements, contests and a Problem of the Day:
+**Easiest way on a deployed site:** sign in as an admin and open the Admin Dashboard, Overview tab, **Demo data** card. "Load demo data" seeds everything through the running server and shows the demo logins and problem links; "Remove demo data" deletes only the demo records again. This web path does **not** create the `demo_admin` account: demo problems, announcements, contests and discussion threads are owned by the admin who clicked the button. Demo accounts use the public password `Demo@123`, so remove the demo data after testing.
+
+From the command line you can also populate a database with demo users, 8 problems (with code templates, hidden tests and editorials), "Approaches & Insights" discussions for the Community Insights feature, announcements, contests and a Problem of the Day:
 
 ```bash
 cd backend
