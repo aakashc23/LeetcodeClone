@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Sparkles, Swords, MessagesSquare, Zap, Video, Trophy, ArrowRight, Quote, Rocket, Lightbulb, Code2, Users, Mic,
+  Sparkles, Swords, MessagesSquare, Zap, Video, Trophy, ArrowRight, Quote, Rocket, Lightbulb, Code2, Users, Mic, ArrowUp,
 } from 'lucide-react';
+import { plainExcerpt } from '../discuss/plain';
+import { timeAgo } from '../discuss/shared';
 import { API_URL } from '../../config/api';
 import { Skeleton } from './Skeleton';
 
@@ -219,38 +221,76 @@ export const FeatureBento: React.FC = () => (
 );
 
 /* ---------------------------------------------------------------- */
-/* Testimonials (clearly fictional)                                  */
+/* From the community: real, live posts from Discuss                 */
 /* ---------------------------------------------------------------- */
-const quotes = [
-  { name: 'Priya Sharma', role: 'SDE intern (sample)', text: 'The hints nudge me just enough. I stopped peeking at editorials and my contest rating finally moved.' },
-  { name: 'Marcus Lee', role: 'Backend engineer (sample)', text: '1v1 battles are addictive. Ten minutes a day kept my problem-solving sharp between sprints.' },
-  { name: 'Ana Gomez', role: 'CS student (sample)', text: 'Mock interviews plus community write-ups gave me the structure I was missing for placements.' },
-];
+interface PulsePost {
+  _id: string; title: string; excerpt?: string; content?: string; isPinned?: boolean;
+  score?: number; commentCount?: number; createdAt: string; tags?: string[];
+  author?: { username?: string } | null;
+}
 
-export const Testimonials: React.FC = () => (
-  <section aria-labelledby="testimonials-heading" className="mb-20 sm:mb-28">
-    <Reveal>
-      <SectionHeading eyebrow="Loved by learners" title={<span id="testimonials-heading">What coders say</span>} sub="Illustrative placeholder reviews from fictional users." />
-    </Reveal>
-    <div className="grid gap-4 sm:gap-5 md:grid-cols-3">
-      {quotes.map((q, i) => (
-        <Reveal key={q.name} delay={i * 90}>
-          <figure className="relative h-full rounded-3xl border border-gray-200 dark:border-white/10 bg-white dark:bg-ink-900/60 p-6 sm:p-7">
-            <Quote className="h-6 w-6 text-yellow-500/70" aria-hidden="true" />
-            <blockquote className="mt-4 text-[15px] leading-relaxed text-gray-700 dark:text-gray-300">&ldquo;{q.text}&rdquo;</blockquote>
-            <figcaption className="mt-6 flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-yellow-300 to-yellow-600 text-sm font-bold text-black" aria-hidden="true">{q.name.split(' ').map((p) => p[0]).join('')}</span>
-              <span>
-                <span className="block text-sm font-semibold text-gray-900 dark:text-white">{q.name}</span>
-                <span className="block text-xs text-gray-500">{q.role}</span>
-              </span>
-            </figcaption>
-          </figure>
-        </Reveal>
-      ))}
-    </div>
-  </section>
-);
+export const CommunityPulse: React.FC = () => {
+  const [posts, setPosts] = useState<PulsePost[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch(`${API_URL}/discussion?sort=hot&limit=10`)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d) => {
+        if (!alive) return;
+        const list: PulsePost[] = (d.discussions || []).filter((x: PulsePost) => !x.isPinned && x.author?.username).slice(0, 3);
+        setPosts(list);
+      })
+      .catch(() => alive && setPosts([]));
+    return () => { alive = false; };
+  }, []);
+
+  // Nothing to show (empty or unreachable database): leave the section out rather than show filler.
+  if (posts && posts.length === 0) return null;
+
+  return (
+    <section aria-labelledby="pulse-heading" className="mb-20 sm:mb-28">
+      <Reveal>
+        <SectionHeading eyebrow="From the community" title={<span id="pulse-heading">What coders are talking about</span>} sub="Live from Discuss: approaches, interview experiences and questions from people practising here." />
+      </Reveal>
+      <div className="grid gap-4 sm:gap-5 md:grid-cols-3">
+        {(posts || [null, null, null]).map((p, i) => (
+          <Reveal key={p?._id || i} delay={i * 90}>
+            {p ? (
+              <Link
+                to={`/top/${p._id}`}
+                className="group relative flex h-full flex-col rounded-3xl border border-gray-200 bg-white p-6 transition-colors hover:border-yellow-500/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-500 dark:border-white/10 dark:bg-ink-900/60 sm:p-7"
+              >
+                <Quote className="h-6 w-6 text-yellow-500/70" aria-hidden="true" />
+                <h3 className="mt-4 line-clamp-2 text-base font-bold text-gray-900 group-hover:text-yellow-700 dark:text-white dark:group-hover:text-yellow-300">{p.title}</h3>
+                <p className="mt-2 line-clamp-3 flex-1 text-[15px] leading-relaxed text-gray-600 dark:text-gray-300">{plainExcerpt(p.excerpt || p.content || '', 180)}</p>
+                <div className="mt-6 flex items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-yellow-300 to-yellow-600 text-sm font-bold text-black" aria-hidden="true">
+                    {(p.author?.username || '?').charAt(0).toUpperCase()}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-gray-900 dark:text-white">{p.author?.username}</span>
+                    <span className="block text-xs text-gray-500">{timeAgo(p.createdAt)}</span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-3 text-xs font-semibold text-gray-500 dark:text-gray-400">
+                    <span className="inline-flex items-center gap-1" aria-label={`${p.score || 0} votes`}><ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />{p.score || 0}</span>
+                    <span className="inline-flex items-center gap-1" aria-label={`${p.commentCount || 0} comments`}><MessagesSquare className="h-3.5 w-3.5" aria-hidden="true" />{p.commentCount || 0}</span>
+                  </span>
+                </div>
+              </Link>
+            ) : (
+              <div className="h-56 rounded-3xl border border-gray-200 p-6 dark:border-white/10"><Skeleton className="h-full w-full rounded-2xl" /></div>
+            )}
+          </Reveal>
+        ))}
+      </div>
+      <div className="mt-6 text-center">
+        <Link to="/top" className="inline-flex items-center gap-1.5 text-sm font-semibold text-yellow-700 hover:underline dark:text-yellow-300">
+          Browse all discussions <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
+    </section>
+  );
+};
 
 /* ---------------------------------------------------------------- */
 /* Final call to action                                              */

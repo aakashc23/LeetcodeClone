@@ -1314,14 +1314,14 @@ const Chat: React.FC = () => {
                       {/* Avatar */}
                       {message.sender.profile?.avatar && !message.sender.profile.avatar.startsWith('default:') ? (
                         <img
-                          src={message.sender.profile.avatar || "https://thumbs.dreamstime.com/b/default-avatar-profile-icon-vector-social-media-user-photo-183042379.jpg"}
+                          src={message.sender.profile.avatar || "/default-avatar.svg"}
                           alt={message.sender.username}
                           className="w-10 h-10 rounded-full object-cover border-2 border-gold-500 shadow-lg"
-                          onError={e => { e.currentTarget.src = "https://thumbs.dreamstime.com/b/default-avatar-profile-icon-vector-social-media-user-photo-183042379.jpg"; }}
+                          onError={e => { e.currentTarget.src = "/default-avatar.svg"; }}
                         />
                       ) : (
                         <img
-                          src="https://thumbs.dreamstime.com/b/default-avatar-profile-icon-vector-social-media-user-photo-183042379.jpg"
+                          src="/default-avatar.svg"
                           alt={message.sender.username}
                           className="w-10 h-10 rounded-full object-cover border-2 border-gold-500 shadow-lg"
                         />
@@ -1498,14 +1498,14 @@ const Chat: React.FC = () => {
                 {/* Avatar */}
                 {message.sender.profile?.avatar && !message.sender.profile.avatar.startsWith('default:') ? (
                   <img
-                    src={message.sender.profile.avatar || "https://thumbs.dreamstime.com/b/default-avatar-profile-icon-vector-social-media-user-photo-183042379.jpg"}
+                    src={message.sender.profile.avatar || "/default-avatar.svg"}
                     alt={message.sender.username}
                     className="w-10 h-10 rounded-full object-cover border-2 border-gold-500 shadow-lg"
-                    onError={e => { e.currentTarget.src = "https://thumbs.dreamstime.com/b/default-avatar-profile-icon-vector-social-media-user-photo-183042379.jpg"; }}
+                    onError={e => { e.currentTarget.src = "/default-avatar.svg"; }}
                   />
                 ) : (
                   <img
-                    src="https://thumbs.dreamstime.com/b/default-avatar-profile-icon-vector-social-media-user-photo-183042379.jpg"
+                    src="/default-avatar.svg"
                     alt={message.sender.username}
                     className="w-10 h-10 rounded-full object-cover border-2 border-gold-500 shadow-lg"
                   />

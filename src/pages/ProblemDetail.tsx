@@ -1134,7 +1134,6 @@ const ProblemDetail: React.FC = () => {
     setConsoleMode("examples")
 
     try {
-      console.log("🔑 Submitting solution with token:", token.substring(0, 20) + "...")
       const response = await axios.post(
         `${API_URL}/problems/${id}/submit`,
         {
