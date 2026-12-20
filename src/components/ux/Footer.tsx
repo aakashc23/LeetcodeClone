@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Code, Github, Linkedin, Mail } from 'lucide-react';
+import { Code, Github, Linkedin } from 'lucide-react';
 import { footerHidden } from './routeMeta';
 
 const product = [
@@ -61,10 +61,8 @@ const Footer: React.FC = () => {
             </p>
             <div className="mt-5 flex items-center gap-2">
               {[
-                { href: 'https://github.com/', label: 'GitHub', icon: <Github className="h-4 w-4" /> },
-                { href: 'https://www.linkedin.com/', label: 'LinkedIn', icon: <Linkedin className="h-4 w-4" /> },
-                { href: 'https://x.com/', label: 'X (Twitter)', icon: <span className="text-[13px] font-bold leading-none">X</span> },
-                { href: 'mailto:hello@codethrone.dev', label: 'Email', icon: <Mail className="h-4 w-4" /> },
+                { href: 'https://github.com/aakashc23', label: 'GitHub', icon: <Github className="h-4 w-4" /> },
+                { href: 'https://www.linkedin.com/in/aakashchaurasia23ac/', label: 'LinkedIn', icon: <Linkedin className="h-4 w-4" /> },
               ].map((s) => (
                 <a
                   key={s.label}

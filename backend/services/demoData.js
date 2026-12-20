@@ -15,10 +15,15 @@ import Message from '../models/Message.js';
 import Game from '../models/Game.js';
 import RapidFireGame from '../models/RapidFireGame.js';
 import { RedeemItem } from '../models/Redeem.js';
+import {
+  DEMO_DOMAIN, ADMIN_PASSWORD, USER_PASSWORD, mkUser, P,
+  cppT, pyT, javaT, cT, C_INC, CPP_ARR, PY_ARR, JAVA_ARR, C_ARR,
+} from './demoTemplates.js';
+import { PROBLEMS_EXTRA, APPROACHES_EXTRA, PROBLEM_IDEAS_EXTRA } from './demoProblemsMore.js';
+import { USERS_MORE, GEN_MORE, GENERAL_EXTRA, CHAT_MORE, LISTS_MORE } from './demoCommunityMore.js';
 
-export const DEMO_DOMAIN = '@demo.codethrone.dev';
-export const ADMIN_PASSWORD = 'Admin@123';
-export const USER_PASSWORD = 'Demo@123';
+export { DEMO_DOMAIN, ADMIN_PASSWORD, USER_PASSWORD };
+
 const DAY = 24 * 60 * 60 * 1000;
 const daysAgo = (d, extraHours = 0) => new Date(Date.now() - d * DAY + extraHours * 3600 * 1000);
 
@@ -61,14 +66,6 @@ const BASE_USERS = [
 // ---------------------------------------------------------------------------
 // EXTRA DEMO USERS (19 more). Key == username. Fake social links on purpose.
 // ---------------------------------------------------------------------------
-const mkUser = (username, first, last, p, ratings, coins) => ({
-  key: username, username, email: `${username}${DEMO_DOMAIN}`, password: USER_PASSWORD, role: 'user',
-  profile: {
-    firstName: first, lastName: last, ...p,
-    github: `https://github.com/demo-${username}`, linkedIn: `https://linkedin.com/in/demo-${username}`,
-  },
-  ratings, coins,
-});
 
 const EXTRA_USERS = [
   mkUser('ananya_gm', 'Ananya', 'Krishnan', { college: 'IISc Bangalore', branch: 'CSA', graduationYear: 2023, bio: 'Grandmaster-level problem setter. Software engineer working on search infrastructure. I love DP and elegant proofs.', location: 'Bengaluru, India' },
@@ -145,14 +142,14 @@ const GEN = {
   meera_nair:  { skill: 0.25, act: 0.55, since: 35, langs: ['python'], contests: 1, games: 1, rf: 2, streak: 9 },
 };
 
-export const USERS = [...BASE_USERS, ...EXTRA_USERS];
+export const USERS = [...BASE_USERS, ...EXTRA_USERS, ...USERS_MORE];
+Object.assign(GEN, GEN_MORE);
 
 // ---------------------------------------------------------------------------
 // PROBLEMS  (programs read stdin and print to stdout - this is what /run and
 // /submit send to Judge0: the complete source code + testCase.input as stdin)
 // Each template uses %%BODY%% where the user's function body goes.
 // ---------------------------------------------------------------------------
-const P = (o) => o; // readability
 
 const BASE_PROBLEMS = [
   // ------------------------------------------------------------------ 1
@@ -298,7 +295,7 @@ int main() {
   // ------------------------------------------------------------------ 2
   P({
     serialNumber: 9002, title: 'Valid Parentheses', difficulty: 'Easy',
-    tags: ['String', 'Stack'], companies: ['Amazon', 'Facebook', 'Bloomberg', 'Microsoft'],
+    tags: ['String', 'Stack'], companies: ['Amazon', 'Meta', 'Bloomberg', 'Microsoft'],
     description:
 `Given a string \`s\` containing just the characters \`(\`, \`)\`, \`{\`, \`}\`, \`[\` and \`]\`, determine if the input string is valid.
 
@@ -423,7 +420,7 @@ int main() {
   // ------------------------------------------------------------------ 3
   P({
     serialNumber: 9003, title: 'Best Time to Buy and Sell Stock', difficulty: 'Easy',
-    tags: ['Array', 'Dynamic Programming'], companies: ['Amazon', 'Facebook', 'Goldman Sachs', 'Uber'],
+    tags: ['Array', 'Dynamic Programming'], companies: ['Amazon', 'Meta', 'Goldman Sachs', 'Uber'],
     description:
 `You are given an array \`prices\` where \`prices[i]\` is the price of a given stock on the i-th day.
 
@@ -546,7 +543,7 @@ int main() {
   // ------------------------------------------------------------------ 4
   P({
     serialNumber: 9004, title: 'Longest Substring Without Repeating Characters', difficulty: 'Medium',
-    tags: ['String', 'Sliding Window', 'Hash Table', 'Two Pointers'], companies: ['Amazon', 'Google', 'Microsoft', 'Bloomberg'],
+    tags: ['String', 'Sliding Window', 'Hash Table', 'Two Pointers'], companies: ['Amazon', 'Google', 'Microsoft', 'Bloomberg', 'Netflix'],
     description:
 `Given a string \`s\`, find the length of the **longest substring** without repeating characters.
 
@@ -666,7 +663,7 @@ int main() {
   // ------------------------------------------------------------------ 5
   P({
     serialNumber: 9005, title: 'Merge Intervals', difficulty: 'Medium',
-    tags: ['Array', 'Sorting'], companies: ['Google', 'Facebook', 'Amazon', 'Microsoft', 'Uber'],
+    tags: ['Array', 'Sorting'], companies: ['Google', 'Meta', 'Amazon', 'Microsoft', 'Uber', 'Netflix'],
     description:
 `Given an array of \`intervals\` where \`intervals[i] = [start_i, end_i]\`, merge all overlapping intervals and return an array of the non-overlapping intervals that cover all the intervals in the input.
 
@@ -804,7 +801,7 @@ int main() {
   // ------------------------------------------------------------------ 6
   P({
     serialNumber: 9006, title: 'Coin Change', difficulty: 'Medium',
-    tags: ['Dynamic Programming', 'Array', 'Breadth-First Search'], companies: ['Amazon', 'Google', 'Microsoft', 'Apple'],
+    tags: ['Dynamic Programming', 'Array', 'Breadth-First Search'], companies: ['Amazon', 'Google', 'Microsoft', 'Apple', 'Netflix'],
     description:
 `You are given an integer array \`coins\` representing coins of different denominations and an integer \`amount\` representing a total amount of money.
 
@@ -931,7 +928,7 @@ int main() {
   // ------------------------------------------------------------------ 7
   P({
     serialNumber: 9007, title: 'Number of Islands', difficulty: 'Medium',
-    tags: ['Graph', 'Depth-First Search', 'Breadth-First Search', 'Matrix', 'Union Find'], companies: ['Amazon', 'Microsoft', 'Facebook', 'Google'],
+    tags: ['Graph', 'Depth-First Search', 'Breadth-First Search', 'Matrix', 'Union Find'], companies: ['Amazon', 'Microsoft', 'Meta', 'Google'],
     description:
 `Given an m x n 2D binary grid \`grid\` which represents a map of '1's (land) and '0's (water), return the number of islands.
 
@@ -1086,7 +1083,7 @@ int main() {
   // ------------------------------------------------------------------ 8
   P({
     serialNumber: 9008, title: 'Trapping Rain Water', difficulty: 'Hard',
-    tags: ['Array', 'Two Pointers', 'Dynamic Programming', 'Stack'], companies: ['Amazon', 'Google', 'Goldman Sachs', 'Facebook', 'Microsoft'],
+    tags: ['Array', 'Two Pointers', 'Dynamic Programming', 'Stack'], companies: ['Amazon', 'Google', 'Goldman Sachs', 'Meta', 'Microsoft'],
     description:
 `Given \`n\` non-negative integers representing an elevation map where the width of each bar is 1, compute how much water it can trap after raining.
 
@@ -1223,17 +1220,6 @@ int main() {
 // MORE PROBLEMS (9009-9020) - same stdin/stdout full-program pattern as above.
 // Template helpers keep the four language skeletons consistent.
 // ---------------------------------------------------------------------------
-const cppT = (sig, mainBody) =>
-  `#include <bits/stdc++.h>\nusing namespace std;\n\n${sig} {\n%%BODY%%\n}\n\nint main() {\n${mainBody}\n    return 0;\n}\n`;
-const pyT = (sig, mainBody) => `import sys\n\n${sig}:\n%%BODY%%\n\ndef main():\n${mainBody}\n\nmain()\n`;
-const javaT = (sig, mainBody) =>
-  `import java.util.*;\n\npublic class Main {\n    ${sig} {\n%%BODY%%\n    }\n\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n${mainBody}\n    }\n}\n`;
-const cT = (pre, sig, mainBody) => `${pre}\n\n${sig} {\n%%BODY%%\n}\n\nint main() {\n${mainBody}\n    return 0;\n}\n`;
-const C_INC = '#include <stdio.h>\n#include <stdlib.h>';
-const CPP_ARR = '    int n;\n    cin >> n;\n    vector<int> nums(n);\n    for (auto &x : nums) cin >> x;';
-const PY_ARR = '    data = sys.stdin.read().split()\n    n = int(data[0])\n    nums = list(map(int, data[1:1 + n]))';
-const JAVA_ARR = '        int n = sc.nextInt();\n        int[] nums = new int[n];\n        for (int i = 0; i < n; i++) nums[i] = sc.nextInt();';
-const C_ARR = '    int n;\n    scanf("%d", &n);\n    int* nums = (int*)malloc(n * sizeof(int));\n    for (int i = 0; i < n; i++) scanf("%d", &nums[i]);';
 
 const MORE_PROBLEMS = [
   // ------------------------------------------------------------------ 9
@@ -1342,7 +1328,7 @@ const MORE_PROBLEMS = [
   // ------------------------------------------------------------------ 11
   P({
     serialNumber: 9011, title: 'Product of Array Except Self', difficulty: 'Medium',
-    tags: ['Array', 'Prefix Sum'], companies: ['Amazon', 'Facebook', 'Apple', 'Microsoft'],
+    tags: ['Array', 'Prefix Sum'], companies: ['Amazon', 'Meta', 'Apple', 'Microsoft'],
     description:
 `Given an integer array \`nums\`, return an array \`answer\` such that \`answer[i]\` is equal to the product of all the elements of \`nums\` **except** \`nums[i]\`.
 
@@ -1554,7 +1540,7 @@ You must write an algorithm with **O(log n)** runtime complexity.
   // ------------------------------------------------------------------ 15
   P({
     serialNumber: 9015, title: 'Kth Largest Element in an Array', difficulty: 'Medium',
-    tags: ['Array', 'Heap', 'Sorting'], companies: ['Facebook', 'Amazon', 'Microsoft', 'Walmart'],
+    tags: ['Array', 'Heap', 'Sorting'], companies: ['Meta', 'Amazon', 'Microsoft', 'Walmart'],
     description:
 `Given an integer array \`nums\` and an integer \`k\`, return the **k-th largest element** in the array.
 
@@ -1607,7 +1593,7 @@ Note that it is the k-th largest element in *sorted order*, not the k-th distinc
   // ------------------------------------------------------------------ 16
   P({
     serialNumber: 9016, title: 'Top K Frequent Elements', difficulty: 'Medium',
-    tags: ['Array', 'Hash Table', 'Heap', 'Sorting'], companies: ['Amazon', 'Facebook', 'Google', 'Uber'],
+    tags: ['Array', 'Hash Table', 'Heap', 'Sorting'], companies: ['Amazon', 'Meta', 'Google', 'Uber', 'Netflix'],
     description:
 `Given an integer array \`nums\` and an integer \`k\`, return the \`k\` most frequent elements.
 
@@ -1662,7 +1648,7 @@ The answer is guaranteed to be **unique** (no tie at the boundary of the top k).
   // ------------------------------------------------------------------ 17
   P({
     serialNumber: 9017, title: 'Group Anagrams', difficulty: 'Medium',
-    tags: ['String', 'Hash Table', 'Sorting'], companies: ['Amazon', 'Facebook', 'Microsoft', 'Swiggy'],
+    tags: ['String', 'Hash Table', 'Sorting'], companies: ['Amazon', 'Meta', 'Microsoft', 'Swiggy'],
     description:
 `Given an array of strings \`words\`, group the anagrams together. Two words are anagrams if one is a rearrangement of the letters of the other.
 
@@ -1712,7 +1698,7 @@ Your function returns the groups in any order. The driver code sorts the words i
   // ------------------------------------------------------------------ 18
   P({
     serialNumber: 9018, title: 'Daily Temperatures', difficulty: 'Medium',
-    tags: ['Array', 'Stack', 'Monotonic Stack'], companies: ['Google', 'Amazon', 'Facebook', 'Paytm'],
+    tags: ['Array', 'Stack', 'Monotonic Stack'], companies: ['Google', 'Amazon', 'Meta', 'Paytm'],
     description:
 `Given an array \`temperatures\` of daily temperatures, return an array \`answer\` such that \`answer[i]\` is the number of days you have to wait after day i to get a **warmer** temperature. If there is no future day for which this is possible, \`answer[i] = 0\`.
 
@@ -1875,7 +1861,7 @@ You may perform these operations on a word:
   }),
 ];
 
-export const PROBLEMS = [...BASE_PROBLEMS, ...MORE_PROBLEMS];
+export const PROBLEMS = [...BASE_PROBLEMS, ...MORE_PROBLEMS, ...PROBLEMS_EXTRA];
 
 // ---------------------------------------------------------------------------
 // DISCUSSIONS
@@ -2515,7 +2501,9 @@ async function upsertDiscussion(doc) {
 
 const approachTitle = (t) => `Approaches & Insights: ${t}`;
 
-const CONTEST_NAMES = ['CodeThrone Demo Weekly Contest (Live)', 'CodeThrone Demo Monthly Challenge (Upcoming)'];
+const CONTEST_NAMES = ['CodeThrone Marathon Round #3', 'CodeThrone Monthly Challenge #9'];
+// Names used by older versions of the demo seed: removed on re-seed so they do not linger next to the new ones.
+const LEGACY_CONTEST_NAMES = ['CodeThrone Demo Weekly Contest (Live)', 'CodeThrone Demo Monthly Challenge (Upcoming)'];
 
 // ---------------------------------------------------------------------------
 // DETERMINISTIC WORLD GENERATOR
@@ -2585,8 +2573,12 @@ const PAST_CONTESTS = [
   { name: 'CodeThrone Biweekly Contest #12', endDays: 28, duration: 120, titles: ['Reverse Linked List', 'Kth Largest Element in an Array', 'Coin Change', 'Edit Distance'] },
   { name: 'CodeThrone Weekly Contest #45', endDays: 12, duration: 90, titles: ['Contains Duplicate', 'Climbing Stairs', 'Course Schedule', 'Edit Distance'] },
   { name: 'CodeThrone Weekly Contest #46', endDays: 5, duration: 90, titles: ['Valid Parentheses', 'Top K Frequent Elements', 'Number of Islands'] },
+  { name: 'CodeThrone Weekly Contest #36', endDays: 118, duration: 90, titles: ['Valid Anagram', 'Move Zeroes', 'House Robber', 'Word Break'] },
+  { name: 'CodeThrone Monthly Challenge #8', endDays: 62, duration: 150, titles: ['Majority Element', '3Sum', 'Longest Increasing Subsequence', 'Median of Two Sorted Arrays'] },
+  { name: 'CodeThrone Weekly Contest #43', endDays: 35, duration: 90, titles: ['Missing Number', 'Container With Most Water', 'Jump Game', 'Sliding Window Maximum'] },
+  { name: 'CodeThrone Biweekly Contest #13', endDays: 19, duration: 120, titles: ['Roman to Integer', 'Search in Rotated Sorted Array', 'Longest Consecutive Sequence', 'Minimum Window Substring'] },
 ];
-const UPCOMING_EXTRA = { name: 'CodeThrone Weekly Contest #47', startDays: 6, duration: 90, titles: ['Binary Search', 'Group Anagrams', 'Daily Temperatures', 'Trapping Rain Water'] };
+const UPCOMING_EXTRA = { name: 'CodeThrone Weekly Contest #47', startDays: 6, duration: 90, titles: ['Single Number', 'Unique Paths II', 'Daily Temperatures', 'Largest Rectangle in Histogram'] };
 const ALL_CONTEST_NAMES = [...CONTEST_NAMES, ...PAST_CONTESTS.map((c) => c.name), UPCOMING_EXTRA.name];
 
 const CONTEST_RULES = '1. Contests are rated and the standings are final after the contest ends.\n2. No plagiarism or sharing of solutions while the contest is running.\n3. Each problem is scored by difficulty; ties are broken by the time of the last accepted submission plus penalties.\n4. Supported languages: C, C++, Java and Python.';
@@ -2594,7 +2586,7 @@ const CONTEST_RULES = '1. Contests are rated and the standings are final after t
 const gradeTitle = (titles, probs) => titles.filter((t) => probs[t]).map((t, i) => ({ problem: probs[t].id, score: 100 * (i + 1), order: i + 1 }));
 
 const contestEditorial = (def) =>
-  `## ${def.name} - Editorial\n\n${def.titles.map((t, i) => `**${String.fromCharCode(65 + i)}. ${t}**  \n${PROBLEM_IDEAS[t] || ''}`).join('\n\n')}\n\nThanks for participating! Share your own approaches in the discussion thread.`;
+  `## ${def.name} - Editorial\n\n${def.titles.map((t, i) => `**${String.fromCharCode(65 + i)}. ${t}**  \n${PROBLEM_IDEAS[t] || PROBLEM_IDEAS_EXTRA[t] || ''}`).join('\n\n')}\n\nThanks for participating! Share your own approaches in the discussion thread.`;
 
 function streakStats(acceptedDates, now) {
   // identical logic to routes/profile.js (UTC days)
@@ -3060,7 +3052,7 @@ const REDEEM_DEMO = [
 const DEMO_EMAIL_RE = new RegExp(`${DEMO_DOMAIN.replace(/\./g, '\\.')}$`, 'i');
 const DEMO_SERIALS = PROBLEMS.map((p) => p.serialNumber);
 const DEMO_PROBLEM_TITLES = PROBLEMS.map((p) => p.title);
-const GENERAL_ALL = [...GENERAL_DISCUSSIONS, ...GENERAL_MORE];
+const GENERAL_ALL = [...GENERAL_DISCUSSIONS, ...GENERAL_MORE, ...GENERAL_EXTRA];
 const DISCUSSION_TITLES = [...PROBLEMS.map((p) => approachTitle(p.title)), ...GENERAL_ALL.map((d) => d.title)];
 
 // Demo problems = fixed serialNumber AND fixed title (regardless of current owner).
@@ -3249,6 +3241,13 @@ const MCQ_DEMO = [
   ['aptitude', 'Hard', 'In how many ways can the letters of the word "CODE" be arranged?', ['12', '16', '24', '48'], 2, '4 distinct letters give 4! = 24 arrangements.'],
 ];
 
+// Extra chat history: reply indexes in CHAT_MORE point into its own array, so shift them past the existing messages.
+for (const [room, extra] of Object.entries(CHAT_MORE)) {
+  const base = CHAT_MESSAGES[room] || (CHAT_MESSAGES[room] = []);
+  const offset = base.length;
+  base.push(...extra.map(([k, t, h, r, x]) => [k, t, h, r === null || r === undefined ? null : r + offset, ...(x ? [x] : [])]));
+}
+
 const CHAT_ROOMS_DEMO = [
   { name: 'General', description: 'Say hi, share progress and chat with fellow coders.', type: 'general' },
   { name: 'Help & Doubts', description: 'Stuck on a problem? Ask here.', type: 'help' },
@@ -3336,6 +3335,9 @@ const DEMO_LISTS = [
   { owner: 'priya', name: 'Sliding window, all of it', description: 'Every window problem on the platform, in the order I would teach them.', isPublic: true,
     problems: ['Longest Substring Without Repeating Characters', 'Best Time to Buy and Sell Stock', 'Maximum Subarray'] },
 ];
+
+// more public lists from the wider community
+DEMO_LISTS.push(...LISTS_MORE);
 
 const DEMO_NOTES = [
   ['Two Sum', `## Key idea\nStore \`value -> index\` in a hash map while scanning. For each \`x\`, check whether \`target - x\` is already in the map.\n\n- O(n) time, O(n) space\n- Check **before** inserting, so the same element is never used twice\n\n**Mistake I made:** returning values instead of indices.`],
@@ -3520,6 +3522,9 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
     else data.createdBy = doc.createdBy; // keep existing owner of an already-loaded demo problem
     doc.set(data);
     await doc.save();
+    // The problem list defaults to newest-first. Back-date the demo set so that it reads in
+    // serial order (#9001 Two Sum first) and anything an admin adds later still lands on top.
+    await Problem.collection.updateOne({ _id: doc._id }, { $set: { createdAt: new Date(Date.now() - 120 * 86400000 - (p.serialNumber - 9001) * 3600000) } });
     problemIds[p.title] = doc._id;
     probs[p.title] = { id: doc._id, difficulty: p.difficulty, tags: p.tags, serial: p.serialNumber };
     problemsOut.push({ id: String(doc._id), title: p.title, difficulty: p.difficulty });
@@ -3531,6 +3536,7 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
   const mcq = await seedMcq(adminId, log);
 
   // ---- contest ids (stable across re-seeds)
+  await Contest.collection.deleteMany({ isDemo: true, name: { $in: LEGACY_CONTEST_NAMES } });
   const existingContests = await Contest.collection.find({ isDemo: true, name: { $in: ALL_CONTEST_NAMES } }).project({ _id: 1, name: 1 }).toArray();
   const contestIds = {};
   for (const n of ALL_CONTEST_NAMES) contestIds[n] = existingContests.find((c) => c.name === n)?._id || oid();
@@ -3585,6 +3591,14 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
   const todo = USERS.filter((u) => docs[u.key]);
   for (let i = 0; i < todo.length; i += 6) usersOut.push(...(await Promise.all(todo.slice(i, i + 6).map(saveUser))));
   log(`   ${usersOut.length} demo users upserted (${Object.values(isNewUser).filter(Boolean).length} new)`);
+  // "Joined <month>" on profiles: date each demo account a little before its first recorded activity
+  // (raw collection write: Mongoose timestamps would otherwise pin createdAt to the first seed run).
+  await User.collection.bulkWrite(todo.map((u) => {
+    const w = world.perUser[u.key];
+    const dates = w ? [...w.submissions, ...w.contestHistory, ...w.gameHistory, ...w.rapidFireHistory].map((x) => +new Date(x.date)).filter(Boolean) : [];
+    const first = dates.length ? Math.min(...dates) : Date.now() - 200 * DAY;
+    return { updateOne: { filter: { _id: userIds[u.key] }, update: { $set: { createdAt: new Date(first - (3 + hash32(u.key) % 25) * DAY) } } } };
+  }));
 
   // keep the problems' solvedBy list consistent with the generated solves
   const solvers = {};
@@ -3594,10 +3608,11 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
   // ---- discussions
   let linked = 0;
   let seed = 0;
-  const approachList = PROBLEMS.filter((p) => (APPROACHES[p.title] || APPROACHES_MORE[p.title]) && problemIds[p.title]);
+  const approachSpec = (t) => APPROACHES[t] || APPROACHES_MORE[t] || APPROACHES_EXTRA[t];
+  const approachList = PROBLEMS.filter((p) => approachSpec(p.title) && problemIds[p.title]);
   for (let idx = 0; idx < approachList.length; idx++) {
     const p = approachList[idx];
-    const spec = APPROACHES[p.title] || APPROACHES_MORE[p.title];
+    const spec = approachSpec(p.title);
     seed += 3;
     const age = spec.age || (16 + idx * 13);
     const comments = spec.age
@@ -3661,14 +3676,14 @@ export async function seedDemoData({ includeDemoAdmin = true, ownerId = null, lo
   const probList = (titles) => gradeTitle(titles, probs);
   contestDocs.push(contestBase({
     _id: contestIds[CONTEST_NAMES[0]], name: CONTEST_NAMES[0], status: 'ongoing',
-    description: 'A live demo contest with three problems. Great for testing the contest flow.',
+    description: 'Long-format round: three problems, five and a half hours. No rush, so polish your solutions and aim for clean code.',
     startTime: new Date(now - 30 * 60 * 1000), endTime: new Date(now + 5 * 3600 * 1000), duration: 330,
     problems: probList(['Two Sum', 'Merge Intervals', 'Coin Change']), participants: world.live.participants,
     createdAt: daysAgo(3), updatedAt: new Date(),
   }));
   contestDocs.push(contestBase({
     _id: contestIds[CONTEST_NAMES[1]], name: CONTEST_NAMES[1], status: 'upcoming',
-    description: 'An upcoming demo contest featuring harder problems.',
+    description: 'This month\'s challenge: three classic interview problems in two hours. Rated for everyone.',
     startTime: new Date(now + 3 * DAY), endTime: new Date(now + 3 * DAY + 2 * 3600 * 1000), duration: 120,
     problems: probList(['Longest Substring Without Repeating Characters', 'Number of Islands', 'Trapping Rain Water']),
     participants: world.upcomingMonthly.participants, createdAt: daysAgo(5), updatedAt: new Date(),
@@ -3804,7 +3819,7 @@ export async function removeDemoData({ log = () => {} } = {}) {
   r.discussions = (await Discussion.collection.deleteMany(demoDiscussionFilter(demoProblemIds, demoUserIds))).deletedCount;
   r.potd = (await ProblemOfTheDay.deleteMany({ problem: { $in: demoProblemIds } })).deletedCount;
   r.contests = (await Contest.collection.deleteMany({
-    $or: [{ isDemo: true }, { name: { $in: CONTEST_NAMES }, createdBy: { $in: demoUserIds } }],
+    $or: [{ isDemo: true }, { name: { $in: [...CONTEST_NAMES, ...LEGACY_CONTEST_NAMES] }, createdBy: { $in: demoUserIds } }],
   })).deletedCount;
   r.announcements = (await Announcement.collection.deleteMany({
     $or: [{ isDemo: true }, { title: { $in: [...ANNOUNCEMENT_TITLES, ...LEGACY_ANNOUNCEMENT_TITLES] }, createdBy: { $in: demoUserIds } }],

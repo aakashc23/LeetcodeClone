@@ -48,14 +48,8 @@ interface Profile {
   ranking: { totalUsers: number; contestRank: number; gameRank: number; percentile: number } | null;
 }
 
-const AVATARS = [
-  'https://png.pngtree.com/background/20230611/original/pngtree-cartoon-with-a-man-in-glasses-wearing-headphones-picture-image_3169569.jpg',
-  'https://www.freepngimg.com/download/youtube/63841-profile-twitch-youtube-avatar-discord-free-download-image.png',
-  'https://png.pngtree.com/png-clipart/20230531/original/pngtree-3d-avatar-a-nurse-female-png-image_9174297.png',
-  'https://static.vecteezy.com/system/resources/previews/021/907/479/large_2x/anime-girl-avatar-ai-generated-photo.jpg',
-  'https://wallpapers.com/images/hd/aesthetic-profile-picture-pjnvodm0tj798j1q.jpg',
-  'https://toppng.com/uploads/preview/cool-avatar-transparent-image-cool-boy-avatar-11562893383qsirclznyw.png',
-];
+// Built-in avatars (local, original artwork in the brand palette).
+const AVATARS = ['crown', 'brackets', 'bolt', 'tree', 'rocket', 'knight'].map((n) => `/avatars/${n}.svg`);
 
 function normalize(d: any): Profile {
   const p = d.profile || {};

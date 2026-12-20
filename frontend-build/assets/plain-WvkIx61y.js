@@ -1,0 +1,1 @@
+function p(c,r=200){const e=(c||"").replace(/```[\s\S]*?```/g," [code] ").replace(/`([^`]*)`/g,"$1").replace(/!\[[^\]]*\]\([^)]*\)/g,"").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/^[#>\-*+\s]+/gm,"").replace(/[*_~]{1,3}/g,"").replace(/\s+/g," ").trim();return e.length>r?e.slice(0,r).trimEnd()+"…":e}export{p};

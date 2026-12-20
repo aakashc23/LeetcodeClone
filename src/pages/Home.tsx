@@ -5,7 +5,6 @@ import { useState, useEffect } from "react"
 import { Link } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { useTheme } from "../contexts/ThemeContext"
-import MarqueeLogos from "../pages/MarqueeLogos"
 import StarsBackground from "../components/StarsBackground"
 import { showError } from '../utils/toast';
 // Utility to detect mobile device
@@ -28,18 +27,16 @@ import {
   Target,
   Github,
   Linkedin,
-  Mail,
-  MapPin,
-  Phone,
+  MessageSquare,
+  Megaphone,
   Rocket,
   Brain,
   Building2,
   Gift,
   Award,
 } from "lucide-react"
-import { GoMail } from "react-icons/go"
 import { API_URL, SOCKET_URL } from "../config/api"
-import { StatsStrip, FeatureBento, Testimonials, FinalCTA } from "../components/ux/LandingSections"
+import { StatsStrip, FeatureBento, CommunityPulse, FinalCTA } from "../components/ux/LandingSections"
 
 interface Announcement {
   _id: string
@@ -204,9 +201,9 @@ const Home: React.FC = () => {
   const carouselItems = [
     {
       title: "Practice & Master",
-      description: "Solve 2000+ coding problems from easy to expert level with detailed explanations",
+      description: "Solve curated coding problems from easy to expert level, with editorials and community approaches",
       image: "https://images.pexels.com/photos/574071/pexels-photo-574071.jpeg?auto=compress&cs=tinysrgb&w=800",
-      features: ["2000+ Problems", "Multiple Languages", "Real-time Testing"],
+      features: ["Curated Problems", "4 Languages", "Instant Feedback"],
       gradient: isDark
       ? "from-transparent via-transparent to-transparent"
       : "from-yellow-500/20 via-amber-500/20 to-yellow-500/20",
@@ -221,7 +218,7 @@ const Home: React.FC = () => {
   : "from-yellow-500/20 via-amber-500/20 to-yellow-500/20",
     },
     {
-      title: "Play Games Like chess.com",
+      title: "1v1 Coding Battles",
       description: "Challenge others in live coding battles with anti-cheat protection",
       image: "https://images.pexels.com/photos/3861969/pexels-photo-3861969.jpeg?auto=compress&cs=tinysrgb&w=800",
       features: ["Live Battles", "Anti-cheat", "Rating System"],
@@ -232,7 +229,7 @@ const Home: React.FC = () => {
     {
       title: "AI Interview Practice",
       description: "Practice technical interviews with AI-powered questions and feedback",
-      image: "https://incruiter.com/blog/wp-content/uploads/2025/03/Website-blog-feature-image-33.jpg",
+      image: "/og-image.png",
       features: ["AI Questions", "Voice Interaction", "Real-time Feedback"],
       gradient: isDark
   ? "from-transparent via-transparent to-transparent"
@@ -636,7 +633,6 @@ const Home: React.FC = () => {
     const companyConfigs = [
       {
         name: "Netflix",
-        logo: "https://images.pexels.com/photos/265685/pexels-photo-265685.jpeg?auto=compress&cs=tinysrgb&w=400&h=300",
         color: "from-red-600 via-red-700 to-red-800",
         bgGradient: "from-red-50 to-red-100",
         darkBgGradient: "from-red-900/20 to-red-800/20",
@@ -647,7 +643,6 @@ const Home: React.FC = () => {
       },
       {
         name: "Google",
-        logo: "https://images.pexels.com/photos/2182970/pexels-photo-2182970.jpeg?auto=compress&cs=tinysrgb&w=400&h=300",
         color: "from-yellow-500 via-red-500 to-yellow-500",
         bgGradient: "from-yellow-50 to-red-50",
         darkBgGradient: "from-yellow-900/20 to-red-900/20",
@@ -658,7 +653,6 @@ const Home: React.FC = () => {
       },
       {
         name: "Amazon",
-        logo: "https://images.pexels.com/photos/230544/pexels-photo-230544.jpeg?auto=compress&cs=tinysrgb&w=400&h=300",
         color: "from-orange-500 via-amber-500 to-yellow-500",
         bgGradient: "from-orange-50 to-amber-50",
         darkBgGradient: "from-orange-900/20 to-amber-900/20",
@@ -669,7 +663,6 @@ const Home: React.FC = () => {
       },
       {
         name: "Microsoft",
-        logo: "https://images.pexels.com/photos/159304/network-cable-ethernet-computer-159304.jpeg?auto=compress&cs=tinysrgb&w=400&h=300",
         color: "from-yellow-600 via-yellow-500 to-gold-500",
         bgGradient: "from-yellow-50 to-yellow-50",
         darkBgGradient: "from-yellow-900/20 to-yellow-900/20",
@@ -680,7 +673,6 @@ const Home: React.FC = () => {
       },
       {
         name: "Apple",
-        logo: "https://images.pexels.com/photos/18105/pexels-photo.jpg?auto=compress&cs=tinysrgb&w=400&h=300",
         color: "from-gray-600 via-slate-600 to-gray-700",
         bgGradient: "from-gray-50 to-slate-50",
         darkBgGradient: "from-ink-900/20 to-slate-800/20",
@@ -691,7 +683,6 @@ const Home: React.FC = () => {
       },
       {
         name: "Meta",
-        logo: "https://images.pexels.com/photos/267350/pexels-photo-267350.jpeg?auto=compress&cs=tinysrgb&w=400&h=300",
         color: "from-yellow-600 via-amber-600 to-yellow-600",
         bgGradient: "from-yellow-50 to-yellow-50",
         darkBgGradient: "from-yellow-900/20 to-yellow-900/20",
@@ -702,7 +693,6 @@ const Home: React.FC = () => {
       },
       {
         name: "Tesla",
-        logo: "https://images.pexels.com/photos/35967/mini-cooper-auto-model-vehicle.jpg?auto=compress&cs=tinysrgb&w=400&h=300",
         color: "from-red-500 via-amber-500 to-rose-500",
         bgGradient: "from-red-50 to-amber-50",
         darkBgGradient: "from-red-900/20 to-amber-900/20",
@@ -713,7 +703,6 @@ const Home: React.FC = () => {
       },
       {
         name: "Uber",
-        logo: "https://images.pexels.com/photos/97075/pexels-photo-97075.jpeg?auto=compress&cs=tinysrgb&w=400&h=300",
         color: "from-ink-950 via-ink-900 to-black",
         bgGradient: "from-gray-50 to-gray-100",
         darkBgGradient: "from-ink-900/20 to-ink-950/20",
@@ -2142,7 +2131,6 @@ const Home: React.FC = () => {
           </div>
         </div>
 
-          <MarqueeLogos />
           
         {/* Learn and Upskill Section */}
         <div
@@ -2173,7 +2161,7 @@ const Home: React.FC = () => {
                     title: "Data Structures & Algorithms",
                     description: "Master the fundamentals of DSA with comprehensive tutorials and practice problems",
                     link: "https://www.youtube.com/watch?v=y3OOaXrFy-Q&list=PLQEaRBV9gAFu4ovJ41PywklqI7IyXwr01",
-                    image: "https://tse3.mm.bing.net/th/id/OIP.IodRARzhZ9CBPYBS2_9LEgHaEK?pid=Api&P=0&h=180",
+                    image: "https://i.ytimg.com/vi/y3OOaXrFy-Q/hqdefault.jpg",
                     color: "from-yellow-500 to-amber-600",
                     icon: "🧮"
                   },
@@ -2181,7 +2169,7 @@ const Home: React.FC = () => {
                     title: "System Design",
                     description: "Learn how to design scalable systems and architect robust applications",
                     link: "https://www.youtube.com/watch?v=AK0hu0Zxua4&list=PLQEaRBV9gAFvzp6XhcNFpk1WdOcyVo9qT",
-                    image: "https://tse2.mm.bing.net/th/id/OIP.0iCWYNiceXNXodc6dWCZewHaDe?pid=Api&P=0&h=180",
+                    image: "https://i.ytimg.com/vi/AK0hu0Zxua4/hqdefault.jpg",
                     color: "from-green-500 to-emerald-600",
                     icon: "🏗️"
                   },
@@ -2264,7 +2252,7 @@ const Home: React.FC = () => {
                     title: "Data Structures & Algorithms",
                     description: "Master the fundamentals of DSA with comprehensive tutorials and practice problems",
                     link: "https://www.youtube.com/watch?v=y3OOaXrFy-Q&list=PLQEaRBV9gAFu4ovJ41PywklqI7IyXwr01",
-                    image: "https://tse3.mm.bing.net/th/id/OIP.IodRARzhZ9CBPYBS2_9LEgHaEK?pid=Api&P=0&h=180",
+                    image: "https://i.ytimg.com/vi/y3OOaXrFy-Q/hqdefault.jpg",
                     color: "from-yellow-500 to-amber-600",
                     icon: "🧮"
                   },
@@ -2272,7 +2260,7 @@ const Home: React.FC = () => {
                     title: "System Design",
                     description: "Learn how to design scalable systems and architect robust applications",
                     link: "https://www.youtube.com/watch?v=AK0hu0Zxua4&list=PLQEaRBV9gAFvzp6XhcNFpk1WdOcyVo9qT",
-                    image: "https://tse2.mm.bing.net/th/id/OIP.0iCWYNiceXNXodc6dWCZewHaDe?pid=Api&P=0&h=180",
+                    image: "https://i.ytimg.com/vi/AK0hu0Zxua4/hqdefault.jpg",
                     color: "from-green-500 to-emerald-600",
                     icon: "🏗️"
                   },
@@ -2426,11 +2414,14 @@ const Home: React.FC = () => {
                     <div className="relative h-full flex flex-col">
                       {/* Company Logo Section */}
                       <div className="h-32 sm:h-48 overflow-hidden rounded-t-3xl relative">
-                        <img
-                          src={company.logo || "/placeholder.svg"}
-                          alt={company.name}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                        />
+                        <div
+                          aria-hidden="true"
+                          className={`w-full h-full bg-gradient-to-br ${company.color} flex items-center justify-center group-hover:scale-110 transition-transform duration-500`}
+                        >
+                          <span className="text-6xl sm:text-7xl font-black text-white/90 drop-shadow-lg select-none">
+                            {company.name.charAt(0)}
+                          </span>
+                        </div>
                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
 
                         {/* Company Badge */}
@@ -2577,7 +2568,7 @@ const Home: React.FC = () => {
                 {
                   icon: <Code className="h-8 w-8" />,
                   title: "Practice Problems",
-                  description: "2000+ coding problems from easy to expert level with detailed solutions",
+                  description: "Curated coding problems from easy to expert level with editorials and community approaches",
                   link: "/problems",
                   color: "from-orange-500 to-red-500",
                   bgColor: "from-orange-500/10 to-red-500/10",
@@ -2642,7 +2633,7 @@ const Home: React.FC = () => {
           </div>
         </div>
 
-        <Testimonials />
+        <CommunityPulse />
         <FinalCTA loggedIn={!!user} />
       </div>
 
@@ -2674,16 +2665,13 @@ const Home: React.FC = () => {
                 {[
                   {
                     icon: <Github className="h-6 w-6" />,
+                    label: "GitHub",
                     href: "https://github.com/aakashc23",
                     color: "hover:text-gray-300",
                   },
                   {
-                    icon: <GoMail className="h-6 w-6" />,
-                    href: "https://mail.google.com/",
-                    color: "hover:text-yellow-400",
-                  },
-                  {
                     icon: <Linkedin className="h-6 w-6" />,
+                    label: "LinkedIn",
                     href: "https://www.linkedin.com/in/aakashchaurasia23ac/",
                     color: "hover:text-yellow-700",
                   },
@@ -2691,6 +2679,9 @@ const Home: React.FC = () => {
                   <a
                     key={index}
                     href={social.href}
+                    aria-label={social.label}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className={`p-3 bg-ink-900 rounded-xl text-gray-400 ${social.color} transition-all duration-300 hover:scale-110 hover:bg-ink-700`}
                   >
                     {social.icon}
@@ -2727,15 +2718,16 @@ const Home: React.FC = () => {
               <h3 className="text-xl font-bold mb-6 text-white">Contact</h3>
               <ul className="space-y-4">
                 {[
-                  { icon: <Mail className="h-5 w-5" />, text: "aakash.csedtu@gmail.com" },
-                  { icon: <Phone className="h-5 w-5" />, text: "+91 7065508775" },
-                  { icon: <MapPin className="h-5 w-5" />, text: "New Delhi, India" },
+                  { icon: <MessageSquare className="h-5 w-5" />, text: "Ask the community in Discuss", to: "/top" },
+                  { icon: <Megaphone className="h-5 w-5" />, text: "Product news in Announcements", to: "/announcements" },
                 ].map((contact, index) => (
-                  <li key={index} className="flex items-center text-gray-300 group">
-                    <div className="p-2 bg-ink-900 rounded-lg mr-3 group-hover:bg-ink-700 transition-colors duration-300">
-                      {contact.icon}
-                    </div>
-                    <span className="group-hover:text-white transition-colors duration-300">{contact.text}</span>
+                  <li key={index}>
+                    <Link to={contact.to} className="flex items-center text-gray-300 group">
+                      <div className="p-2 bg-ink-900 rounded-lg mr-3 group-hover:bg-ink-700 transition-colors duration-300">
+                        {contact.icon}
+                      </div>
+                      <span className="group-hover:text-white transition-colors duration-300">{contact.text}</span>
+                    </Link>
                   </li>
                 ))}
               </ul>

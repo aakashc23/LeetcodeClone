@@ -737,7 +737,6 @@ const handleApiError = (error: any, context: string) => {
     setRecognitionError(null)
 
     try {
-      console.log('📡 Making request with token:', token.substring(0, 20) + '...');
       const response = await axios.post(`${API_URL}/interview/start`, {
         role,
         experience,
@@ -797,7 +796,6 @@ const handleApiError = (error: any, context: string) => {
     }
 
     try {
-      console.log('📡 Submitting answer with token:', token.substring(0, 20) + '...');
       const response = await axios.post(`${API_URL}/interview/answer`, {
         sessionId: session.sessionId,
         answer,
@@ -860,7 +858,6 @@ const handleApiError = (error: any, context: string) => {
     if (!session || !token) return
 
     try {
-      console.log('📡 Getting next question with token:', token.substring(0, 20) + '...');
       const response = await axios.post(`${API_URL}/interview/answer`, {
         sessionId: session.sessionId,
         answer: currentAnswer || "No additional response",
@@ -904,7 +901,6 @@ const handleApiError = (error: any, context: string) => {
 
     console.log("📊 Generating final report...")
     try {
-      console.log('📡 Generating report with token:', token.substring(0, 20) + '...');
       const response = await axios.post(`${API_URL}/interview/generate-report`, {
         sessionId: session.sessionId,
       }, {
