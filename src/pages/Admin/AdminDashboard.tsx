@@ -6,6 +6,7 @@ import { API_URL } from "../../config/api";
 import { useTheme } from '../../contexts/ThemeContext';
 import ViewDocumentsTab from '../../components/Admin/ViewDocumentsTab';
 import AddDocumentTab from '../../components/Admin/AddDocumentTab';
+import DemoDataCard from '../../components/Admin/DemoDataCard';
 import { 
   Plus, 
   Edit, 
@@ -1385,6 +1386,7 @@ const AdminDashboard: React.FC = () => {
             <div className="p-6">
               {activeTab === 'overview' && (
                 <div className="space-y-6">
+                  <DemoDataCard />
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {/* Recent Problems */}
                     <div>
