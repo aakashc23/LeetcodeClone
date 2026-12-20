@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { Link } from 'react-router-dom';
@@ -6,9 +6,19 @@ import { Database, Loader2, Trash2, Download } from 'lucide-react';
 import { API_URL } from '../../config/api';
 import { useTheme } from '../../contexts/ThemeContext';
 
+interface Job {
+  op: 'load' | 'remove';
+  state: 'running' | 'done' | 'failed';
+  startedAt: string;
+  finishedAt: string | null;
+  step: string;
+  error: string;
+  result: (Summary & { removed?: unknown }) | null;
+}
 interface Status {
   loaded: boolean;
   counts: { users: number; problems: number; discussions: number };
+  job: Job | null;
 }
 interface Summary {
   users: { username: string; email: string; role: string }[];
@@ -24,49 +34,82 @@ const DemoDataCard: React.FC = () => {
   const [status, setStatus] = useState<Status | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [busy, setBusy] = useState<'load' | 'remove' | null>(null);
+  const [step, setStep] = useState('');
+  const [elapsed, setElapsed] = useState(0);
+  // the job we are waiting for (by start time), so a finished job is announced exactly once
+  const watching = useRef<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const headers = () => ({ Authorization: `Bearer ${localStorage.getItem('token')}` });
+  const errMsg = (e: any, fallback: string) => e?.response?.data?.message || fallback;
 
-  const refresh = useCallback(async () => {
+  // Loading runs as a background job on the server (it can take a few minutes on a hosted
+  // database), so we start it and then poll its status here.
+  const poll = useCallback(async () => {
+    if (timer.current) clearTimeout(timer.current);
+    let job: Job | null = null;
     try {
       const res = await axios.get<Status>(BASE, { headers: headers() });
       setStatus(res.data);
+      job = res.data.job;
     } catch {
-      setStatus(null);
+      // keep waiting through a brief network hiccup or a server restart
+      if (watching.current) timer.current = setTimeout(poll, 4000);
+      return;
     }
+    if (job && job.state === 'running') {
+      watching.current = job.startedAt;
+      setBusy(job.op);
+      setStep(job.step);
+      setElapsed(Math.round((Date.now() - new Date(job.startedAt).getTime()) / 1000));
+      timer.current = setTimeout(poll, 2500);
+      return;
+    }
+    if (job && watching.current === job.startedAt) {
+      if (job.state === 'done') {
+        if (job.op === 'load' && job.result?.users) setSummary(job.result as Summary);
+        if (job.op === 'remove') setSummary(null);
+        toast.success(job.op === 'load' ? 'Demo data loaded' : 'Demo data removed');
+      } else {
+        toast.error(`${job.op === 'load' ? 'Loading' : 'Removing'} demo data failed: ${job.error || 'see server logs'}`);
+      }
+    }
+    watching.current = null;
+    setBusy(null);
+    setStep('');
   }, []);
 
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => {
+    poll();
+    return () => { if (timer.current) clearTimeout(timer.current); };
+  }, [poll]);
 
-  const errMsg = (e: any, fallback: string) => e?.response?.data?.message || fallback;
-
-  const load = async () => {
-    setBusy('load');
+  const start = async (op: 'load' | 'remove') => {
+    setBusy(op);
+    setStep('Starting...');
+    setElapsed(0);
     try {
-      const res = await axios.post<{ message: string; summary: Summary }>(BASE, {}, { headers: headers() });
-      setSummary(res.data.summary);
-      toast.success(res.data.message || 'Demo data loaded');
-      await refresh();
-    } catch (e) {
-      toast.error(errMsg(e, 'Could not load demo data'));
-    } finally {
-      setBusy(null);
+      const res = op === 'load'
+        ? await axios.post<{ job: Job }>(BASE, {}, { headers: headers() })
+        : await axios.delete<{ job: Job }>(BASE, { headers: headers() });
+      watching.current = res.data.job?.startedAt || null;
+    } catch (e: any) {
+      // 409: a job is already running (another tab or admin) - follow that one instead
+      if (e?.response?.status === 409 && e.response.data?.job) watching.current = e.response.data.job.startedAt;
+      else {
+        toast.error(errMsg(e, op === 'load' ? 'Could not load demo data' : 'Could not remove demo data'));
+        setBusy(null);
+        setStep('');
+        return;
+      }
     }
+    poll();
   };
 
-  const remove = async () => {
+  const load = () => start('load');
+  const remove = () => {
     if (!window.confirm('Remove all demo data (demo users, demo problems, their discussions, contests and announcements)? Your own data is not touched.')) return;
-    setBusy('remove');
-    try {
-      const res = await axios.delete<{ message: string }>(BASE, { headers: headers() });
-      setSummary(null);
-      toast.success(res.data.message || 'Demo data removed');
-      await refresh();
-    } catch (e) {
-      toast.error(errMsg(e, 'Could not remove demo data'));
-    } finally {
-      setBusy(null);
-    }
+    start('remove');
   };
 
   const card = isDark ? 'bg-ink-900 border-ink-700 text-ink-100' : 'bg-white border-gray-200 text-gray-900';
@@ -108,6 +151,17 @@ const DemoDataCard: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {busy && (
+        <div role="status" aria-live="polite" className={`mt-4 rounded-lg border px-3 py-2 text-sm flex items-center gap-2 ${chip}`}>
+          <Loader2 className={`h-4 w-4 animate-spin shrink-0 ${accent}`} />
+          <span className="min-w-0 truncate">{step || (busy === 'load' ? 'Loading demo data...' : 'Removing demo data...')}</span>
+          <span className={`ml-auto shrink-0 tabular-nums ${muted}`}>{elapsed}s</span>
+        </div>
+      )}
+      {busy === 'load' && (
+        <p className={`mt-2 text-xs ${muted}`}>This can take a few minutes on a hosted database. You can leave this page; it keeps running on the server.</p>
+      )}
 
       {summary && (
         <div className="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-5">
