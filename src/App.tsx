@@ -6,6 +6,10 @@ import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import { Toaster } from 'react-hot-toast';
 import { Trophy } from "lucide-react";
+import RouteProgress from './components/ux/RouteProgress';
+import Footer from './components/ux/Footer';
+import GlobalUX from './components/ux/GlobalUX';
+import { RouteEffects, PageTransition } from './components/ux/RouteEffects';
 
 // Route-level code splitting: every page is loaded on demand.
 const Home = lazy(() => import('./pages/Home'));
@@ -37,6 +41,7 @@ const RapidFireLeaderboard = lazy(() => import('./pages/RapidFireLeaderboard'));
 const SubjectDocuments = lazy(() => import('./pages/SubjectDocuments'));
 const AddDocument = lazy(() => import('./pages/AddDocument'));
 const ViewDocument = lazy(() => import('./pages/ViewDocument'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 // Warm the most common chunks once the browser is idle.
 const prefetchCommonPages = () => {
@@ -48,12 +53,6 @@ const prefetchCommonPages = () => {
   if (typeof w.requestIdleCallback === 'function') w.requestIdleCallback(run, { timeout: 4000 });
   else setTimeout(run, 2500);
 };
-
-const PageFallback: React.FC = () => (
-  <div className="min-h-[60vh] flex items-center justify-center" role="status" aria-label="Loading">
-    <div className="gold-spinner h-10 w-10" />
-  </div>
-);
 
 const tips = [
   "Tip 1: Solve problems daily to build consistency.",
@@ -173,9 +172,18 @@ const AppRoutes = () => {
       }`}>
         {isDark ? <DarkBackdrop /> : <LightBackdrop />}
 
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[130] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-yellow-400 focus:text-black focus:font-semibold"
+        >
+          Skip to content
+        </a>
+        <RouteEffects />
+        <GlobalUX />
         <Navbar />
-        <div className="pt-0 relative z-10">
-          <Suspense fallback={<PageFallback />}>
+        <main id="main-content" className="pt-0 relative z-10">
+          <Suspense fallback={<RouteProgress />}>
+          <PageTransition>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
@@ -214,9 +222,12 @@ const AppRoutes = () => {
             <Route path='/announcements' element={<Announcements/>}/>
             <Route path='/announcements/:id' element={<AnnounceDetail/>}/>
             <Route path="/oauth" element={<OAuthHandler />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
+          </PageTransition>
           </Suspense>
-        </div>
+        </main>
+        <Footer />
       </div>
     </Router>
   );

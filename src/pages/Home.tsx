@@ -39,6 +39,7 @@ import {
 } from "lucide-react"
 import { GoMail } from "react-icons/go"
 import { API_URL, SOCKET_URL } from "../config/api"
+import { StatsStrip, FeatureBento, Testimonials, FinalCTA } from "../components/ux/LandingSections"
 
 interface Announcement {
   _id: string
@@ -811,12 +812,11 @@ const Home: React.FC = () => {
 
   return (
     <div
-      className={`h-screen overflow-y-auto transition-colors duration-300 relative ${
+      className={`min-h-screen overflow-x-hidden transition-colors duration-300 relative ${
         isDark
           ? "bg-gradient-to-br from-ink-950 via-ink-900 to-ink-950"
           : "bg-white"
       }`}
-      style={{ overscrollBehavior: 'none' }}
     >
       {/* Beautiful Falling White Balls Animation for Dark Mode */}
       {isDark && (
@@ -1389,7 +1389,7 @@ const Home: React.FC = () => {
       
       {/* Hero Section with Enhanced Carousel */}
       {/* Hero Section with Enhanced Carousel */}
-      <div className="relative overflow-hidden min-h-screen">
+      <div className="relative overflow-hidden lg:min-h-[calc(100vh-4rem)]">
         {isDark && !isMobile() ? (
           <StarsBackground />
         ) : (
@@ -1454,11 +1454,11 @@ const Home: React.FC = () => {
         </div>
 
   <div className="relative max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-12 pb-0 pt-0 sm:pt-6 md:pt-0">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center h-screen">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-center lg:min-h-[calc(100vh-4rem)] py-14 sm:py-16 lg:py-0">
             {/* Left Content */}
-            <div className="z-10 space-y-8 card-animate-in">
+            <div className="z-10 space-y-7 sm:space-y-8 card-animate-in text-center lg:text-left">
               <div className="space-y-3">
-                <h1 className={`text-5xl md:text-8xl font-bold ${isDark ? 'text-white' : 'text-gray-900'} leading-[1.2] relative elegant-float ${getResponsiveSettings().gapClass}`}>
+                <h1 className={`text-5xl sm:text-6xl xl:text-7xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-gray-900'} leading-[1.2] relative elegant-float ${getResponsiveSettings().gapClass}`}>
                   <span className="relative inline-block premium-text-wave">
                     Master
                   </span>
@@ -1468,21 +1468,23 @@ const Home: React.FC = () => {
                       <div className="absolute inset-0 bg-gradient-to-r from-yellow-500 via-yellow-600 to-yellow-700 dark:from-yellow-200 dark:via-yellow-400 dark:to-yellow-600 bg-clip-text text-transparent text-shimmer"></div>
                     </span>
                   </span>
-                  <span className="block text-4xl md:text-5xl mt-2 relative">
+                  <span className="block text-3xl sm:text-4xl xl:text-5xl mt-2 relative text-gray-700 dark:text-gray-200 font-bold">
                     <span className="premium-text-wave">Like Never Before</span>
                   </span>
                 </h1>
 
-                <p className={`text-xl md:text-2xl ${isDark ? 'text-white/90' : 'text-gray-700'} leading-relaxed max-w-2xl card-animate-in`} style={{ animationDelay: '0.05s' }}>
-                  Join thousands of developers mastering coding skills through our comprehensive platform featuring
-                  <span className={`font-semibold ${isDark ? 'text-yellow-300' : 'text-yellow-600'} animate-pulse`}> interactive problems</span>,
-                  <span className={`font-semibold ${isDark ? 'text-green-300' : 'text-green-600'} animate-pulse`} style={{ animationDelay: '0.5s' }}> live contests</span>, and
-                  <span className={`font-semibold ${isDark ? 'text-yellow-300' : 'text-yellow-700'} animate-pulse`} style={{ animationDelay: '1s' }}> real-time battles</span>.
+                <p className={`text-lg sm:text-xl ${isDark ? 'text-white/80' : 'text-gray-700'} leading-relaxed max-w-xl mx-auto lg:mx-0 card-animate-in`} style={{ animationDelay: '0.05s' }}>
+                  Solve problems with <span className={`font-semibold ${isDark ? 'text-yellow-300' : 'text-yellow-700'}`}>AI hints that teach</span>, battle developers in{" "}
+                  <span className={`font-semibold ${isDark ? 'text-yellow-300' : 'text-yellow-700'}`}>live 1v1 matches</span> and climb{" "}
+                  <span className={`font-semibold ${isDark ? 'text-yellow-300' : 'text-yellow-700'}`}>weekly contests</span>.
+                </p>
+                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'} max-w-xl mx-auto lg:mx-0`}>
+                  Free to start &middot; No credit card &middot; Press <kbd className="ct-kbd">Ctrl</kbd> <kbd className="ct-kbd">K</kbd> to jump anywhere
                 </p>
               </div>
 
               {!user ? (
-                <div className={`flex flex-col sm:flex-row gap-4 card-animate-in ${getResponsiveSettings().buttonGap}`} style={{ animationDelay: '0.4s' }}>
+                <div className={`flex flex-col sm:flex-row gap-4 justify-center lg:justify-start card-animate-in ${getResponsiveSettings().buttonGap}`} style={{ animationDelay: '0.4s' }}>
                   <Link
                     to="/register"
                     className={`group relative overflow-hidden bg-gradient-to-r from-yellow-300 via-yellow-400 to-yellow-500 text-black hover:brightness-105 hover:shadow-gold-glow px-8 py-4 rounded-2xl font-bold transition-all duration-300 inline-flex items-center justify-center shadow-2xl ${isDark ? 'hover:shadow-white/25' : 'hover:shadow-yellow-500/25'} hover:scale-105 magnetic-hover`}
@@ -1507,7 +1509,7 @@ const Home: React.FC = () => {
                   </Link>
                 </div>
               ) : (
-                <div className={`flex flex-col sm:flex-row gap-4 card-animate-in ${getResponsiveSettings().buttonGap}`} style={{ animationDelay: '0.1s' }}>
+                <div className={`flex flex-col sm:flex-row gap-4 justify-center lg:justify-start card-animate-in ${getResponsiveSettings().buttonGap}`} style={{ animationDelay: '0.1s' }}>
                   <Link
                     to="/problems"
                     className={`group relative overflow-hidden bg-gradient-to-r from-yellow-300 via-yellow-400 to-yellow-500 text-black hover:brightness-105 hover:shadow-gold-glow px-8 py-4 rounded-2xl font-bold transition-all duration-300 inline-flex items-center justify-center shadow-2xl ${isDark ? 'hover:shadow-white/25' : 'hover:shadow-yellow-500/25'} hover:scale-105 magnetic-hover`}
@@ -1622,7 +1624,11 @@ const Home: React.FC = () => {
         </div>
       </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <StatsStrip />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
+          <FeatureBento />
+
           {/* Enhanced Explore Section */}
           <div className="mb-20">
             <div className="text-center mb-12">
@@ -2635,6 +2641,9 @@ const Home: React.FC = () => {
             </div>
           </div>
         </div>
+
+        <Testimonials />
+        <FinalCTA loggedIn={!!user} />
       </div>
 
       {/* Enhanced Footer */}

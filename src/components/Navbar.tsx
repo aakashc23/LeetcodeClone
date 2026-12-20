@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -13,8 +14,13 @@ import {
   Sun, 
   Coins,
   Flame,
-  ChevronDown
+  ChevronDown,
+  Search
 } from 'lucide-react';
+import { OPEN_PALETTE_EVENT } from './ux/GlobalUX';
+
+const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent || '');
+const openPalette = () => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT));
 
 const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
@@ -31,7 +37,36 @@ const Navbar: React.FC = () => {
     setIsMobileMenuOpen(false);
   };
 
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (path: string) =>
+    location.pathname === path || location.pathname.startsWith(path + '/');
+  const profileRef = useRef<HTMLDivElement>(null);
+
+  // Close menus on route change, Escape and outside click.
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+    setIsProfileOpen(false);
+  }, [location.pathname]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setIsProfileOpen(false); setIsMobileMenuOpen(false); }
+    };
+    const onDown = (e: MouseEvent) => {
+      if (profileRef.current && !profileRef.current.contains(e.target as Node)) setIsProfileOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onDown);
+    };
+  }, []);
+  useEffect(() => {
+    // Lock background scroll while the mobile drawer is open.
+    if (!isMobileMenuOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [isMobileMenuOpen]);
 
   const navItems = [
     { path: '/problems', label: 'Problems' },
@@ -53,7 +88,7 @@ const Navbar: React.FC = () => {
   };
 
   return (
-    <nav className={`sticky top-0 z-50 border-b transition-colors duration-200 ${
+    <nav aria-label="Primary" className={`sticky top-0 z-50 border-b transition-colors duration-200 ${
       isDark 
         ? 'glass-black border-transparent' 
         : 'bg-white/85 backdrop-blur-md border-yellow-700/20'
@@ -64,10 +99,11 @@ const Navbar: React.FC = () => {
           <Link 
             to="/" 
             onClick={() => handleNavigation('/')} 
-            className="flex items-center space-x-2 group"
+            className="flex items-center space-x-2 group shrink-0"
+            aria-label="CodeThrone home"
           >
-            <div className="p-1.5 rounded-lg bg-gradient-to-br from-yellow-300 to-yellow-600 shadow-gold-sm">
-              <Code className="h-5 w-5 text-black" />
+            <div className="p-1.5 rounded-lg bg-gradient-to-br from-yellow-300 to-yellow-600 shadow-gold-sm group-hover:shadow-gold-glow transition-shadow">
+              <Code className="h-5 w-5 text-black" aria-hidden="true" />
             </div>
             <span className="text-xl font-extrabold tracking-tight text-gold-gradient">
               CodeThrone
@@ -75,7 +111,7 @@ const Navbar: React.FC = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-1">
+          <div className="hidden lg:flex items-center gap-0.5">
             {navItems.map((item) => {
               const active = isActive(item.path);
               return (
@@ -83,24 +119,45 @@ const Navbar: React.FC = () => {
                   key={item.path}
                   to={item.path}
                   onClick={() => handleNavigation(item.path)}
-                  className={`px-4 py-2.5 text-base font-semibold transition-all duration-200 rounded-lg whitespace-nowrap ${
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative px-3 xl:px-4 py-2 text-[15px] font-semibold transition-colors duration-200 rounded-lg whitespace-nowrap ${
                     active
-                      ? isDark 
-                        ? 'text-yellow-300 border-b-2 border-yellow-400 rounded-b-none bg-yellow-400/5' 
-                        : 'text-yellow-800 border-b-2 border-yellow-600 rounded-b-none bg-yellow-50'
-                      : isDark 
-                        ? 'text-gray-300 hover:text-white hover:bg-yellow-400/10' 
+                      ? isDark ? 'text-yellow-300' : 'text-yellow-800'
+                      : isDark
+                        ? 'text-gray-300 hover:text-white hover:bg-yellow-400/10'
                         : 'text-gray-700 hover:text-gray-900 hover:bg-gray-100'
                   }`}
                 >
                   {item.label}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute left-3 right-3 -bottom-[13px] h-0.5 rounded-full bg-gradient-to-r from-yellow-300 to-yellow-600 transition-all duration-300 origin-center ${
+                      active ? 'opacity-100 scale-x-100 shadow-[0_0_10px_rgba(245,197,24,0.7)]' : 'opacity-0 scale-x-0'
+                    }`}
+                  />
                 </Link>
               );
             })}
           </div>
 
           {/* Desktop Right Section */}
-          <div className="hidden lg:flex items-center space-x-4">
+          <div className="hidden lg:flex items-center space-x-3">
+            {/* Command palette trigger */}
+            <button
+              type="button"
+              onClick={openPalette}
+              aria-label="Search (command palette)"
+              aria-keyshortcuts="Control+K Meta+K"
+              className={`group flex items-center gap-2 pl-3 pr-2 h-9 rounded-lg border text-sm transition-colors ${
+                isDark
+                  ? 'border-white/10 bg-white/5 text-gray-400 hover:text-white hover:border-yellow-400/40'
+                  : 'border-gray-200 bg-gray-50 text-gray-500 hover:text-gray-800 hover:border-yellow-500/60'
+              }`}
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden xl:inline pr-1">Search</span>
+              <kbd className="ct-kbd">{IS_MAC ? '\u2318K' : 'Ctrl K'}</kbd>
+            </button>
             {/* Streak Fire Icon */}
             {user && (
               <div className={`flex items-center px-3 py-1.5 rounded-lg border transition-colors duration-200 ${isDark ? 'bg-orange-900/20 border-orange-800 text-orange-400' : 'bg-orange-50 border-orange-200 text-orange-700 hover:bg-orange-100'}`}
@@ -128,6 +185,21 @@ const Navbar: React.FC = () => {
 
             {user ? (
               <div className="flex items-center space-x-3">
+                {user.role === 'admin' && (
+                  <Link
+                    to="/admin"
+                    className={`flex items-center gap-1.5 px-3 h-9 rounded-lg border text-sm font-semibold transition-colors ${
+                      isActive('/admin')
+                        ? 'btn-gold border-transparent'
+                        : isDark
+                          ? 'border-yellow-400/40 text-yellow-300 hover:bg-yellow-400/10'
+                          : 'border-yellow-600/50 text-yellow-800 hover:bg-yellow-50'
+                    }`}
+                  >
+                    <Shield className="h-4 w-4" aria-hidden="true" />
+                    Admin
+                  </Link>
+                )}
                 {/* Coins */}
                 <Link
                   to="/redeem"
@@ -142,9 +214,12 @@ const Navbar: React.FC = () => {
                 </Link>
 
                 {/* Profile Dropdown */}
-                <div className="relative">
+                <div className="relative" ref={profileRef}>
                   <button
                     onClick={() => setIsProfileOpen(!isProfileOpen)}
+                    aria-haspopup="menu"
+                    aria-expanded={isProfileOpen}
+                    aria-label="Account menu"
                     className={`flex items-center space-x-2 px-3 py-1.5 rounded-lg border transition-colors duration-200 ${
                       isDark
                         ? 'border-gray-700 hover:bg-gray-800'
@@ -169,7 +244,7 @@ const Navbar: React.FC = () => {
                   </button>
                   
                   {isProfileOpen && (
-                    <div className={`absolute right-0 mt-2 w-48 rounded-lg shadow-lg border py-1 ${
+                    <div role="menu" className={`absolute right-0 mt-2 w-48 rounded-lg shadow-lg border py-1 ${
                       isDark
                         ? 'bg-ink-800 border-yellow-400/20'
                         : 'bg-white border-gray-200'
@@ -237,9 +312,24 @@ const Navbar: React.FC = () => {
             )}
           </div>
 
+          {/* Mobile: search + menu */}
+          <div className="lg:hidden flex items-center gap-1">
+          <button
+            type="button"
+            onClick={openPalette}
+            aria-label="Search"
+            className={`p-2 rounded-lg transition-colors duration-200 ${
+              isDark ? 'text-gray-400 hover:text-white hover:bg-gray-800' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+            }`}
+          >
+            <Search className="h-5 w-5" aria-hidden="true" />
+          </button>
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-menu"
             className={`lg:hidden p-2 rounded-lg transition-colors duration-200 ${
               isDark
                 ? 'text-gray-400 hover:text-white hover:bg-gray-800'
@@ -248,10 +338,11 @@ const Navbar: React.FC = () => {
           >
             {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
+          </div>
         </div>
 
         {/* Mobile Navigation Overlay */}
-        {isMobileMenuOpen && (
+        {isMobileMenuOpen && createPortal(
           <>
             {/* Backdrop */}
             <div 
@@ -260,7 +351,7 @@ const Navbar: React.FC = () => {
             ></div>
             
             {/* Mobile Menu */}
-            <div className={`fixed top-0 left-0 w-80 h-full z-50 lg:hidden transform transition-transform duration-300 ${
+            <div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" className={`fixed top-0 left-0 w-80 max-w-[85vw] h-full overflow-y-auto z-50 lg:hidden transform transition-transform duration-300 ${
               isDark ? 'bg-ink-900 border-r border-yellow-400/15' : 'bg-white border-r border-gray-200'
             } shadow-2xl`}>
               {/* Header */}
@@ -277,6 +368,7 @@ const Navbar: React.FC = () => {
                 </Link>
                 <button
                   onClick={() => setIsMobileMenuOpen(false)}
+                  aria-label="Close menu"
                   className={`p-2 rounded-lg transition-colors duration-200 ${
                     isDark
                       ? 'text-gray-400 hover:text-white hover:bg-gray-800'
@@ -296,6 +388,7 @@ const Navbar: React.FC = () => {
                       key={item.path}
                       to={item.path}
                       onClick={() => handleNavigation(item.path)}
+                      aria-current={active ? 'page' : undefined}
                       className={`block px-4 py-3 rounded-lg text-sm font-medium transition-colors duration-200 ${
                         active
                           ? isDark ? 'text-yellow-300 bg-yellow-400/10' : 'text-yellow-800 bg-yellow-50'
@@ -418,7 +511,8 @@ const Navbar: React.FC = () => {
                 </button>
               </div>
             </div>
-          </>
+          </>,
+          document.body
         )}
       </div>
     </nav>

@@ -1,445 +1,252 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useParams } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
-import { useTheme } from '../contexts/ThemeContext';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
-import { User, Github, Linkedin, Trophy, Code, TrendingUp, Award, Star, Target, Zap, Activity, CheckCircle } from 'lucide-react';
-import { API_URL, SOCKET_URL } from "../config/api";
-import SubmissionCalendar from '../components/SubmissionCalendar';
+import {
+  Github, Linkedin, Trophy, Zap, Award, Target, Activity, MapPin, GraduationCap, Pencil, Camera,
+  CheckCircle2, Swords, Medal, Crown, Code2, X, Sparkles, UserX, Hash,
+} from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+import { API_URL } from '../config/api';
 import { showError, showSuccess } from '../utils/toast';
-// Animated Counter Component
-const AnimatedCounter: React.FC<{ end: number; duration?: number; prefix?: string; suffix?: string }> = ({ 
-  end, 
-  duration = 2000, 
-  prefix = '', 
-  suffix = '' 
-}) => {
-  const [count, setCount] = useState(0);
-  const [isVisible, setIsVisible] = useState(false);
-  const ref = useRef<HTMLSpanElement>(null);
+import SubmissionCalendar from '../components/SubmissionCalendar';
+import DifficultyDonut from '../components/profile/DifficultyDonut';
+import RatingChart, { RatingPoint } from '../components/profile/RatingChart';
+import { Avatar, DIFFICULTY_STYLES, Skeleton, SURFACE, fullDate, ratingTier, timeAgo } from '../components/discuss/shared';
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !isVisible) {
-          setIsVisible(true);
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (ref.current) {
-      observer.observe(ref.current);
-    }
-
-    return () => observer.disconnect();
-  }, [isVisible]);
-
-  useEffect(() => {
-    if (!isVisible) return;
-
-    let startTime: number;
-    let animationId: number;
-
-    const animate = (timestamp: number) => {
-      if (!startTime) startTime = timestamp;
-      const progress = Math.min((timestamp - startTime) / duration, 1);
-      
-      // Easing function for smooth animation
-      const easeOut = 1 - Math.pow(1 - progress, 3);
-      setCount(Math.floor(easeOut * end));
-
-      if (progress < 1) {
-        animationId = requestAnimationFrame(animate);
-      }
-    };
-
-    animationId = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(animationId);
-  }, [end, duration, isVisible]);
-
-  return <span ref={ref}>{prefix}{count}{suffix}</span>;
-};
-
-// Progress Circle Component
-const ProgressCircle: React.FC<{ 
-  percentage: number; 
-  size?: number; 
-  strokeWidth?: number; 
-  color?: string;
-  label?: string;
-}> = ({ 
-  percentage, 
-  size = 120, 
-  strokeWidth = 8, 
-  color = '#F5C518',
-  label 
-}) => {
-  const radius = (size - strokeWidth) / 2;
-  const circumference = radius * 2 * Math.PI;
-  const offset = circumference - (percentage / 100) * circumference;
-
-  return (
-    <div className="relative flex items-center justify-center">
-      <svg width={size} height={size} className="transform -rotate-90">
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          stroke="currentColor"
-          strokeWidth={strokeWidth}
-          fill="transparent"
-          className="text-gray-200 dark:text-gray-700"
-        />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          stroke={color}
-          strokeWidth={strokeWidth}
-          fill="transparent"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          strokeLinecap="round"
-          className="transition-all duration-1000 ease-out"
-        />
-      </svg>
-      <div className="absolute inset-0 flex items-center justify-center flex-col">
-        <span className="text-xl font-bold text-gray-900 dark:text-white">
-          <AnimatedCounter end={Math.round(percentage)} suffix="%" />
-        </span>
-        {label && (
-          <span className="text-xs text-gray-600 dark:text-gray-400 text-center">{label}</span>
-        )}
-      </div>
-    </div>
-  );
-};
-
-// Mini Chart Component for activity
-const ActivityChart: React.FC<{ data: number[] }> = ({ data }) => {
-  const maxValue = Math.max(...data, 1);
-  
-  return (
-    <div className="flex items-end space-x-1 h-12">
-      {data.map((value, index) => (
-        <div
-          key={index}
-          className="bg-gradient-to-t from-gold-500 to-gold-400 rounded-t transition-all duration-1000 ease-out"
-          style={{
-            height: `${(value / maxValue) * 100}%`,
-            width: '8px',
-            animationDelay: `${index * 100}ms`
-          }}
-        />
-      ))}
-    </div>
-  );
-};
-// import { Card, CardHeader, CardContent, CardTitle } from '../components/Card'; // Adjust path if needed
-
-export const Card: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = "" }) => (
-  <div className={`bg-white dark:bg-ink-800 rounded-lg shadow-sm p-6 ${className}`}>{children}</div>
-);
-
-export const CardHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="mb-4">{children}</div>
-);
-
-export const CardContent: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div>{children}</div>
-);
-
-export const CardTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{children}</h3>
-);
-
-
-interface UserProfile {
+interface Profile {
   _id: string;
   username: string;
-  email: string;
+  email?: string;
   role: string;
-  totalProblemsCount?: number; // Add this field
+  createdAt?: string;
+  totalProblemsCount?: number;
   profile: {
-    firstName: string;
-    lastName: string;
-    linkedIn: string;
-    github: string;
-    avatar: string;
-    bio: string;
-    location: string;
-    college: string;
-    branch: string;
-    graduationYear: number;
+    firstName: string; lastName: string; linkedIn: string; github: string; avatar: string; bio: string;
+    location: string; college: string; branch: string; graduationYear: number | null;
   };
   stats: {
-    problemsSolved: {
-      total: number;
-      easy: number;
-      medium: number;
-      hard: number;
-    };
-    problemsAttempted: number;
-    totalSubmissions: number;
-    correctSubmissions: number;
-    accuracy: number;
-    currentStreak: number;
-    maxStreak: number;
-    lastSubmissionDate: string;
+    problemsSolved: { total: number; easy: number; medium: number; hard: number };
+    problemsAttempted: number; totalSubmissions: number; correctSubmissions: number; accuracy: number;
+    currentStreak: number; maxStreak: number;
+    gamesPlayed?: number; gamesWon?: number; rapidFireGamesPlayed?: number; rapidFireGamesWon?: number;
   };
-  ratings: {
-    gameRating: number;
-    rapidFireRating: number;
-    contestRating: number;
-    globalRank: number;
-    percentile: number;
-  };
-  topicProgress: {
-    topic: string;
-    solved: number;
-    total: number;
-  }[];
-  solvedProblems: {
-    _id: string;
-    title: string;
-    difficulty: string;
-  }[];
-  gameHistory: {
-    opponent: {
-      username: string;
-    };
-    result: string;
-    ratingChange: number;
-    problem: {
-      title: string;
-      difficulty: string;
-    };
-    date: string;
-  }[];
-  contestHistory: {
-    contest: {
-      name: string;
-    };
-    rank: number;
-    score: number;
-    ratingChange: number;
-    date: string;
-  }[];
-  submissions: {
-    problem: string;
-    status: string;
-    language: string;
-    runtime: number;
-    memory: number;
-    date: string;
-  }[];
-  recentActivities: {
-    type: string;
-    date: string;
-    message: string;
-  }[];
+  ratings: { gameRating: number; rapidFireRating: number; contestRating: number; globalRank: number; percentile: number };
+  topicProgress: { topic: string; solved: number; total: number }[];
+  badges: { name: string; description?: string; earnedAt?: string; iconUrl?: string }[];
+  solvedProblems: { _id: string; title: string; difficulty: string; tags?: string[] }[];
+  gameHistory: { opponent?: { username: string } | null; result: string; ratingChange: number; problem?: { title: string; difficulty: string } | null; date: string }[];
+  contestHistory: { contest?: { name: string } | null; rank: number; score: number; ratingChange: number; date: string; problemsSolved?: number; totalProblems?: number }[];
+  submissions: { problem: string; status: string; language: string; runtime: number; memory: number; date: string }[];
+  recentActivities: { type: string; date: string; message: string }[];
+  recentAccepted: { problem: { _id: string; title: string; difficulty: string; serialNumber?: number }; language?: string; runtime?: number; date: string }[];
+  difficultyTotals: { total: number; easy: number; medium: number; hard: number };
+  solvedByDifficulty: { easy: number; medium: number; hard: number } | null;
+  ranking: { totalUsers: number; contestRank: number; gameRank: number; percentile: number } | null;
 }
 
-const Profile: React.FC = () => {
+const AVATARS = [
+  'https://png.pngtree.com/background/20230611/original/pngtree-cartoon-with-a-man-in-glasses-wearing-headphones-picture-image_3169569.jpg',
+  'https://www.freepngimg.com/download/youtube/63841-profile-twitch-youtube-avatar-discord-free-download-image.png',
+  'https://png.pngtree.com/png-clipart/20230531/original/pngtree-3d-avatar-a-nurse-female-png-image_9174297.png',
+  'https://static.vecteezy.com/system/resources/previews/021/907/479/large_2x/anime-girl-avatar-ai-generated-photo.jpg',
+  'https://wallpapers.com/images/hd/aesthetic-profile-picture-pjnvodm0tj798j1q.jpg',
+  'https://toppng.com/uploads/preview/cool-avatar-transparent-image-cool-boy-avatar-11562893383qsirclznyw.png',
+];
+
+function normalize(d: any): Profile {
+  const p = d.profile || {};
+  const s = d.stats || {};
+  const r = d.ratings || {};
+  return {
+    _id: d._id || '',
+    username: d.username || '',
+    email: d.email,
+    role: d.role || 'user',
+    createdAt: d.createdAt,
+    totalProblemsCount: d.totalProblemsCount,
+    profile: {
+      firstName: p.firstName || '', lastName: p.lastName || '', linkedIn: p.linkedIn || '', github: p.github || '',
+      avatar: p.avatar || '', bio: p.bio || '', location: p.location || '', college: p.college || '',
+      branch: p.branch || '', graduationYear: p.graduationYear || null,
+    },
+    stats: {
+      problemsSolved: {
+        total: s.problemsSolved?.total || 0, easy: s.problemsSolved?.easy || 0,
+        medium: s.problemsSolved?.medium || 0, hard: s.problemsSolved?.hard || 0,
+      },
+      problemsAttempted: s.problemsAttempted || 0, totalSubmissions: s.totalSubmissions || 0,
+      correctSubmissions: s.correctSubmissions || 0, accuracy: s.accuracy || 0,
+      currentStreak: s.currentStreak || 0, maxStreak: s.maxStreak || 0,
+      gamesPlayed: s.gamesPlayed || 0, gamesWon: s.gamesWon || 0,
+      rapidFireGamesPlayed: s.rapidFireGamesPlayed || 0, rapidFireGamesWon: s.rapidFireGamesWon || 0,
+    },
+    ratings: {
+      gameRating: r.gameRating ?? 1200, rapidFireRating: r.rapidFireRating ?? 1200,
+      contestRating: r.contestRating ?? 1200, globalRank: r.globalRank || 0, percentile: r.percentile || 0,
+    },
+    topicProgress: d.topicProgress || [],
+    badges: d.badges || [],
+    solvedProblems: d.solvedProblems || [],
+    gameHistory: d.gameHistory || [],
+    contestHistory: d.contestHistory || [],
+    submissions: d.submissions || [],
+    recentActivities: d.recentActivities || [],
+    recentAccepted: d.recentAccepted || [],
+    difficultyTotals: d.difficultyTotals || { total: d.totalProblemsCount || 0, easy: 0, medium: 0, hard: 0 },
+    solvedByDifficulty: d.solvedByDifficulty || null,
+    ranking: d.ranking || null,
+  };
+}
+
+const Card: React.FC<{ title?: React.ReactNode; action?: React.ReactNode; className?: string; children: React.ReactNode }> = ({ title, action, className = '', children }) => (
+  <section className={`${SURFACE} min-w-0 p-5 sm:p-6 ${className}`}>
+    {(title || action) && (
+      <div className="mb-4 flex items-center justify-between gap-3">
+        {title && <h2 className="flex items-center gap-2 text-base font-bold text-gray-900 dark:text-white">{title}</h2>}
+        {action}
+      </div>
+    )}
+    {children}
+  </section>
+);
+
+const Empty: React.FC<{ icon: React.ReactNode; title: string; hint?: string; cta?: { to: string; label: string } }> = ({ icon, title, hint, cta }) => (
+  <div className="flex flex-col items-center px-4 py-8 text-center">
+    <div className="mb-2 text-gold-500/60">{icon}</div>
+    <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">{title}</p>
+    {hint && <p className="mt-0.5 max-w-xs text-xs text-gray-500 dark:text-gray-400">{hint}</p>}
+    {cta && <Link to={cta.to} className="mt-3 rounded-lg border border-gold-500/50 px-3 py-1.5 text-xs font-bold text-gold-800 hover:bg-gold-400/10 dark:text-gold-300">{cta.label}</Link>}
+  </div>
+);
+
+const ProfilePage: React.FC = () => {
   const { username } = useParams<{ username: string }>();
   const { user, refreshUser } = useAuth();
-  const { isDark } = useTheme();
-  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const navigate = useNavigate();
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [imageUploading, setImageUploading] = useState(false);
-  const [showAvatarModal, setShowAvatarModal] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [showAvatarModal, setShowAvatarModal] = useState(false);
+  const [imageUploading, setImageUploading] = useState(false);
+  const [lbTab, setLbTab] = useState<'topContest' | 'topGame' | 'topRapidFire'>('topContest');
   const [leaderboard, setLeaderboard] = useState<{ topContest: any[]; topGame: any[]; topRapidFire: any[] }>({ topContest: [], topGame: [], topRapidFire: [] });
-  const [editForm, setEditForm] = useState({
-    firstName: '',
-    lastName: '',
-    linkedIn: '',
-    github: '',
-    bio: '',
-    location: '',
-    college: '',
-    branch: '',
-    graduationYear: ''
-  });
+  const [editForm, setEditForm] = useState({ firstName: '', lastName: '', linkedIn: '', github: '', bio: '', location: '', college: '', branch: '', graduationYear: '' });
 
-  useEffect(() => {
-    if (username) {
-      // console.log('🔍 Profile component: Fetching profile for username:', username);
-      fetchProfile();
-    }
-  }, [username]);
-
-  const navigate = useNavigate();
-
-  useEffect(() => {
-  const fetchLeaderboard = async () => {
-    try {
-      const response = await axios.get(`${API_URL}/stats/global-leaderboard`);
-      setLeaderboard(response.data);
-    } catch (error) {
-      showError('Error fetching leaderboard');
-    }
-  };
-  fetchLeaderboard();
-}, []);
-
-  const fetchProfile = async () => {
-    // console.log('📡 Fetching profile for username:', username);
+  const fetchProfile = useCallback(async () => {
+    if (!username) return;
     setLoading(true);
     setError(null);
-    
     try {
-      const response = await axios.get(`${API_URL}/profile/${username}`);
-      // console.log('✅ Profile data received:', response.data);
-      
-      const profileData = response.data;
-      
-      // Ensure all required fields exist with defaults
-      const normalizedProfile: UserProfile = {
-        _id: profileData._id || '',
-        username: profileData.username || '',
-        email: profileData.email || '',
-        role: profileData.role || 'user',
-        totalProblemsCount: profileData.totalProblemsCount || 100, // Default fallback
-        profile: {
-          firstName: profileData.profile?.firstName || '',
-          lastName: profileData.profile?.lastName || '',
-          linkedIn: profileData.profile?.linkedIn || '',
-          github: profileData.profile?.github || '',
-          avatar: profileData.profile?.avatar || '',
-          bio: profileData.profile?.bio || '',
-          location: profileData.profile?.location || '',
-          college: profileData.profile?.college || '',
-          branch: profileData.profile?.branch || '',
-          graduationYear: profileData.profile?.graduationYear || 0
-        },
-        stats: {
-          problemsSolved: {
-            total: profileData.stats?.problemsSolved?.total || 0,
-            easy: profileData.stats?.problemsSolved?.easy || 0,
-            medium: profileData.stats?.problemsSolved?.medium || 0,
-            hard: profileData.stats?.problemsSolved?.hard || 0
-          },
-          problemsAttempted: profileData.stats?.problemsAttempted || 0,
-          totalSubmissions: profileData.stats?.totalSubmissions || 0,
-          correctSubmissions: profileData.stats?.correctSubmissions || 0,
-          accuracy: profileData.stats?.accuracy || 0,
-          currentStreak: profileData.stats?.currentStreak || 0,
-          maxStreak: profileData.stats?.maxStreak || 0,
-          lastSubmissionDate: profileData.stats?.lastSubmissionDate || ''
-        },
-        ratings: {
-          gameRating: profileData.ratings?.gameRating || 1200,
-          rapidFireRating: profileData.ratings?.rapidFireRating || 1200,
-          contestRating: profileData.ratings?.contestRating || 1200,
-          globalRank: profileData.ratings?.globalRank || 0,
-          percentile: profileData.ratings?.percentile || 0
-        },
-        topicProgress: profileData.topicProgress || [],
-        solvedProblems: profileData.solvedProblems || [],
-        gameHistory: profileData.gameHistory || [],
-        contestHistory: profileData.contestHistory || [],
-        submissions: profileData.submissions || [],
-        recentActivities: profileData.recentActivities || []
-      };
-      
-      setProfile(normalizedProfile);
-      
-      // Set edit form data
+      const headers = localStorage.getItem('token') ? { Authorization: `Bearer ${localStorage.getItem('token')}` } : undefined;
+      const res = await axios.get(`${API_URL}/profile/${encodeURIComponent(username)}`, { headers });
+      const n = normalize(res.data);
+      setProfile(n);
       setEditForm({
-        firstName: normalizedProfile.profile.firstName,
-        lastName: normalizedProfile.profile.lastName,
-        linkedIn: normalizedProfile.profile.linkedIn,
-        github: normalizedProfile.profile.github,
-        bio: normalizedProfile.profile.bio,
-        location: normalizedProfile.profile.location,
-        college: normalizedProfile.profile.college,
-        branch: normalizedProfile.profile.branch,
-        graduationYear: normalizedProfile.profile.graduationYear.toString()
+        firstName: n.profile.firstName, lastName: n.profile.lastName, linkedIn: n.profile.linkedIn, github: n.profile.github,
+        bio: n.profile.bio, location: n.profile.location, college: n.profile.college, branch: n.profile.branch,
+        graduationYear: n.profile.graduationYear ? String(n.profile.graduationYear) : '',
       });
-      
-      // console.log('✅ Profile normalized and set successfully');
-    } catch (error: any) {
-      showError('Error fetching profile');
-      // console.error('❌ Error response:', error.response?.data);
-      setError(error.response?.data?.message || 'Failed to load profile');
+    } catch (e: any) {
+      setError(e.response?.status === 404 ? 'No user with that username exists.' : e.response?.data?.message || 'Failed to load profile');
       setProfile(null);
     } finally {
       setLoading(false);
     }
-  };
+  }, [username]);
+
+  useEffect(() => { setIsEditing(false); fetchProfile(); }, [fetchProfile]);
+
+  useEffect(() => {
+    axios.get(`${API_URL}/stats/global-leaderboard`).then((r) => setLeaderboard(r.data)).catch(() => {});
+  }, []);
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsUpdating(true);
     try {
       const token = localStorage.getItem('token');
-      // console.log('🔄 Updating profile...', editForm);
-
-      const response = await axios.put(`${API_URL}/profile/update`, {
-        profile: {
-          ...editForm,
-          graduationYear: editForm.graduationYear ? parseInt(editForm.graduationYear) : null
-        }
-      }, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-      
-      // console.log('✅ Profile updated successfully:', response.data);
+      await axios.put(`${API_URL}/profile/update`, {
+        profile: { ...editForm, graduationYear: editForm.graduationYear ? parseInt(editForm.graduationYear) : null, avatar: profile?.profile.avatar },
+      }, { headers: { Authorization: `Bearer ${token}` } });
       showSuccess('Profile updated successfully');
       setIsEditing(false);
       fetchProfile();
-      // Refresh user data in AuthContext
       await refreshUser();
-    } catch (error: any) {
-      showError('Error updating profile');
-      // console.error('❌ Error response:', error.response?.data);
-      alert(error.response?.data?.message || 'Failed to update profile. Please try again.');
+    } catch (err: any) {
+      showError(err.response?.data?.message || 'Error updating profile');
     } finally {
       setIsUpdating(false);
     }
   };
 
-  // Avatar upload handler removed; now using avatar picker modal only
-
-  const getDifficultyColor = (difficulty: string) => {
-    switch (difficulty) {
-      case 'Easy': return 'text-green-700 bg-green-200 dark:text-green-300 dark:bg-green-800/50';
-      case 'Medium': return 'text-yellow-700 bg-yellow-200 dark:text-yellow-300 dark:bg-yellow-800/50';
-      case 'Hard': return 'text-red-700 bg-red-200 dark:text-red-300 dark:bg-red-800/50';
-      default: return 'text-gray-700 bg-gray-200 dark:text-gray-300 dark:bg-ink-800/50';
+  const pickAvatar = async (url: string) => {
+    if (!profile) return;
+    setImageUploading(true);
+    try {
+      const res = await fetch(`${API_URL}/profile/update`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('token')}` },
+        body: JSON.stringify({ profile: { ...profile.profile, avatar: url } }),
+      });
+      if (res.ok) {
+        setProfile((p) => p && { ...p, profile: { ...p.profile, avatar: url } });
+        setShowAvatarModal(false);
+        refreshUser?.();
+      } else showError('Could not update avatar');
+    } finally {
+      setImageUploading(false);
     }
   };
 
-  const getResultColor = (result: string) => {
-    switch (result) {
-      case 'win': return 'text-green-600';
-      case 'lose': return 'text-red-600';
-      case 'draw': return 'text-gray-600';
-      default: return 'text-gray-600';
-    }
-  };
+  const isOwnProfile = !!user && !!profile && user.username === profile.username;
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'accepted': return 'text-green-700 bg-green-200 dark:text-green-300 dark:bg-green-800/50';
-      case 'wrong': return 'text-red-700 bg-red-200 dark:text-red-300 dark:bg-red-800/50';
-      default: return 'text-gray-700 bg-gray-200 dark:text-gray-300 dark:bg-ink-800/50';
+  // ---- derived data ----
+  const ratingPoints: RatingPoint[] = useMemo(() => {
+    if (!profile) return [];
+    const seen = new Set<string>();
+    const rows = profile.contestHistory
+      .filter((c) => c && c.date)
+      .filter((c) => { const k = `${c.contest?.name}-${c.date}`; if (seen.has(k)) return false; seen.add(k); return true; })
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    let r = profile.ratings.contestRating;
+    const out: RatingPoint[] = [];
+    for (let i = rows.length - 1; i >= 0; i--) {
+      out.unshift({ date: rows[i].date, rating: r, change: rows[i].ratingChange || 0, contest: rows[i].contest?.name || 'Contest', rank: rows[i].rank });
+      r -= rows[i].ratingChange || 0;
     }
-  };
+    return out;
+  }, [profile]);
+
+  const skills = useMemo(() => {
+    if (!profile) return [] as { topic: string; solved: number }[];
+    if (profile.topicProgress.length > 0) {
+      return [...profile.topicProgress].filter((t) => t.topic).sort((a, b) => b.solved - a.solved).map((t) => ({ topic: t.topic, solved: t.solved }));
+    }
+    const m = new Map<string, number>();
+    profile.solvedProblems.forEach((p) => (p.tags || []).forEach((t) => m.set(t, (m.get(t) || 0) + 1)));
+    return [...m.entries()].sort((a, b) => b[1] - a[1]).map(([topic, solved]) => ({ topic, solved }));
+  }, [profile]);
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-ink-900">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gold-500 mx-auto mb-4"></div>
-          <p className="text-gray-600 dark:text-gray-300">Loading profile...</p>
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8" aria-busy="true" aria-label="Loading profile">
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-4">
+            <div className={`${SURFACE} space-y-4 p-6`}>
+              <Skeleton className="mx-auto h-24 w-24 rounded-full" />
+              <Skeleton className="mx-auto h-6 w-40" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+            <Skeleton className="h-40 w-full rounded-2xl" />
+          </div>
+          <div className="space-y-6 lg:col-span-8">
+            <Skeleton className="h-52 w-full rounded-2xl" />
+            <Skeleton className="h-64 w-full rounded-2xl" />
+            <Skeleton className="h-52 w-full rounded-2xl" />
+          </div>
         </div>
       </div>
     );
@@ -447,1198 +254,410 @@ const Profile: React.FC = () => {
 
   if (error || !profile) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-ink-900">
-        <div className="text-center">
-          <div className="w-16 h-16 bg-red-100 dark:bg-red-900 rounded-full flex items-center justify-center mx-auto mb-4">
-            <User className="h-8 w-8 text-red-600 dark:text-red-400" />
-          </div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Profile not found</h2>
-          <p className="text-gray-600 dark:text-gray-300 mb-4">{error || 'The user you\'re looking for doesn\'t exist.'}</p>
-          <button 
-            onClick={fetchProfile}
-            className="bg-gold-500 text-black px-4 py-2 rounded-md hover:bg-gold-400 transition-colors"
-          >
-            Try Again
-          </button>
+      <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-4 text-center">
+        <UserX className="mb-4 h-14 w-14 text-gold-500/70" />
+        <h2 className="mb-1 text-2xl font-bold text-gray-900 dark:text-white">Profile not found</h2>
+        <p className="mb-5 text-sm text-gray-600 dark:text-gray-400">{error || "The user you're looking for doesn't exist."}</p>
+        <div className="flex gap-2">
+          <button onClick={fetchProfile} className="btn-gold rounded-xl px-5 py-2.5 text-sm">Try Again</button>
+          <Link to="/problems" className="rounded-xl border border-gold-500/50 px-5 py-2.5 text-sm font-semibold text-gold-800 dark:text-gold-300">Browse problems</Link>
         </div>
       </div>
     );
   }
 
-  const isOwnProfile = user?.username === profile.username;
+  const { ratings, stats, ranking } = profile;
+  const tier = ratingTier(ratings.contestRating);
+  const fullName = [profile.profile.firstName, profile.profile.lastName].filter(Boolean).join(' ');
+
+  const fromDocs = profile.solvedByDifficulty && (profile.solvedByDifficulty.easy + profile.solvedByDifficulty.medium + profile.solvedByDifficulty.hard) > 0;
+  const solved = fromDocs ? profile.solvedByDifficulty! : { easy: stats.problemsSolved.easy, medium: stats.problemsSolved.medium, hard: stats.problemsSolved.hard };
+  const totals = profile.difficultyTotals;
+  const solvedTotal = solved.easy + solved.medium + solved.hard;
+  const accRate = stats.totalSubmissions > 0 ? Math.round((stats.correctSubmissions / stats.totalSubmissions) * 1000) / 10 : 0;
+
+  const percentile = ratings.percentile || ranking?.percentile || 0;
+  const topPct = percentile ? Math.max(0.1, Math.round((100 - percentile) * 10) / 10) : null;
+  const contestRank = ranking?.contestRank || ratings.globalRank || 0;
+  const peak = ratingPoints.length ? Math.max(...ratingPoints.map((p) => p.rating)) : ratings.contestRating;
+  const bestRank = (() => { const v = profile.contestHistory.map((c) => c.rank).filter((x) => x > 0); return v.length ? Math.min(...v) : 0; })();
+  const gameWinRate = profile.gameHistory.length ? Math.round((profile.gameHistory.filter((g) => g.result === 'win').length / profile.gameHistory.length) * 100) : 0;
+  const rfPlayed = stats.rapidFireGamesPlayed || 0;
+  const rfWinRate = rfPlayed ? Math.round(((stats.rapidFireGamesWon || 0) / rfPlayed) * 100) : 0;
+  const joined = profile.createdAt ? new Date(profile.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : '';
+  const org = [profile.profile.college, profile.profile.branch].filter(Boolean).join(' · ') + (profile.profile.graduationYear ? ` '${String(profile.profile.graduationYear).slice(-2)}` : '');
+  const recentContests = [...profile.contestHistory].filter((c) => c.contest).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 5);
+  const lb = leaderboard[lbTab] || [];
+  const lbKey = lbTab === 'topContest' ? 'contestRating' : lbTab === 'topGame' ? 'gameRating' : 'rapidFireRating';
+
+  const input = 'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-500/30 dark:border-white/15 dark:bg-ink-900 dark:text-white';
+  const lbl = 'mb-1 block text-xs font-semibold text-gray-600 dark:text-gray-300';
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 relative ${
-      isDark
-        ? "bg-gradient-to-br from-gray-900 via-slate-900 to-gray-900"
-        : "bg-gradient-to-br from-gray-50 via-white to-gray-100"
-    }`}>
-      {/* AI Cosmic Animation for Dark Mode */}
-      {isDark && (
-        <>
-          <style>{`
-            @keyframes ai-neural-pulse {
-              0%, 100% {
-                transform: translateX(0px) translateY(0px) scale(1) rotate(0deg);
-                opacity: 0.6;
-              }
-              25% {
-                transform: translateX(20px) translateY(-15px) scale(1.1) rotate(90deg);
-                opacity: 1;
-              }
-              50% {
-                transform: translateX(-10px) translateY(20px) scale(0.9) rotate(180deg);
-                opacity: 0.8;
-              }
-              75% {
-                transform: translateX(30px) translateY(5px) scale(1.05) rotate(270deg);
-                opacity: 0.9;
-              }
-            }
-            @keyframes ai-data-stream {
-              0% { transform: translateY(-100px) translateX(0px) rotate(0deg); opacity: 0; }
-              10% { opacity: 0.8; }
-              90% { opacity: 0.8; }
-              100% { transform: translateY(100vh) translateX(25px) rotate(360deg); opacity: 0; }
-            }
-            @keyframes neural-network {
-              0%, 100% { 
-                opacity: 0.4;
-                transform: scale(1) rotate(0deg);
-              }
-              50% { 
-                opacity: 1;
-                transform: scale(1.1) rotate(180deg);
-              }
-            }
-            @keyframes ai-constellation {
-              0% { transform: rotate(0deg) translateX(120px) rotate(0deg); }
-              100% { transform: rotate(360deg) translateX(120px) rotate(-360deg); }
-            }
-            @keyframes quantum-field {
-              0%, 100% { 
-                background: linear-gradient(45deg, rgba(245, 197, 24, 0.1), rgba(161, 98, 7, 0.1));
-                transform: scale(1) rotate(0deg);
-              }
-              33% { 
-                background: linear-gradient(45deg, rgba(16, 185, 129, 0.1), rgba(245, 197, 24, 0.1));
-                transform: scale(1.1) rotate(120deg);
-              }
-              66% { 
-                background: linear-gradient(45deg, rgba(161, 98, 7, 0.1), rgba(16, 185, 129, 0.1));
-                transform: scale(0.9) rotate(240deg);
-              }
-            }
-            @keyframes ai-circuit-flow {
-              0% { transform: translateX(-100px) translateY(0px) rotate(0deg); opacity: 0; }
-              10% { opacity: 0.7; }
-              90% { opacity: 0.7; }
-              100% { transform: translateX(100vw) translateY(20px) rotate(360deg); opacity: 0; }
-            }
-            .ai-neural-pulse {
-              animation: ai-neural-pulse 7s ease-in-out infinite;
-            }
-            .ai-data-stream {
-              animation: ai-data-stream 9s linear infinite;
-            }
-            .neural-network {
-              animation: neural-network 3s ease-in-out infinite;
-            }
-            .ai-constellation {
-              animation: ai-constellation 25s linear infinite;
-            }
-            .quantum-field {
-              animation: quantum-field 14s ease-in-out infinite;
-            }
-            .ai-circuit-flow {
-              animation: ai-circuit-flow 10s linear infinite;
-            }
-          `}</style>
-          
-          <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-            {/* Quantum field backgrounds */}
-            <div className="absolute top-1/4 left-1/5 w-96 h-96 quantum-field rounded-full blur-3xl"></div>
-            <div className="absolute bottom-1/3 right-1/4 w-80 h-80 quantum-field rounded-full blur-3xl" style={{ animationDelay: '5s' }}></div>
-            <div className="absolute top-2/3 left-1/3 w-64 h-64 quantum-field rounded-full blur-2xl" style={{ animationDelay: '10s' }}></div>
-            
-            {/* AI Neural Network Nodes */}
-            {Array.from({ length: 35 }).map((_, i) => (
-              <div
-                key={`neural-node-${i}`}
-                className={`neural-network absolute ${
-                  i % 7 === 0 ? 'w-2 h-2 bg-gold-400 rounded-full' :
-                  i % 7 === 1 ? 'w-1.5 h-1.5 bg-gold-400 rounded-full' :
-                  i % 7 === 2 ? 'w-2 h-2 bg-gold-400 rounded-full' :
-                  i % 7 === 3 ? 'w-1 h-1 bg-green-400 rounded-full' :
-                  i % 7 === 4 ? 'w-1.5 h-1.5 bg-gold-400 rounded-full' :
-                  i % 7 === 5 ? 'w-2 h-2 bg-gold-400 rounded-full' :
-                  'w-1.5 h-1.5 bg-gold-400 rounded-full'
-                }`}
-                style={{
-                  left: `${Math.random() * 100}%`,
-                  top: `${Math.random() * 100}%`,
-                  animationDelay: `${Math.random() * 3}s`,
-                  animationDuration: `${3 + Math.random() * 2}s`,
-                }}
-              />
-            ))}
-            
-            {/* AI Data Streams */}
-            {Array.from({ length: 12 }).map((_, i) => (
-              <div
-                key={`data-stream-${i}`}
-                className={`ai-data-stream absolute w-1 h-6 ${
-                  i % 4 === 0 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
-                  i % 4 === 1 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
-                  i % 4 === 2 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
-                  'bg-gradient-to-b from-green-400 to-transparent'
-                }`}
-                style={{
-                  left: `${Math.random() * 100}%`,
-                  animationDelay: `${Math.random() * 9}s`,
-                  animationDuration: `${9 + Math.random() * 4}s`,
-                }}
-              />
-            ))}
-
-            {/* AI Circuit Flow */}
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div
-                key={`circuit-flow-${i}`}
-                className={`ai-circuit-flow absolute w-1 h-1 ${
-                  i % 4 === 0 ? 'bg-gold-400' :
-                  i % 4 === 1 ? 'bg-gold-400' :
-                  i % 4 === 2 ? 'bg-gold-400' : 'bg-green-400'
-                } rounded-full`}
-                style={{
-                  top: `${Math.random() * 100}%`,
-                  animationDelay: `${Math.random() * 10}s`,
-                  animationDuration: `${10 + Math.random() * 5}s`,
-                }}
-              />
-            ))}
-
-            {/* AI Constellation Orbiters */}
-            <div className="absolute top-1/4 left-1/4 w-4 h-4">
-              <div className="ai-constellation w-2 h-2 bg-gold-400 rounded-full neural-network"></div>
-            </div>
-            <div className="absolute top-3/4 right-1/3 w-4 h-4">
-              <div className="ai-constellation w-2 h-2 bg-gold-400 rounded-full neural-network" style={{ animationDelay: '8s' }}></div>
-            </div>
-            <div className="absolute top-1/2 left-2/3 w-4 h-4">
-              <div className="ai-constellation w-2 h-2 bg-gold-400 rounded-full neural-network" style={{ animationDelay: '12s' }}></div>
-            </div>
-
-            {/* AI Neural Pulse Elements */}
-            {Array.from({ length: 10 }).map((_, i) => (
-              <div
-                key={`ai-pulse-${i}`}
-                className={`ai-neural-pulse absolute ${
-                  i % 4 === 0 ? 'w-4 h-4 bg-gradient-to-br from-gold-500/40 to-gold-500/40' :
-                  i % 4 === 1 ? 'w-3 h-3 bg-gradient-to-br from-gold-500/40 to-gold-500/40' :
-                  i % 4 === 2 ? 'w-3.5 h-3.5 bg-gradient-to-br from-green-500/40 to-gold-500/40' :
-                  'w-4 h-4 bg-gradient-to-br from-gold-500/40 to-gold-500/40'
-                } rounded-full blur-sm`}
-                style={{
-                  left: `${Math.random() * 100}%`,
-                  top: `${Math.random() * 100}%`,
-                  animationDuration: `${7 + Math.random() * 3}s`,
-                  animationDelay: `${Math.random() * 7}s`,
-                }}
-              />
-            ))}
-          </div>
-        </>
-      )}
-
-      {/* Light Mode AI Animation */}
-      {!isDark && (
-        <>
-          <style>{`
-            @keyframes light-ai-float {
-              0%, 100% {
-                transform: translateY(0px) translateX(0px) rotate(0deg);
-                opacity: 0.5;
-              }
-              25% {
-                transform: translateY(-10px) translateX(12px) rotate(90deg);
-                opacity: 0.8;
-              }
-              50% {
-                transform: translateY(6px) translateX(-8px) rotate(180deg);
-                opacity: 1;
-              }
-              75% {
-                transform: translateY(-15px) translateX(18px) rotate(270deg);
-                opacity: 0.6;
-              }
-            }
-            @keyframes light-data-particle {
-              0% { transform: translateY(-30px) translateX(0px) rotate(0deg); opacity: 0; }
-              10% { opacity: 0.6; }
-              90% { opacity: 0.6; }
-              100% { transform: translateY(100vh) translateX(20px) rotate(360deg); opacity: 0; }
-            }
-            @keyframes ai-aurora {
-              0%, 100% { 
-                background: linear-gradient(45deg, rgba(245, 197, 24, 0.12), rgba(161, 98, 7, 0.12));
-                transform: scale(1) rotate(0deg);
-              }
-              33% { 
-                background: linear-gradient(45deg, rgba(16, 185, 129, 0.12), rgba(245, 197, 24, 0.12));
-                transform: scale(1.05) rotate(120deg);
-              }
-              66% { 
-                background: linear-gradient(45deg, rgba(161, 98, 7, 0.12), rgba(16, 185, 129, 0.12));
-                transform: scale(0.95) rotate(240deg);
-              }
-            }
-            @keyframes light-neural-glow {
-              0%, 100% { 
-                box-shadow: 0 0 10px rgba(245, 197, 24, 0.3), 0 0 20px rgba(161, 98, 7, 0.2);
-                opacity: 0.5; 
-              }
-              50% { 
-                box-shadow: 0 0 20px rgba(245, 197, 24, 0.5), 0 0 40px rgba(161, 98, 7, 0.4);
-                opacity: 1; 
-              }
-            }
-            .light-ai-float {
-              animation: light-ai-float 6s ease-in-out infinite;
-            }
-            .light-data-particle {
-              animation: light-data-particle 8s linear infinite;
-            }
-            .ai-aurora {
-              animation: ai-aurora 11s ease-in-out infinite;
-            }
-            .light-neural-glow {
-              animation: light-neural-glow 2.8s ease-in-out infinite;
-            }
-          `}</style>
-          
-          <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-            {/* AI Aurora backgrounds */}
-            <div className="absolute top-1/5 left-1/3 w-96 h-96 ai-aurora rounded-full blur-3xl"></div>
-            <div className="absolute bottom-1/4 right-1/5 w-80 h-80 ai-aurora rounded-full blur-3xl" style={{ animationDelay: '4s' }}></div>
-            <div className="absolute top-2/3 left-1/6 w-64 h-64 ai-aurora rounded-full blur-2xl" style={{ animationDelay: '8s' }}></div>
-            
-            {/* Light Neural Network Nodes */}
-            {Array.from({ length: 25 }).map((_, i) => (
-              <div
-                key={`light-neural-${i}`}
-                className={`light-neural-glow absolute ${
-                  i % 6 === 0 ? 'w-2 h-2 bg-gold-400/60 rounded-full' :
-                  i % 6 === 1 ? 'w-1.5 h-1.5 bg-gold-400/60 rounded-full' :
-                  i % 6 === 2 ? 'w-2 h-2 bg-gold-400/60 rounded-full' :
-                  i % 6 === 3 ? 'w-1 h-1 bg-green-400/60 rounded-full' :
-                  i % 6 === 4 ? 'w-1.5 h-1.5 bg-gold-400/60 rounded-full' :
-                  'w-2 h-2 bg-gold-400/60 rounded-full'
-                }`}
-                style={{
-                  left: `${Math.random() * 100}%`,
-                  top: `${Math.random() * 100}%`,
-                  animationDelay: `${Math.random() * 2.8}s`,
-                  animationDuration: `${2.8 + Math.random() * 1.5}s`,
-                }}
-              />
-            ))}
-            
-            {/* Light Data Particles */}
-            {Array.from({ length: 15 }).map((_, i) => (
-              <div
-                key={`light-data-${i}`}
-                className={`light-data-particle absolute w-1 h-1 ${
-                  i % 5 === 0 ? 'bg-gold-300/50' :
-                  i % 5 === 1 ? 'bg-gold-300/50' :
-                  i % 5 === 2 ? 'bg-gold-300/50' :
-                  i % 5 === 3 ? 'bg-green-300/50' : 'bg-gold-300/50'
-                } rounded-full`}
-                style={{
-                  left: `${Math.random() * 100}%`,
-                  animationDelay: `${Math.random() * 8}s`,
-                  animationDuration: `${8 + Math.random() * 3}s`,
-                }}
-              />
-            ))}
-
-            {/* Light AI Float Elements */}
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div
-                key={`light-ai-${i}`}
-                className={`light-ai-float absolute ${
-                  i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-gold-200/50 to-gold-200/50' :
-                  i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-gold-200/50 to-gold-200/50' :
-                  i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-green-200/50 to-gold-200/50' :
-                  'w-2.5 h-2.5 bg-gradient-to-br from-gold-200/50 to-gold-200/50'
-                } rounded-full blur-sm`}
-                style={{
-                  left: `${Math.random() * 100}%`,
-                  top: `${Math.random() * 100}%`,
-                  animationDuration: `${6 + Math.random() * 2}s`,
-                  animationDelay: `${Math.random() * 6}s`,
-                }}
-              />
-            ))}
-          </div>
-        </>
-      )}
-      
-      <div className="relative z-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Profile Sidebar */}
-          <div className="lg:col-span-1">
-            <div className="bg-white dark:bg-ink-800 rounded-lg shadow-sm p-6 mb-6">
-              <div className="text-center mb-6">
-                <div className="relative w-24 h-24 mx-auto mb-4">
-                  {profile.profile.avatar && !profile.profile.avatar.startsWith('default:') ? (
-                    <img
-                      src={profile.profile.avatar}
-                      alt={profile.username}
-                      className="w-24 h-24 rounded-full object-cover border-4 border-gray-200 dark:border-ink-600"
-                    />
-                  ) : (
-                    <div className="w-24 h-24 bg-gradient-to-br from-orange-500 to-red-600 rounded-full flex items-center justify-center border-4 border-gray-200 dark:border-ink-600">
-                      <span className="text-white text-2xl font-bold">
-                        {profile.profile.avatar?.startsWith('default:') 
-                          ? profile.profile.avatar.replace('default:', '') 
-                          : profile.username.charAt(0).toUpperCase()}
-                      </span>
-                    </div>
-                  )}
-                  {/* Small avatar edit icon at bottom right */}
+    <div className="min-h-screen bg-gradient-to-b from-gold-50/60 via-transparent to-transparent dark:from-gold-400/[0.06]">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* ================= LEFT ================= */}
+          <aside className="min-w-0 space-y-6 lg:col-span-4 xl:col-span-3">
+            <section className={`${SURFACE} overflow-hidden`}>
+              <div className="h-20 bg-gradient-to-r from-gold-500/30 via-gold-300/20 to-transparent dark:from-gold-400/25" />
+              <div className="-mt-12 px-5 pb-5 sm:px-6">
+                <div className="relative mb-3 inline-block">
+                  <Avatar name={profile.username} src={profile.profile.avatar} rating={ratings.contestRating} size="lg" />
                   {isOwnProfile && (
                     <button
                       type="button"
-                      className="absolute bottom-0 right-0 w-8 h-8 bg-gold-500 rounded-full flex items-center justify-center hover:bg-gold-400 transition-colors shadow-lg focus:outline-none border-2 border-white dark:border-ink-600"
                       onClick={() => setShowAvatarModal(true)}
+                      aria-label="Change avatar"
                       title="Change avatar"
+                      className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-gold-400 text-ink-950 shadow-lg hover:bg-gold-300 dark:border-ink-800"
                     >
-                      <User className="h-4 w-4 text-white" />
+                      <Camera className="h-4 w-4" />
                     </button>
                   )}
-                  {/* Avatar selection modal (outside avatar box, centered) */}
-                  {showAvatarModal && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60">
-                      <div className="bg-white dark:bg-ink-800 rounded-xl shadow-2xl p-8 max-w-md w-full relative">
-                        <button
-                          className="absolute top-2 right-2 text-gray-500 hover:text-gray-900 dark:hover:text-white text-xl font-bold"
-                          onClick={() => setShowAvatarModal(false)}
-                          aria-label="Close"
-                        >
-                          ×
-                        </button>
-                        <h2 className="text-lg font-bold mb-4 text-center text-gray-900 dark:text-white">Choose your avatar</h2>
-                        <div className="flex flex-wrap gap-4 justify-center mb-4">
-                          {[
-                            'https://png.pngtree.com/background/20230611/original/pngtree-cartoon-with-a-man-in-glasses-wearing-headphones-picture-image_3169569.jpg',
-                            'https://www.freepngimg.com/download/youtube/63841-profile-twitch-youtube-avatar-discord-free-download-image.png',
-                            'https://png.pngtree.com/png-clipart/20230531/original/pngtree-3d-avatar-a-nurse-female-png-image_9174297.png',
-                            'https://static.vecteezy.com/system/resources/previews/021/907/479/large_2x/anime-girl-avatar-ai-generated-photo.jpg',
-                            'https://wallpapers.com/images/hd/aesthetic-profile-picture-pjnvodm0tj798j1q.jpg',
-                            'https://toppng.com/uploads/preview/cool-avatar-transparent-image-cool-boy-avatar-11562893383qsirclznyw.png'
-                          ].map((url, idx) => (
-                            <button
-                              key={url}
-                              className={`focus:outline-none border-2 rounded-full w-16 h-16 p-1 transition-all duration-150 ${profile.profile.avatar === url ? 'border-gold-500 ring-2 ring-gold-500' : 'border-gray-300 dark:border-ink-600 hover:border-gold-500'}`}
-                              onClick={async () => {
-                                setImageUploading(true);
-                                try {
-                                  // Save avatar to DB
-                                  const res = await fetch(`${API_URL}/profile/update`, {
-                                    method: 'PUT',
-                                    headers: {
-                                      'Content-Type': 'application/json',
-                                      'Authorization': `Bearer ${localStorage.getItem('token')}`
-                                    },
-                                    body: JSON.stringify({ profile: { ...profile.profile, avatar: url } })
-                                  });
-                                  if (res.ok) {
-                                    setProfile(p => p && ({ ...p, profile: { ...p.profile, avatar: url } }));
-                                    setShowAvatarModal(false);
-                                    if (typeof refreshUser === 'function') refreshUser();
-                                  }
-                                } finally {
-                                  setImageUploading(false);
-                                }
-                              }}
-                              disabled={imageUploading}
-                            >
-                              <img src={url} alt={`Avatar ${idx+1}`} className="w-full h-full rounded-full object-cover" />
-                            </button>
-                          ))}
-                        </div>
-                        <button
-                          className="w-full mt-2 py-2 rounded-md bg-gray-200 dark:bg-ink-700 text-gray-800 dark:text-gray-200 font-semibold hover:bg-gray-300 dark:hover:bg-gray-600 transition-all"
-                          onClick={() => setShowAvatarModal(false)}
-                          disabled={imageUploading}
-                        >Cancel</button>
-                      </div>
-                    </div>
-                  )}
                 </div>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{profile.username}</h1>
-                {profile.profile.firstName && profile.profile.lastName && (
-                  <p className="text-gray-600 dark:text-gray-300">{profile.profile.firstName} {profile.profile.lastName}</p>
+                <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-gray-900 dark:text-white">{profile.username}</h1>
+                {fullName && <p className="text-sm text-gray-600 dark:text-gray-300">{fullName}</p>}
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold ${tier.chip}`}>
+                    <Crown className="h-3 w-3" /> {tier.name} · {ratings.contestRating}
+                  </span>
+                  {profile.role === 'admin' && <span className="rounded-full bg-gold-400 px-2 py-0.5 text-[10px] font-extrabold uppercase text-ink-950">Admin</span>}
+                </div>
+
+                {profile.profile.bio && <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-gray-600 dark:text-gray-300">{profile.profile.bio}</p>}
+
+                <dl className="mt-4 space-y-1.5 text-sm text-gray-600 dark:text-gray-300">
+                  {profile.profile.location && <div className="flex items-center gap-2"><MapPin className="h-4 w-4 shrink-0 text-gold-600 dark:text-gold-400" /><dd className="min-w-0 truncate">{profile.profile.location}</dd></div>}
+                  {org.trim() && <div className="flex items-center gap-2"><GraduationCap className="h-4 w-4 shrink-0 text-gold-600 dark:text-gold-400" /><dd className="min-w-0 truncate">{org}</dd></div>}
+                  {joined && <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 shrink-0 text-gold-600 dark:text-gold-400" /><dd>Joined {joined}</dd></div>}
+                </dl>
+
+                {(profile.profile.github || profile.profile.linkedIn) && (
+                  <div className="mt-4 flex gap-2">
+                    {profile.profile.github && (
+                      <a href={profile.profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-700 transition-colors hover:border-gold-500/60 hover:text-gold-700 dark:border-white/10 dark:text-gray-200 dark:hover:text-gold-300"><Github className="h-4 w-4" /></a>
+                    )}
+                    {profile.profile.linkedIn && (
+                      <a href={profile.profile.linkedIn} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-700 transition-colors hover:border-gold-500/60 hover:text-gold-700 dark:border-white/10 dark:text-gray-200 dark:hover:text-gold-300"><Linkedin className="h-4 w-4" /></a>
+                    )}
+                  </div>
                 )}
-                {profile.profile.bio && (
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">{profile.profile.bio}</p>
-                )}
-                {profile.profile.location && (
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">📍 {profile.profile.location}</p>
-                )}
-              </div>
-              
-              {isOwnProfile && (
-                <div className="mb-6">
+
+                {/* rank row */}
+                <div className="mt-5 grid grid-cols-2 gap-2">
+                  <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-3 dark:border-white/10 dark:bg-white/[0.03]">
+                    <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Rank</div>
+                    <div className="text-lg font-extrabold tabular-nums text-gray-900 dark:text-white">{contestRank ? `#${contestRank}` : 'Unranked'}</div>
+                    {ranking && <div className="text-[11px] text-gray-500 dark:text-gray-400">of {ranking.totalUsers}</div>}
+                  </div>
+                  <div className="rounded-xl border border-gold-500/30 bg-gold-400/[0.08] p-3">
+                    <div className="text-[11px] font-semibold uppercase tracking-wide text-gold-700 dark:text-gold-300">Percentile</div>
+                    <div className="whitespace-nowrap text-base font-extrabold tabular-nums text-gray-900 dark:text-white">{topPct != null ? `Top ${topPct}%` : 'N/A'}</div>
+                  </div>
+                </div>
+
+                {isOwnProfile && (
                   <button
-                    onClick={() => setIsEditing(!isEditing)}
-                    className="w-full bg-gold-500 text-black py-2 rounded-md hover:bg-gold-400 transition-colors"
+                    type="button"
+                    onClick={() => setIsEditing((v) => !v)}
+                    className="btn-gold mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm"
                   >
+                    {isEditing ? <X className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
                     {isEditing ? 'Cancel' : 'Edit Profile'}
                   </button>
-                </div>
-              )}
-              
-              {isEditing ? (
-                <form onSubmit={handleUpdateProfile} className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        First Name
-                      </label>
-                      <input
-                        type="text"
-                        value={editForm.firstName}
-                        onChange={(e) => setEditForm({...editForm, firstName: e.target.value})}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-700 dark:text-white"
-                      />
+                )}
+
+                {isOwnProfile && isEditing && (
+                  <form onSubmit={handleUpdateProfile} className="mt-4 space-y-3 border-t border-gray-200 pt-4 dark:border-white/10">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div><label htmlFor="e-first" className={lbl}>First name</label><input id="e-first" className={input} value={editForm.firstName} onChange={(e) => setEditForm({ ...editForm, firstName: e.target.value })} /></div>
+                      <div><label htmlFor="e-last" className={lbl}>Last name</label><input id="e-last" className={input} value={editForm.lastName} onChange={(e) => setEditForm({ ...editForm, lastName: e.target.value })} /></div>
                     </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                        Last Name
-                      </label>
-                      <input
-                        type="text"
-                        value={editForm.lastName}
-                        onChange={(e) => setEditForm({...editForm, lastName: e.target.value})}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-700 dark:text-white"
-                      />
+                    <div><label htmlFor="e-bio" className={lbl}>Bio</label><textarea id="e-bio" rows={3} className={input} value={editForm.bio} onChange={(e) => setEditForm({ ...editForm, bio: e.target.value })} /></div>
+                    <div><label htmlFor="e-loc" className={lbl}>Location</label><input id="e-loc" className={input} value={editForm.location} onChange={(e) => setEditForm({ ...editForm, location: e.target.value })} /></div>
+                    <div><label htmlFor="e-col" className={lbl}>College / Organisation</label><input id="e-col" className={input} value={editForm.college} onChange={(e) => setEditForm({ ...editForm, college: e.target.value })} /></div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div><label htmlFor="e-br" className={lbl}>Branch</label><input id="e-br" className={input} value={editForm.branch} onChange={(e) => setEditForm({ ...editForm, branch: e.target.value })} /></div>
+                      <div><label htmlFor="e-gy" className={lbl}>Grad year</label><input id="e-gy" type="number" className={input} value={editForm.graduationYear} onChange={(e) => setEditForm({ ...editForm, graduationYear: e.target.value })} /></div>
                     </div>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      Bio
-                    </label>
-                    <textarea
-                      value={editForm.bio}
-                      onChange={(e) => setEditForm({...editForm, bio: e.target.value})}
-                      rows={3}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-700 dark:text-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      Location
-                    </label>
-                    <input
-                      type="text"
-                      value={editForm.location}
-                      onChange={(e) => setEditForm({...editForm, location: e.target.value})}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-700 dark:text-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      LinkedIn
-                    </label>
-                    <input
-                      type="url"
-                      value={editForm.linkedIn}
-                      onChange={(e) => setEditForm({...editForm, linkedIn: e.target.value})}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-700 dark:text-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      GitHub
-                    </label>
-                    <input
-                      type="url"
-                      value={editForm.github}
-                      onChange={(e) => setEditForm({...editForm, github: e.target.value})}
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-gold-500 focus:border-transparent dark:bg-ink-700 dark:text-white"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={isUpdating}
-                    className={`w-full py-2 rounded-md transition-colors ${
-                      isUpdating 
-                        ? 'bg-gray-400 cursor-not-allowed' 
-                        : 'bg-green-600 hover:bg-green-700'
-                    } text-white`}
-                  >
-                    {isUpdating ? 'Saving...' : 'Save Changes'}
-                  </button>
-                </form>
+                    <div><label htmlFor="e-li" className={lbl}>LinkedIn</label><input id="e-li" type="url" className={input} value={editForm.linkedIn} onChange={(e) => setEditForm({ ...editForm, linkedIn: e.target.value })} /></div>
+                    <div><label htmlFor="e-gh" className={lbl}>GitHub</label><input id="e-gh" type="url" className={input} value={editForm.github} onChange={(e) => setEditForm({ ...editForm, github: e.target.value })} /></div>
+                    <button type="submit" disabled={isUpdating} className="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-bold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60">
+                      {isUpdating ? 'Saving…' : 'Save Changes'}
+                    </button>
+                  </form>
+                )}
+              </div>
+            </section>
+
+            {/* Badges */}
+            <Card title={<><Medal className="h-4 w-4 text-gold-500" /> Badges <span className="rounded-full bg-gold-400/20 px-1.5 text-xs text-gold-800 dark:text-gold-300">{profile.badges.length}</span></>}>
+              {profile.badges.length === 0 ? (
+                <Empty icon={<Medal className="h-8 w-8" />} title="No badges yet" hint={isOwnProfile ? 'Solve problems, keep a streak and enter contests to earn badges.' : 'This user has not earned any badges yet.'} />
               ) : (
-                <div className="space-y-4">
-                  {profile.profile.linkedIn && (
-                    <a
-                      href={profile.profile.linkedIn}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center text-gold-700 hover:text-gold-800 transition-colors"
-                    >
-                      <Linkedin className="h-5 w-5 mr-2" />
-                      LinkedIn Profile
-                    </a>
-                  )}
-                  {profile.profile.github && (
-                    <a
-                      href={profile.profile.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center text-gray-800 hover:text-gray-600 transition-colors"
-                    >
-                      <Github className="h-5 w-5 mr-2" />
-                      GitHub Profile
-                    </a>
-                  )}
-                </div>
+                <ul className="grid grid-cols-3 gap-3">
+                  {profile.badges.map((b, i) => (
+                    <li key={`${b.name}-${i}`} className="group relative flex flex-col items-center text-center" title={`${b.name}${b.description ? ` — ${b.description}` : ''}${b.earnedAt ? ` (${fullDate(b.earnedAt)})` : ''}`}>
+                      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-gold-300 to-gold-600 text-ink-950 shadow-gold-sm ring-1 ring-gold-300/50 transition-transform group-hover:-translate-y-0.5 group-hover:scale-105">
+                        {b.iconUrl && /^https?:|^data:|^\//.test(b.iconUrl)
+                          ? <img src={b.iconUrl} alt="" className="h-9 w-9 object-contain" loading="lazy" />
+                          : <Award className="h-7 w-7" />}
+                      </span>
+                      <span className="mt-1.5 line-clamp-2 text-[11px] font-semibold leading-tight text-gray-700 dark:text-gray-200">{b.name}</span>
+                    </li>
+                  ))}
+                </ul>
               )}
-            </div>
-            
-            {/* Ratings */}
-            <div className="bg-white dark:bg-ink-800 rounded-lg shadow-sm p-6">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Ratings & Ranks</h3>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <Trophy className="h-5 w-5 text-yellow-600 mr-2" />
-                    <span className="text-gray-700">Game Rating</span>
-                  </div>
-                  <span className="font-bold text-gold-700">{profile.ratings.gameRating}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <Zap className="h-5 w-5 text-red-600 mr-2" />
-                    <span className="text-gray-700">Rapid Fire Rating</span>
-                  </div>
-                  <span className="font-bold text-red-600">{profile.ratings.rapidFireRating}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <Award className="h-5 w-5 text-gold-700 mr-2" />
-                    <span className="text-gray-700">Contest Rating</span>
-                  </div>
-                  <span className="font-bold text-gold-700">{profile.ratings.contestRating}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <TrendingUp className="h-5 w-5 text-green-600 mr-2" />
-                    <span className="text-gray-700">Global Rank</span>
-                  </div>
-                  <span className="font-bold text-green-600">
-                    {profile.ratings.globalRank || 'Unranked'}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <Star className="h-5 w-5 text-orange-600 mr-2" />
-                    <span className="text-gray-700">Percentile</span>
-                  </div>
-                  <span className="font-bold text-orange-600">
-                    {profile.ratings.percentile ? `${profile.ratings.percentile}%` : 'N/A'}
-                  </span>
-                </div>
-              </div>
-            </div>
-          <div className="pt-6"></div>
-            <div className="mb-4 bg-white dark:bg-ink-800 border border-gray-200 dark:border-ink-600 rounded-lg shadow-sm">
-              <div className="p-6 pb-2">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
-                  <Trophy className="h-5 w-5 mr-2 text-yellow-500" />
-                  Global Leaderboard
-                </h3>
-              </div>
-              <div className="px-6 pb-6">
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <h4 className="font-semibold text-gray-900 dark:text-white flex items-center">
-                      <Award className="h-4 w-4 mr-2 text-gold-700" />
-                      Top Contest Ratings
-                    </h4>
-                    <button
-                      onClick={() => navigate('/contest/leaderboard')}
-                      className="text-sm text-gold-700 dark:text-gold-400 hover:text-gold-800 dark:hover:text-gold-200 font-medium hover:underline transition-colors"
-                    >
-                      View All
-                    </button>
-                  </div>
-                  {leaderboard.topContest.map((user, idx) => (
-                    <button
-                      key={user._id}
-                      className="w-full flex items-center px-4 py-3 mb-2 rounded-xl border border-gray-200 dark:border-ink-600 hover:bg-gold-50 dark:hover:bg-gold-900/20 hover:border-gold-300 dark:hover:border-gold-500 transition-all duration-200 cursor-pointer group shadow-sm hover:shadow-md"
-                      onClick={() => navigate(`/profile/${user.username}`)}
-                    >
-                      <div className="flex items-center gap-3 flex-1">
-                        <div className={`
-                          w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm
-                          ${idx === 0 ? 'bg-yellow-100 text-yellow-800 border-2 border-yellow-400' : 
-                            idx === 1 ? 'bg-gray-100 text-gray-800 border-2 border-gray-400' : 
-                            idx === 2 ? 'bg-orange-100 text-orange-800 border-2 border-orange-400' : 
-                            'bg-gold-100 text-gold-800 border border-gold-300'}
-                        `}>
-                          {idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`}
-                        </div>
-                        <span className="font-medium text-gray-900 dark:text-white group-hover:text-gold-800 dark:group-hover:text-gold-300 transition-colors">
-                          {user.username}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-gold-700 dark:text-gold-400 text-lg">
-                          <AnimatedCounter end={user.ratings.contestRating} />
-                        </span>
-                        <Star className="h-4 w-4 text-gold-600" />
-                      </div>
-                    </button>
+            </Card>
+
+            {/* Skills */}
+            <Card title={<><Hash className="h-4 w-4 text-gold-500" /> Skills</>}>
+              {skills.length === 0 ? (
+                <Empty icon={<Code2 className="h-8 w-8" />} title="No skills yet" hint="Solved topics show up here." />
+              ) : (
+                <ul className="flex flex-wrap gap-1.5">
+                  {skills.slice(0, 24).map((s) => (
+                    <li key={s.topic}>
+                      <Link
+                        to={`/problems?tags=${encodeURIComponent(s.topic)}`}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-700 transition-colors hover:border-gold-500/60 hover:bg-gold-400/10 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200"
+                      >
+                        {s.topic}
+                        <span className="rounded-full bg-gold-400/25 px-1.5 text-[11px] font-bold tabular-nums text-gold-800 dark:text-gold-300">{s.solved}</span>
+                      </Link>
+                    </li>
                   ))}
-                </div>
-                <div className="mt-6">
-                  <div className="flex items-center justify-between mb-3">
-                    <h4 className="font-semibold text-gray-900 dark:text-white flex items-center">
-                      <Zap className="h-4 w-4 mr-2 text-green-600" />
-                      Top Game Ratings
-                    </h4>
-                    <button
-                      onClick={() => navigate('/game/leaderboard')}
-                      className="text-sm text-green-600 dark:text-green-400 hover:text-green-800 dark:hover:text-green-200 font-medium hover:underline transition-colors"
-                    >
-                      View All
-                    </button>
-                  </div>
-                  {leaderboard.topGame.map((user, idx) => (
-                    <button
-                      key={user._id}
-                      className="w-full flex items-center px-4 py-3 mb-2 rounded-xl border border-gray-200 dark:border-ink-600 hover:bg-green-50 dark:hover:bg-green-900/20 hover:border-green-300 dark:hover:border-green-500 transition-all duration-200 cursor-pointer group shadow-sm hover:shadow-md"
-                      onClick={() => navigate(`/profile/${user.username}`)}
-                    >
-                      <div className="flex items-center gap-3 flex-1">
-                        <div className={`
-                          w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm
-                          ${idx === 0 ? 'bg-yellow-100 text-yellow-800 border-2 border-yellow-400 dark:bg-yellow-800/50 dark:text-yellow-300 dark:border-yellow-500' : 
-                            idx === 1 ? 'bg-gray-100 text-gray-800 border-2 border-gray-400 dark:bg-ink-800/50 dark:text-gray-300 dark:border-gray-500' : 
-                            idx === 2 ? 'bg-orange-100 text-orange-800 border-2 border-orange-400 dark:bg-orange-800/50 dark:text-orange-300 dark:border-orange-500' : 
-                            'bg-green-200 text-green-800 border border-green-400 dark:bg-green-800/50 dark:text-green-300 dark:border-green-500'}
-                        `}>
-                          {idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`}
-                        </div>
-                        <span className="font-medium text-gray-900 dark:text-white group-hover:text-green-700 dark:group-hover:text-green-300 transition-colors">
-                          {user.username}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-green-600 dark:text-green-400 text-lg">
-                          <AnimatedCounter end={user.ratings.gameRating} />
-                        </span>
-                        <Target className="h-4 w-4 text-green-500" />
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-              
-              {/* Top Rapid Fire Ratings */}
-              <div className="bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20 rounded-lg p-4 border border-red-200/50 dark:border-red-600/30">
-                <div className="flex items-center justify-between mb-3">
-                  <h4 className="text-base font-semibold text-red-800 dark:text-red-300 flex items-center">
-                    <Zap className="h-4 w-4 mr-2" />
-                    Top Rapid Fire Ratings
-                  </h4>
-                  <button
-                    onClick={() => navigate('/rapidfire/leaderboard')}
-                    className="text-sm text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-200 font-medium hover:underline transition-colors"
-                  >
-                    View All
+                </ul>
+              )}
+            </Card>
+
+            {/* Leaderboard */}
+            <Card title={<><Trophy className="h-4 w-4 text-gold-500" /> Top rated</>}>
+              <div role="tablist" aria-label="Leaderboard" className="mb-3 flex rounded-xl border border-gray-200 p-0.5 dark:border-white/10">
+                {([['topContest', 'Contest'], ['topGame', 'Game'], ['topRapidFire', 'Rapid']] as const).map(([k, l]) => (
+                  <button key={k} role="tab" type="button" aria-selected={lbTab === k} onClick={() => setLbTab(k)}
+                    className={`flex-1 rounded-lg px-2 py-1.5 text-xs font-bold transition-colors ${lbTab === k ? 'bg-gold-400 text-ink-950' : 'text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white'}`}>
+                    {l}
                   </button>
-                </div>
-                <div className="space-y-2">
-                  {leaderboard.topRapidFire.length > 0 ? leaderboard.topRapidFire.slice(0, 5).map((user, idx) => (
-                    <button
-                      key={user._id}
-                      onClick={() => navigate(`/profile/${user.username}`)}
-                      className="w-full flex items-center justify-between p-2 bg-white/60 dark:bg-ink-800/40 rounded-lg hover:bg-white/80 dark:hover:bg-gray-700/60 transition-all duration-200 group hover:shadow-sm border border-red-200/30 dark:border-red-600/20"
-                    >
-                      <div className="flex items-center gap-3 flex-1">
-                        <div className={`
-                          w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm
-                          ${idx === 0 ? 'bg-yellow-100 text-yellow-800 border-2 border-yellow-400' : 
-                            idx === 1 ? 'bg-gray-100 text-gray-800 border-2 border-gray-400' : 
-                            idx === 2 ? 'bg-orange-100 text-orange-800 border-2 border-orange-400' : 
-                            'bg-red-100 text-red-800 border border-red-300'}
-                        `}>
-                          {idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`}
+                ))}
+              </div>
+              {lb.length === 0 ? (
+                <p className="py-4 text-center text-xs text-gray-500 dark:text-gray-400">No ratings yet</p>
+              ) : (
+                <ol className="space-y-1">
+                  {lb.slice(0, 5).map((u: any, i: number) => (
+                    <li key={u._id}>
+                      <button type="button" onClick={() => navigate(`/profile/${u.username}`)}
+                        className="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-gold-400/10">
+                        <span className={`w-5 text-center text-xs font-extrabold tabular-nums ${i === 0 ? 'text-gold-500' : 'text-gray-400'}`}>{i + 1}</span>
+                        <Avatar name={u.username} src={u.profile?.avatar} size="xs" ring={false} />
+                        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-gray-800 dark:text-gray-100">{u.username}</span>
+                        <span className="text-sm font-bold tabular-nums text-gold-700 dark:text-gold-300">{u.ratings?.[lbKey]}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              <div className="mt-2 text-right">
+                <Link to={lbTab === 'topContest' ? '/contest/leaderboard' : lbTab === 'topGame' ? '/game/leaderboard' : '/rapidfire/leaderboard'} className="text-xs font-bold text-gold-700 hover:underline dark:text-gold-300">View all</Link>
+              </div>
+            </Card>
+          </aside>
+
+          {/* ================= RIGHT ================= */}
+          <main className="min-w-0 space-y-6 lg:col-span-8 xl:col-span-9">
+            {/* Solved + quick stats */}
+            <Card title={<><CheckCircle2 className="h-4 w-4 text-gold-500" /> Problems solved</>}>
+              <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-8">
+                <DifficultyDonut solved={solved} totals={totals} />
+                <div className="w-full min-w-0 flex-1 space-y-3">
+                  {([['easy', 'Easy', 'bg-emerald-500', 'text-emerald-600 dark:text-emerald-400'], ['medium', 'Medium', 'bg-gold-400', 'text-gold-700 dark:text-gold-300'], ['hard', 'Hard', 'bg-red-500', 'text-red-600 dark:text-red-400']] as const).map(([k, label, bar, text]) => {
+                    const all = Math.max(totals[k], solved[k]);
+                    return (
+                      <div key={k}>
+                        <div className="mb-1 flex items-center justify-between text-xs">
+                          <span className={`font-bold ${text}`}>{label}</span>
+                          <span className="tabular-nums text-gray-600 dark:text-gray-300"><span className="font-bold text-gray-900 dark:text-white">{solved[k]}</span> / {all}</span>
                         </div>
-                        <span className="font-medium text-gray-900 dark:text-white group-hover:text-red-700 dark:group-hover:text-red-300 transition-colors">
-                          {user.username}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-red-600 dark:text-red-400 text-lg">
-                          <AnimatedCounter end={user.ratings.rapidFireRating} />
-                        </span>
-                        <Zap className="h-4 w-4 text-red-500" />
-                      </div>
-                    </button>
-                  )) : (
-                    <div className="text-center py-4 text-gray-500 dark:text-gray-400">
-                      <Zap className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                      <p className="text-sm">No rapid fire ratings yet</p>
-                      <p className="text-xs">Play rapid fire to appear here!</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          
-          {/* Main Content */}
-          <div className="lg:col-span-2">
-            {/* Enhanced Interactive Dashboard */}
-            <div className="mb-8">
-              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center">
-                <TrendingUp className="h-6 w-6 mr-2 text-gold-700 dark:text-gold-400" />
-                Performance Dashboard
-              </h3>
-              
-              {/* Main Stats Grid with Animations */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-                {/* Problems Solved Card */}
-                <div className="bg-white dark:bg-ink-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-ink-600 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center space-x-2">
-                      <div className="p-2 bg-green-200 dark:bg-green-800/40 rounded-lg">
-                        <CheckCircle className="h-6 w-6 text-green-600 dark:text-green-400" />
-                      </div>
-                      <h4 className="text-lg font-semibold text-gray-900 dark:text-white">Problems Solved</h4>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div>
-                      <div className="text-3xl font-bold text-gray-900 dark:text-white">
-                        <AnimatedCounter end={profile.stats.problemsSolved.total} />
-                      </div>
-                      <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Total Problems</p>
-                    </div>
-                    <ProgressCircle 
-                      percentage={profile.totalProblemsCount ? ((profile.stats.problemsSolved.total || 0) / profile.totalProblemsCount) * 100 : 0} 
-                      size={80}
-                      color="#10B981"
-                      label="Progress"
-                    />
-                  </div>
-                  
-                  {/* Difficulty Breakdown */}
-                  <div className="space-y-2">
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-600 dark:text-gray-400">Easy</span>
-                      <span className="text-sm font-semibold text-green-600 dark:text-green-400">
-                        <AnimatedCounter end={profile.stats.problemsSolved.easy} />
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-600 dark:text-gray-400">Medium</span>
-                      <span className="text-sm font-semibold text-yellow-600 dark:text-yellow-400">
-                        <AnimatedCounter end={profile.stats.problemsSolved.medium} />
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-600 dark:text-gray-400">Hard</span>
-                      <span className="text-sm font-semibold text-red-600 dark:text-red-400">
-                        <AnimatedCounter end={profile.stats.problemsSolved.hard} />
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Accuracy Card */}
-                <div className="bg-white dark:bg-ink-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-ink-600 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center space-x-2">
-                      <div className="p-2 bg-gold-100 dark:bg-gold-900/30 rounded-lg">
-                        <Target className="h-6 w-6 text-gold-700 dark:text-gold-400" />
-                      </div>
-                      <h4 className="text-lg font-semibold text-gray-900 dark:text-white">Accuracy</h4>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-center">
-                    <ProgressCircle 
-                      percentage={profile.stats.accuracy || 0} 
-                      size={120}
-                      color="#F5C518"
-                      label="Success Rate"
-                    />
-                  </div>
-                  <div className="mt-4 grid grid-cols-2 gap-4 text-center">
-                    <div>
-                      <div className="text-lg font-bold text-green-600 dark:text-green-400">
-                        <AnimatedCounter end={profile.stats.correctSubmissions} />
-                      </div>
-                      <div className="text-xs text-gray-600 dark:text-gray-400">Accepted</div>
-                    </div>
-                    <div>
-                      <div className="text-lg font-bold text-gray-600 dark:text-gray-400">
-                        <AnimatedCounter end={profile.stats.totalSubmissions} />
-                      </div>
-                      <div className="text-xs text-gray-600 dark:text-gray-400">Total</div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Rapid Fire Rating Card */}
-                <div className="bg-gradient-to-br from-gold-50 to-gold-50 dark:from-gold-900/20 dark:to-gold-900/20 rounded-xl shadow-lg p-6 border border-gold-200 dark:border-gold-700 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center space-x-2">
-                      <div className="p-2 bg-gradient-to-br from-gold-500 to-gold-500 rounded-lg shadow-lg">
-                        <Zap className="h-6 w-6 text-white" />
-                      </div>
-                      <h4 className="text-lg font-semibold text-gray-900 dark:text-white">Rapid Fire Rating</h4>
-                    </div>
-                    <div className="px-3 py-1 bg-gradient-to-r from-gold-500 to-gold-500 text-black text-xs font-bold rounded-full uppercase tracking-wide">
-                      MCQ
-                    </div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-4xl font-bold bg-gradient-to-r from-gold-500 to-gold-500 bg-clip-text text-transparent mb-2">
-                      <AnimatedCounter end={profile.ratings.rapidFireRating} />
-                    </div>
-                    <div className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                      {profile.ratings.rapidFireRating >= 1600 ? 'Expert' :
-                       profile.ratings.rapidFireRating >= 1400 ? 'Advanced' :
-                       profile.ratings.rapidFireRating >= 1200 ? 'Intermediate' : 'Beginner'}
-                    </div>
-                    <div className="flex items-center justify-center space-x-2 text-xs text-gray-500 dark:text-gray-500">
-                      <span>ELO Rating System</span>
-                      <span className="w-1 h-1 bg-gray-400 rounded-full"></span>
-                      <span>Real-time MCQ Battle</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Recent Activity */}
-                <div className="bg-white dark:bg-ink-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-ink-600 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center space-x-2">
-                      <div className="p-2 bg-gold-100 dark:bg-gold-900/30 rounded-lg">
-                        <Activity className="h-6 w-6 text-gold-700 dark:text-gold-400" />
-                      </div>
-                      <h4 className="text-lg font-semibold text-gray-900 dark:text-white">Weekly Activity</h4>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-sm text-gray-600 dark:text-gray-400">Last 7 days</span>
-                    <ActivityChart data={[
-                      Math.floor(Math.random() * 10) + 1,
-                      Math.floor(Math.random() * 10) + 1,
-                      Math.floor(Math.random() * 10) + 1,
-                      Math.floor(Math.random() * 10) + 1,
-                      Math.floor(Math.random() * 10) + 1,
-                      Math.floor(Math.random() * 10) + 1,
-                      Math.floor(Math.random() * 10) + 1
-                    ]} />
-                  </div>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-gold-700 dark:text-gold-400">
-                      <AnimatedCounter end={Math.min(profile.stats.totalSubmissions, 50) || Math.floor(Math.random() * 30) + 5} />
-                    </div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Submissions this week</p>
-                  </div>
-                </div>
-
-                {/* Contest Rating Detailed */}
-                <div className="bg-white dark:bg-ink-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-ink-600 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center space-x-2">
-                      <div className="p-2 bg-gold-100 dark:bg-gold-900/30 rounded-lg">
-                        <Trophy className="h-6 w-6 text-gold-700 dark:text-gold-400" />
-                      </div>
-                      <h4 className="text-lg font-semibold text-gray-900 dark:text-white">Contest Rating</h4>
-                    </div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-gold-700 dark:text-gold-400 mb-2">
-                      <AnimatedCounter end={profile.ratings?.contestRating || 1200} />
-                    </div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">Current Rating</p>
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Contests</span>
-                        <span className="font-semibold text-gray-900 dark:text-white">
-                          <AnimatedCounter end={profile.contestHistory?.length || 0} />
-                        </span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Best Rank</span>
-                        <span className="font-semibold text-gold-700 dark:text-gold-400">
-                          {(() => {
-                            if (!profile.contestHistory || profile.contestHistory.length === 0) return 'N/A';
-                            // Filter out ranks that are 0 or less
-                            const validRanks = profile.contestHistory.map(c => c.rank).filter(r => r > 0);
-                            if (validRanks.length === 0) return 'N/A';
-                            return `#${Math.min(...validRanks)}`;
-                          })()}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Game Rating Detailed */}
-                <div className="bg-white dark:bg-ink-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-ink-600 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center space-x-2">
-                      <div className="p-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg">
-                        <Zap className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
-                      </div>
-                      <h4 className="text-lg font-semibold text-gray-900 dark:text-white">Game Rating</h4>
-                    </div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-emerald-600 dark:text-emerald-400 mb-2">
-                      <AnimatedCounter end={profile.ratings?.gameRating || 1200} />
-                    </div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">Current Rating</p>
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Games</span>
-                        <span className="font-semibold text-gray-900 dark:text-white">
-                          <AnimatedCounter end={profile.gameHistory?.length || 0} />
-                        </span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Win Rate</span>
-                        <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                          {profile.gameHistory?.length > 0 
-                            ? Math.round((profile.gameHistory.filter(g => g.result === 'win').length / profile.gameHistory.length) * 100)
-                            : 0}%
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            {/* Recent Activity */}
-            {profile.recentActivities && profile.recentActivities.length > 0 && (
-              <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h3>
-                <div className="space-y-3">
-                  {profile.recentActivities.slice(0, 5).map((activity, index) => (
-                    <div key={index} className="flex items-center justify-between py-2 border-b border-gray-100">
-                      <div className="flex items-center">
-                        <Activity className="h-4 w-4 text-gold-600 mr-3" />
-                        <div>
-                          <p className="text-sm font-medium text-gray-900">{activity.message}</p>
-                          <p className="text-xs text-gray-500">{activity.type}</p>
+                        <div className="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-white/[0.07]" role="progressbar" aria-label={`${label} solved`} aria-valuemin={0} aria-valuemax={all} aria-valuenow={solved[k]}>
+                          <div className={`h-full rounded-full ${bar} transition-all duration-700`} style={{ width: `${all ? Math.min(100, (solved[k] / all) * 100) : 0}%` }} />
                         </div>
                       </div>
-                      <span className="text-xs text-gray-500">
-                        {new Date(activity.date).toLocaleDateString()}
-                      </span>
+                    );
+                  })}
+                </div>
+                <div className="grid w-full grid-cols-3 gap-2 sm:w-auto sm:grid-cols-1">
+                  {[['Acceptance', `${accRate}%`], ['Submissions', stats.totalSubmissions.toLocaleString()], ['Attempted', stats.problemsAttempted || solvedTotal]].map(([l, v]) => (
+                    <div key={l as string} className="rounded-xl border border-gray-200 bg-gray-50/70 px-3 py-2 text-center dark:border-white/10 dark:bg-white/[0.03] sm:min-w-[110px] sm:text-left">
+                      <div className="text-base font-extrabold tabular-nums text-gray-900 dark:text-white">{v}</div>
+                      <div className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{l}</div>
                     </div>
                   ))}
                 </div>
               </div>
-            )}
-            
-            {/* Submission Calendar */}
-            <div className="mb-6">
-              <SubmissionCalendar 
-                submissions={profile.submissions?.map(sub => ({
-                  date: sub.date,
-                  status: sub.status
-                })) || []}
-              />
-            </div>
-            
-            {/* Topic Progress */}
-            {profile.topicProgress && profile.topicProgress.length > 0 && (
-              <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Topic Progress</h3>
-                <div className="space-y-4">
-                  {profile.topicProgress.map((topic, index) => (
-                    <div key={index}>
-                      <div className="flex justify-between text-sm mb-1">
-                        <span className="font-medium text-gray-700">{topic.topic}</span>
-                        <span className="text-gray-500">{topic.solved}/{topic.total}</span>
-                      </div>
-                      <div className="w-full bg-gray-200 rounded-full h-2">
-                        <div 
-                          className="bg-gold-500 h-2 rounded-full transition-all duration-300"
-                          style={{ width: `${(topic.solved / topic.total) * 100}%` }}
-                        ></div>
-                      </div>
-                    </div>
-                  ))}
+              {solvedTotal === 0 && (
+                <p className="mt-4 rounded-xl border border-dashed border-gold-500/40 bg-gold-400/[0.06] px-4 py-3 text-center text-sm text-gray-700 dark:text-gray-300">
+                  {isOwnProfile ? 'You haven\u2019t solved a problem yet. ' : 'No problems solved yet. '}
+                  {isOwnProfile && <Link to="/problems" className="font-bold text-gold-700 hover:underline dark:text-gold-300">Start with an Easy one →</Link>}
+                </p>
+              )}
+            </Card>
+
+            {/* Contest rating */}
+            <Card
+              title={<><Trophy className="h-4 w-4 text-gold-500" /> Contest rating</>}
+              action={<Link to="/contest" className="text-xs font-bold text-gold-700 hover:underline dark:text-gold-300">Contests</Link>}
+            >
+              <div className="mb-4 flex flex-wrap items-end gap-x-8 gap-y-3">
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Rating</div>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-4xl font-extrabold tabular-nums text-gray-900 dark:text-white">{ratings.contestRating}</span>
+                    <span className={`rounded-full border px-2 py-0.5 text-xs font-bold ${tier.chip}`}>{tier.name}</span>
+                  </div>
                 </div>
+                {[['Peak', peak], ['Contests', profile.contestHistory.length], ['Best rank', bestRank ? `#${bestRank}` : '—']].map(([l, v]) => (
+                  <div key={l as string}>
+                    <div className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{l}</div>
+                    <div className="text-xl font-extrabold tabular-nums text-gray-900 dark:text-white">{v}</div>
+                  </div>
+                ))}
               </div>
-            )}
-            
-            {/* Recently Solved Problems */}
-            {profile.solvedProblems && profile.solvedProblems.length > 0 && (
-              <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Recently Solved Problems</h3>
-                <div className="space-y-2">
-                  {profile.solvedProblems
-                    .filter((p): p is NonNullable<typeof p> => p != null)
-                    .slice(0, 10)
-                    .map((problem, index) => (
-                      <div key={index} className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                        <div className="flex items-center">
-                          <CheckCircle className="h-4 w-4 text-green-600 mr-3" />
-                          <span className="font-medium text-gray-900">{problem.title}</span>
-                        </div>
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${getDifficultyColor(problem.difficulty)}`}>
-                          {problem.difficulty}
-                        </span>
-                      </div>
+              {ratingPoints.length > 0 ? (
+                <RatingChart points={ratingPoints} />
+              ) : (
+                <Empty icon={<Trophy className="h-8 w-8" />} title="No contests yet" hint="Participate in a contest to start building your rating curve." cta={{ to: '/contest', label: 'Browse contests' }} />
+              )}
+            </Card>
+
+            {/* Game ratings */}
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Card title={<><Swords className="h-4 w-4 text-gold-500" /> Game rating</>}>
+                <div className="flex items-end justify-between">
+                  <span className="text-3xl font-extrabold tabular-nums text-gray-900 dark:text-white">{ratings.gameRating}</span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">Rank #{ranking?.gameRank ?? '—'}</span>
+                </div>
+                <div className="mt-3 flex justify-between text-sm text-gray-600 dark:text-gray-300">
+                  <span>Games <b className="text-gray-900 dark:text-white">{profile.gameHistory.length || stats.gamesPlayed || 0}</b></span>
+                  <span>Win rate <b className="text-emerald-600 dark:text-emerald-400">{gameWinRate}%</b></span>
+                </div>
+              </Card>
+              <Card title={<><Zap className="h-4 w-4 text-gold-500" /> Rapid fire rating</>}>
+                <div className="flex items-end justify-between">
+                  <span className="text-3xl font-extrabold tabular-nums text-gray-900 dark:text-white">{ratings.rapidFireRating}</span>
+                </div>
+                <div className="mt-3 flex justify-between text-sm text-gray-600 dark:text-gray-300">
+                  <span>Games <b className="text-gray-900 dark:text-white">{rfPlayed}</b></span>
+                  <span>Win rate <b className="text-emerald-600 dark:text-emerald-400">{rfWinRate}%</b></span>
+                </div>
+              </Card>
+            </div>
+
+            {/* Heatmap */}
+            <SubmissionCalendar submissions={profile.submissions.map((s) => ({ date: s.date, status: s.status }))} />
+
+            <div className="grid gap-6 xl:grid-cols-2">
+              {/* Recent accepted */}
+              <Card title={<><Target className="h-4 w-4 text-gold-500" /> Recent accepted</>}>
+                {profile.recentAccepted.length === 0 ? (
+                  <Empty icon={<Target className="h-8 w-8" />} title="Nothing accepted yet" hint="Accepted solutions will appear here." cta={isOwnProfile ? { to: '/problems', label: 'Solve a problem' } : undefined} />
+                ) : (
+                  <ul className="divide-y divide-gray-100 dark:divide-white/[0.06]">
+                    {profile.recentAccepted.slice(0, 8).map((a, i) => (
+                      <li key={`${a.problem._id}-${i}`}>
+                        <Link to={`/problems/${a.problem._id}`} className="flex items-center gap-3 py-2.5 transition-colors hover:text-gold-700 dark:hover:text-gold-300">
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-gray-900 dark:text-gray-100">{a.problem.title}</span>
+                          <span className={`hidden rounded-full border px-2 py-0.5 text-[10px] font-semibold sm:inline ${DIFFICULTY_STYLES[a.problem.difficulty] || ''}`}>{a.problem.difficulty}</span>
+                          <time className="shrink-0 text-xs text-gray-500 dark:text-gray-400" dateTime={a.date} title={fullDate(a.date)}>{timeAgo(a.date)}</time>
+                        </Link>
+                      </li>
                     ))}
-                </div>
-              </div>
-            )}
+                  </ul>
+                )}
+              </Card>
 
-            
-            {/* Recent Submissions */}
-            {profile.submissions && profile.submissions.length > 0 && (
-              <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Submissions</h3>
-                <div className="space-y-2">
-                  {profile.submissions.slice(Math.max(0,profile.submissions.length-5),profile.submissions.length).reverse().map((submission, index) => (
-                    <div key={index} className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg">
-                      <div className="flex items-center">
-                        <Code className="h-4 w-4 text-gold-600 mr-3" />
-                        <div>
-                          <span className="font-medium text-gray-900">{submission.language}</span>
-                          <div className="text-xs text-gray-500">
-                            {submission.runtime}ms • {submission.memory}MB
-                          </div>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(submission.status)}`}>
-                          {submission.status}
-                        </span>
-                        <div className="text-xs text-gray-500 mt-1">
-                          {new Date(submission.date).toLocaleDateString()}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-            
-            {/* Game & Contest History */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Game History */}
-              <div className="bg-white rounded-lg shadow-sm p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Games</h3>
-                <div className="space-y-3">
-                  {profile.gameHistory && profile.gameHistory.length > 0 ? (
-                    Array.from(
-                      new Map(
-                        profile.gameHistory
-                        .filter(g => g.opponent != null && g.problem != null)
-                        .map(game => [
-                          `${game.date}-${game.opponent.username}-${game.problem.title}-${game.result}`,
-                          game
-                        ])
-                      ).values()
-                    )
-                      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-                      .slice(0, 5)
-                      .map((game, index) => (
-                      <div key={`${game.date}-${game.opponent.username}-${index}`} className="flex items-center justify-between py-2 border-b border-gray-100">
-                        <div>
-                          <div className="flex items-center">
-                            <span className={`font-medium ${getResultColor(game.result)} mr-2`}>
-                              {game.result.toUpperCase()}
-                            </span>
-                            <span className="text-sm text-gray-600">vs {game.opponent.username}</span>
-                          </div>
-                          <div className="text-xs text-gray-500">{game.problem.title}</div>
-                        </div>
-                        <div className="text-right">
-                          <div className={`font-medium ${game.ratingChange >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                            {game.ratingChange >= 0 ? '+' : ''}{game.ratingChange}
-                          </div>
-                          
-                          <div className="text-xs text-gray-500">
-                            {new Date(game.date).toLocaleDateString()}
-                          </div>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <p className="text-gray-500 text-center py-4">No games played yet</p>
-                  )}
-                </div>
-              </div>
-              
-              {/* Contest History */}
-              <div className="bg-white rounded-lg shadow-sm p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Contest History</h3>
-                <div className="space-y-3">
-                  {profile.contestHistory && profile.contestHistory.length > 0 ? (
-                    (() => {
-                      // Create a Set to track unique contests based on contest name and date
-                      const uniqueContests = Array.from(
-                        new Map(
-                          profile.contestHistory
-                          .filter(c => c.contest != null)
-                          .map(contest => [
-                            `${contest.contest.name}-${contest.date}`, // Unique key
-                            contest
-                          ])
-                        ).values()
-                      );
-                      
-                      
-                      return uniqueContests
-                        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-                        .slice(0, 5)
-                        .map((contest, index) => (
-                        <div key={`${contest.contest.name}-${contest.date}-${index}`} className="flex items-center justify-between py-2 border-b border-gray-100">
-                          <div>
-                            <div className="font-medium text-gray-900">{contest.contest.name}</div>
-                            <div className="text-sm text-gray-600">Rank #{contest.rank}</div>
-                          </div>
-                          <div className="text-right">
-                            <div className="font-medium text-gold-700">{contest.score} pts</div>
-                            <div className="text-xs text-gray-500">
-                              {new Date(contest.date).toLocaleDateString()}
-                            </div>
-                          </div>
-                        </div>
-                      ));
-                    })()
-                  ) : (
-                    <p className="text-gray-500 text-center py-4">No contests participated yet</p>
-                  )}
-                </div>
-              </div>
+              {/* Activity */}
+              <Card title={<><Activity className="h-4 w-4 text-gold-500" /> Recent activity</>}>
+                {profile.recentActivities.length === 0 ? (
+                  <Empty icon={<Activity className="h-8 w-8" />} title="No activity yet" hint="Submissions, contests and games will show up here." />
+                ) : (
+                  <ol className="relative space-y-3 border-l border-gold-500/30 pl-4">
+                    {[...profile.recentActivities].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 7).map((a, i) => (
+                      <li key={i} className="relative">
+                        <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-gold-400 ring-4 ring-white dark:ring-ink-800" />
+                        <p className="text-sm text-gray-800 dark:text-gray-200">{a.message}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400"><span className="capitalize">{a.type}</span> · {timeAgo(a.date)}</p>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </Card>
             </div>
-          </div>
+
+            <div className="grid gap-6 xl:grid-cols-2">
+              <Card title={<><Swords className="h-4 w-4 text-gold-500" /> Recent games</>}>
+                {profile.gameHistory.length === 0 ? (
+                  <Empty icon={<Swords className="h-8 w-8" />} title="No games played" hint="Challenge someone in Game mode." cta={isOwnProfile ? { to: '/game', label: 'Play a game' } : undefined} />
+                ) : (
+                  <ul className="divide-y divide-gray-100 dark:divide-white/[0.06]">
+                    {[...profile.gameHistory].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 5).map((g, i) => (
+                      <li key={i} className="flex items-center gap-3 py-2.5">
+                        <span className={`w-12 rounded-md px-1.5 py-0.5 text-center text-[11px] font-extrabold uppercase ${g.result === 'win' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : g.result === 'lose' ? 'bg-red-500/15 text-red-700 dark:text-red-300' : 'bg-gray-500/15 text-gray-600 dark:text-gray-300'}`}>{g.result === 'lose' ? 'loss' : g.result}</span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">vs {g.opponent?.username || 'Unknown'}</p>
+                          <p className="truncate text-xs text-gray-500 dark:text-gray-400">{g.problem?.title || 'Problem'} · {timeAgo(g.date)}</p>
+                        </div>
+                        <span className={`text-sm font-bold tabular-nums ${g.ratingChange >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>{g.ratingChange >= 0 ? '+' : ''}{g.ratingChange}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Card>
+
+              <Card title={<><Award className="h-4 w-4 text-gold-500" /> Contest history</>}>
+                {recentContests.length === 0 ? (
+                  <Empty icon={<Award className="h-8 w-8" />} title="No contests participated" />
+                ) : (
+                  <ul className="divide-y divide-gray-100 dark:divide-white/[0.06]">
+                    {recentContests.map((c, i) => (
+                      <li key={i} className="flex items-center gap-3 py-2.5">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">{c.contest?.name}</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">Rank #{c.rank} · {c.score} pts · {timeAgo(c.date)}</p>
+                        </div>
+                        <span className={`text-sm font-bold tabular-nums ${c.ratingChange >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>{c.ratingChange >= 0 ? '+' : ''}{c.ratingChange || 0}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Card>
+            </div>
+          </main>
         </div>
       </div>
-      </div>
+
+      {/* Avatar modal */}
+      {showAvatarModal && isOwnProfile && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Choose your avatar" onClick={() => setShowAvatarModal(false)}>
+          <div className={`${SURFACE} relative w-full max-w-md p-6`} onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="absolute right-3 top-3 rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 dark:hover:bg-white/10" onClick={() => setShowAvatarModal(false)} aria-label="Close"><X className="h-5 w-5" /></button>
+            <h2 className="mb-4 text-center text-lg font-bold text-gray-900 dark:text-white">Choose your avatar</h2>
+            <div className="mb-4 flex flex-wrap justify-center gap-4">
+              {AVATARS.map((url, idx) => (
+                <button key={url} type="button" disabled={imageUploading} onClick={() => pickAvatar(url)}
+                  className={`h-16 w-16 overflow-hidden rounded-full border-2 p-0.5 transition-all hover:border-gold-500 ${profile.profile.avatar === url ? 'border-gold-500 ring-2 ring-gold-500' : 'border-gray-300 dark:border-white/20'}`}>
+                  <img src={url} alt={`Avatar ${idx + 1}`} className="h-full w-full rounded-full object-cover" />
+                </button>
+              ))}
+            </div>
+            <button type="button" disabled={imageUploading} onClick={() => pickAvatar(`default:${profile.username.charAt(0).toUpperCase()}`)} className="w-full rounded-xl border border-gold-500/50 py-2 text-sm font-semibold text-gold-800 hover:bg-gold-400/10 dark:text-gold-300">Use initials</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
 
-export default Profile;
+export default ProfilePage;

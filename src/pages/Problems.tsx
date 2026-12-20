@@ -1,17 +1,23 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
-import { Search, Filter, CheckCircle, Star, Trophy } from 'lucide-react';
+import {
+  Search, CheckCircle2, Circle, CircleDot, Shuffle, Star, Trophy, ArrowUp, ArrowDown, ChevronsUpDown,
+  ChevronLeft, ChevronRight, X, Building2, ListChecks,
+} from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 import { API_URL } from '../config/api';
-import { showError, showSuccess } from '../utils/toast';
+import { showError } from '../utils/toast';
+import { DIFFICULTY_STYLES, Skeleton, SURFACE } from '../components/discuss/shared';
+import ProgressSummary from '../components/problems/ProgressSummary';
 
 interface Problem {
   _id: string;
+  serialNumber?: number;
   title: string;
   difficulty: string;
   acceptanceRate: number;
-  userRating: number;
+  userRating?: number;
   tags: string[];
   submissions: number;
   companies: string[];
@@ -23,603 +29,490 @@ interface POTD {
   solvedCount: number;
 }
 
+type SortKey = 'title' | 'difficulty' | 'acceptance';
+type SortOrder = 'asc' | 'desc';
+
+const PAGE_SIZE = 15;
+
 const Problems: React.FC = () => {
   const { user, refreshUser } = useAuth();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [problems, setProblems] = useState<Problem[]>([]);
-  const [solvedProblems, setSolvedProblems] = useState<Set<string>>(new Set());
+  const [solved, setSolved] = useState<Set<string>>(new Set());
+  const [attempted, setAttempted] = useState<Set<string>>(new Set());
+  const [solvedByDiff, setSolvedByDiff] = useState({ easy: 0, medium: 0, hard: 0 });
+  const [totals, setTotals] = useState<{ total: number; easy: number; medium: number; hard: number } | null>(null);
+  const [statusLoading, setStatusLoading] = useState(true);
+  const [topics, setTopics] = useState<string[]>([]);
   const [potd, setPotd] = useState<POTD | null>(null);
   const [hasSolvedPOTD, setHasSolvedPOTD] = useState(false);
   const [loading, setLoading] = useState(true);
   const [searching, setSearching] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedDifficulty, setSelectedDifficulty] = useState(searchParams.get('difficulty') || '');
-  const [selectedTag, setSelectedTag] = useState(searchParams.get('tags') || '');
-  const [currentPage, setCurrentPage] = useState(1);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [difficulty, setDifficulty] = useState(searchParams.get('difficulty') || '');
+  const [tag, setTag] = useState(searchParams.get('tags') || '');
+  const [sort, setSort] = useState<{ key: SortKey; order: SortOrder } | null>(null);
+  const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [totalCount, setTotalCount] = useState(0);
+  const [picking, setPicking] = useState(false);
+  const reqId = useRef(0);
+
+  // keep URL filters in sync when navigated to with ?difficulty= / ?tags=
+  useEffect(() => {
+    setDifficulty(searchParams.get('difficulty') || '');
+    setTag(searchParams.get('tags') || '');
+    setPage(1);
+  }, [searchParams]);
 
   useEffect(() => {
-    // Set initial filters from URL params
-    const difficulty = searchParams.get('difficulty');
-    const tags = searchParams.get('tags');
-    
-    if (difficulty) setSelectedDifficulty(difficulty);
-    if (tags) setSelectedTag(tags);
-    
-    fetchProblems();
-    fetchPOTD();
-    if (user) {
-      fetchSolvedProblems();
-      fetchPOTDStatus();
-    }
-  }, [currentPage, selectedDifficulty, selectedTag, user, searchParams]);
-
-  // Debounced search effect with cursor position preservation
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      const currentCursorPosition = searchInputRef.current?.selectionStart;
-      const currentFocus = document.activeElement === searchInputRef.current;
-      
-      setCurrentPage(1); // Reset to first page when searching
-      fetchProblems().then(() => {
-        // Restore focus and cursor position after search
-        if (currentFocus && searchInputRef.current) {
-          searchInputRef.current.focus();
-          if (currentCursorPosition !== null && currentCursorPosition !== undefined) {
-            searchInputRef.current.setSelectionRange(currentCursorPosition, currentCursorPosition);
-          }
-        }
-      });
-    }, 300); // Reduced from 500ms to 300ms for faster response
-
-    return () => clearTimeout(timeoutId);
+    const t = setTimeout(() => { setDebouncedSearch(searchTerm.trim()); setPage(1); }, 300);
+    return () => clearTimeout(t);
   }, [searchTerm]);
 
-  const fetchProblems = async () => {
+  const fetchProblems = useCallback(async () => {
+    const id = ++reqId.current;
+    setSearching(true);
     try {
-      if (!loading) setSearching(true); // Only show searching state if not initial load
-      
-      // Use search API if there's a search term, otherwise use regular problems API
-      if (searchTerm.trim()) {
-        await searchProblems();
-        return;
-      }
-
-      const params = new URLSearchParams({
-        page: currentPage.toString(),
-        limit: '10' // Changed from '20' to '10'
-      });
-
-      if (selectedDifficulty) params.append('difficulty', selectedDifficulty);
-      if (selectedTag) params.append('tags', selectedTag);
-
-      const response = await axios.get(`${API_URL}/problems?${params}`);
-      setProblems(Array.isArray(response.data?.problems) ? response.data.problems : []);
-      setTotalPages(response.data.totalPages);
-    } catch (error) {
-      // console.error('Error fetching problems:', error);
-      showError('Failed to load problems');
+      const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
+      if (difficulty) params.set('difficulty', difficulty);
+      if (tag) params.set('tags', tag);
+      if (sort) { params.set('sort', sort.key); params.set('order', sort.order); }
+      let url = `${API_URL}/problems`;
+      if (debouncedSearch) { params.set('q', debouncedSearch); url += '/search'; }
+      const res = await axios.get(`${url}?${params}`);
+      if (id !== reqId.current) return;
+      setProblems(Array.isArray(res.data?.problems) ? res.data.problems.filter(Boolean) : []);
+      setTotalPages(Math.max(1, res.data.totalPages || 1));
+      setTotalCount(res.data.total || 0);
+    } catch {
+      if (id === reqId.current) { showError('Failed to load problems'); setProblems([]); }
     } finally {
-      setLoading(false);
-      setSearching(false);
+      if (id === reqId.current) { setLoading(false); setSearching(false); }
     }
-  };
+  }, [page, difficulty, tag, sort, debouncedSearch]);
 
-  const searchProblems = async () => {
-    try {
-      const params = new URLSearchParams({
-        q: searchTerm.trim(),
-        page: currentPage.toString(),
-        limit: '10'
-      });
+  useEffect(() => { fetchProblems(); }, [fetchProblems]);
 
-      if (selectedDifficulty) params.append('difficulty', selectedDifficulty);
-      if (selectedTag) params.append('tags', selectedTag);
-
-      const response = await axios.get(`${API_URL}/problems/search?${params}`);
-      setProblems(Array.isArray(response.data?.problems) ? response.data.problems : []);
-      setTotalPages(response.data.totalPages);
-    } catch (error: any) {
-      // console.error('Error searching problems:', error);
-      if (error.response?.status === 400) {
-        showError('Please enter a search term');
-      } else {
-        showError('Failed to search problems');
-      }
-      setProblems([]);
-      setTotalPages(1);
-    }
-  };
-
-  const fetchSolvedProblems = async () => {
-    if (!user) return;
-    
-    try {
-      const response = await axios.get(`${API_URL}/profile/${user.username}/solved`);
-      const solved = new Set<string>(response.data.solvedProblems.map((p: any) => p._id as string));
-      setSolvedProblems(solved);
-    } catch (error) {
-      // console.error('Error fetching solved problems:', error);
-      showError('Failed to load solved problems status');
-    }
-  };
-
-  const fetchPOTD = async () => {
-    try {
-      const response = await axios.get(`${API_URL}/potd/today`);
-      setPotd(response.data);
-    } catch (error) {
-      console.error('Error fetching POTD:', error);
-    }
-  };
-
-  const fetchPOTDStatus = async () => {
+  const fetchStatus = useCallback(async () => {
+    if (!user) { setStatusLoading(false); return; }
     try {
       const token = localStorage.getItem('token');
-      const response = await axios.get(`${API_URL}/potd/status`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-      setHasSolvedPOTD(response.data.hasSolvedToday);
-    } catch (error) {
-      console.error('Error fetching POTD status:', error);
-    }
-  };
-
-  // Function to refresh POTD status and user data after solving
-  const refreshAfterSolve = async () => {
-    if (user) {
-      await fetchPOTDStatus();
-      await refreshUser(); // Refresh user data to get updated coins
-      await fetchSolvedProblems(); // Refresh solved problems
-    }
-  };
-
-  // Add event listener for problem solve events
-  useEffect(() => {
-    const handleProblemSolved = () => {
-      refreshAfterSolve();
-    };
-
-    window.addEventListener('problemSolved', handleProblemSolved);
-    return () => window.removeEventListener('problemSolved', handleProblemSolved);
+      const res = await axios.get(`${API_URL}/problems/my-status`, { headers: { Authorization: `Bearer ${token}` } });
+      setSolved(new Set(res.data.solved || []));
+      setAttempted(new Set(res.data.attempted || []));
+      setSolvedByDiff(res.data.solvedByDifficulty || { easy: 0, medium: 0, hard: 0 });
+    } catch { /* non-fatal */ } finally { setStatusLoading(false); }
   }, [user]);
 
-  // Since we're now doing server-side search, we use problems directly
-  const filteredProblems = problems;
+  const fetchPOTDStatus = useCallback(async () => {
+    if (!user) return;
+    try {
+      const token = localStorage.getItem('token');
+      const res = await axios.get(`${API_URL}/potd/status`, { headers: { Authorization: `Bearer ${token}` } });
+      setHasSolvedPOTD(res.data.hasSolvedToday);
+    } catch { /* non-fatal */ }
+  }, [user]);
 
-  const allTags = [...new Set((Array.isArray(problems) ? problems : []).flatMap(p => p?.tags || []))];
+  useEffect(() => { fetchStatus(); fetchPOTDStatus(); }, [fetchStatus, fetchPOTDStatus]);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center dark:bg-ink-950 relative overflow-hidden">
-        {/* Animated Background for Loading */}
-        <div className="absolute inset-0 overflow-hidden">
-          {/* Light mode blinking shapes */}
-          <div className="dark:hidden">
-            {[...Array(20)].map((_, i) => (
-              <div
-                key={`light-${i}`}
-                className="absolute animate-pulse"
-                style={{
-                  left: `${Math.random() * 100}%`,
-                  top: `${Math.random() * 100}%`,
-                  animationDelay: `${Math.random() * 3}s`,
-                  animationDuration: `${2 + Math.random() * 2}s`
-                }}
-              >
-                <div className={`w-2 h-2 rounded-full ${
-                  i % 4 === 0 ? 'bg-yellow-200' :
-                  i % 4 === 1 ? 'bg-green-200' :
-                  i % 4 === 2 ? 'bg-amber-200' : 'bg-yellow-100'
-                } opacity-60`}></div>
-              </div>
-            ))}
-          </div>
-          
-          {/* Dark mode moving stars */}
-          <div className="hidden dark:block">
-            {[...Array(50)].map((_, i) => (
-              <div
-                key={`dark-${i}`}
-                className="absolute w-1 h-1 bg-white rounded-full opacity-70 animate-pulse"
-                style={{
-                  left: `${Math.random() * 100}%`,
-                  top: `${Math.random() * 100}%`,
-                  animationDelay: `${Math.random() * 2}s`,
-                  animationDuration: `${1 + Math.random()}s`
-                }}
-              >
-                <div className="w-full h-full bg-white rounded-full animate-ping"></div>
-              </div>
-            ))}
-          </div>
-        </div>
-        
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-yellow-600 dark:border-yellow-400 relative z-10"></div>
-      </div>
+  useEffect(() => {
+    axios.get(`${API_URL}/problems/summary`).then((r) => setTotals(r.data)).catch(() => {});
+    axios.get(`${API_URL}/potd/today`).then((r) => setPotd(r.data)).catch(() => {});
+    axios.get(`${API_URL}/problems/topic-stats`)
+      .then((r) => setTopics((Array.isArray(r.data) ? r.data : []).map((x: { topic: string }) => x.topic).filter(Boolean).sort()))
+      .catch(() => {});
+  }, []);
+
+  // Refresh status after a problem is solved elsewhere in the app
+  useEffect(() => {
+    const onSolved = async () => { await fetchStatus(); await fetchPOTDStatus(); if (user) await refreshUser(); };
+    window.addEventListener('problemSolved', onSolved);
+    return () => window.removeEventListener('problemSolved', onSolved);
+  }, [fetchStatus, fetchPOTDStatus, refreshUser, user]);
+
+  const pickRandom = async () => {
+    setPicking(true);
+    try {
+      const params = new URLSearchParams();
+      if (difficulty) params.set('difficulty', difficulty);
+      if (tag) params.set('tags', tag);
+      const res = await axios.get(`${API_URL}/problems/random?${params}`);
+      navigate(`/problems/${res.data._id}`);
+    } catch {
+      showError('No problems match the current filters');
+    } finally {
+      setPicking(false);
+    }
+  };
+
+  const toggleSort = (key: SortKey) => {
+    setPage(1);
+    setSort((s) => {
+      if (!s || s.key !== key) return { key, order: 'asc' };
+      if (s.order === 'asc') return { key, order: 'desc' };
+      return null;
+    });
+  };
+
+  const clearFilters = () => {
+    setDifficulty(''); setTag(''); setSearchTerm(''); setDebouncedSearch(''); setSort(null); setPage(1);
+    setSearchParams({});
+  };
+
+  const hasFilters = !!(difficulty || tag || searchTerm || sort);
+  const tagOptions = tag && !topics.includes(tag) ? [tag, ...topics] : topics;
+
+  const statusIcon = (id: string) =>
+    solved.has(id) ? (
+      <CheckCircle2 className="h-5 w-5 text-emerald-500" aria-label="Solved" />
+    ) : attempted.has(id) ? (
+      <CircleDot className="h-5 w-5 text-gold-500" aria-label="Attempted" />
+    ) : (
+      <Circle className="h-5 w-5 text-gray-300 dark:text-white/15" aria-hidden="true" />
     );
-  }
+
+  const renderTh = (k: SortKey, label: string, className = '') => {
+    const active = sort?.key === k;
+    return (
+      <th key={k} scope="col" aria-sort={active ? (sort!.order === 'asc' ? 'ascending' : 'descending') : 'none'} className={`px-4 py-3 text-left ${className}`}>
+        <button
+          type="button"
+          onClick={() => toggleSort(k)}
+          className={`inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider transition-colors ${
+            active ? 'text-gold-700 dark:text-gold-300' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'
+          }`}
+        >
+          {label}
+          {active ? (sort!.order === 'asc' ? <ArrowUp className="h-3.5 w-3.5" /> : <ArrowDown className="h-3.5 w-3.5" />) : <ChevronsUpDown className="h-3.5 w-3.5 opacity-60" />}
+        </button>
+      </th>
+    );
+  };
+
+  const tagChips = (p: Problem, max = 2) => (
+    <div className="flex flex-wrap gap-1">
+      {(p.tags || []).slice(0, max).map((t) => (
+        <span key={t} className="rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-[11px] font-medium text-gray-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-300">
+          {t}
+        </span>
+      ))}
+      {(p.tags?.length || 0) > max && (
+        <span className="rounded-full px-1.5 py-0.5 text-[11px] font-medium text-gray-500 dark:text-gray-400">+{p.tags.length - max}</span>
+      )}
+    </div>
+  );
+
+  const pageWindow = (() => {
+    const pages: (number | '…')[] = [];
+    const add = (n: number | '…') => pages.push(n);
+    for (let i = 1; i <= totalPages; i++) {
+      if (i === 1 || i === totalPages || Math.abs(i - page) <= 1) add(i);
+      else if (pages[pages.length - 1] !== '…') add('…');
+    }
+    return pages;
+  })();
+
+  const field =
+    'w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-500/30 dark:border-white/15 dark:bg-ink-900 dark:text-gray-100';
 
   return (
-    <div className="min-h-screen bg-transparent relative overflow-hidden">
-      {/* Animated Background */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        {/* Light mode blinking shapes */}
-        <div className="dark:hidden">
-          <style>{`
-            @keyframes float-blink {
-              0%, 100% { opacity: 0.3; transform: translateY(0px) scale(1); }
-              25% { opacity: 0.8; transform: translateY(-10px) scale(1.1); }
-              50% { opacity: 0.6; transform: translateY(-20px) scale(0.9); }
-              75% { opacity: 0.9; transform: translateY(-5px) scale(1.05); }
-            }
-            .float-blink { animation: float-blink 4s ease-in-out infinite; }
-          `}</style>
-          
-          {[...Array(25)].map((_, i) => (
-            <div
-              key={`light-shape-${i}`}
-              className="absolute float-blink"
-              style={{
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 4}s`,
-                animationDuration: `${3 + Math.random() * 3}s`
-              }}
-            >
-              {i % 5 === 0 ? (
-                <div className="w-3 h-3 bg-gradient-to-br from-yellow-200 to-yellow-300 rounded-full opacity-40"></div>
-              ) : i % 5 === 1 ? (
-                <div className="w-2 h-2 bg-gradient-to-br from-green-200 to-green-300 rotate-45 opacity-40"></div>
-              ) : i % 5 === 2 ? (
-                <div className="w-4 h-1 bg-gradient-to-r from-amber-200 to-amber-300 rounded-full opacity-40"></div>
-              ) : i % 5 === 3 ? (
-                <div className="w-2 h-4 bg-gradient-to-b from-yellow-100 to-yellow-200 rounded-full opacity-40"></div>
-              ) : (
-                <div className="w-2 h-2 bg-gradient-to-br from-yellow-200 to-yellow-300 rounded-sm opacity-40"></div>
-              )}
-            </div>
-          ))}
-        </div>
-        
-        {/* Dark mode moving stars */}
-        <div className="hidden dark:block">
-          <style>{`
-            @keyframes shooting-star {
-              0% { transform: translateX(0) translateY(0) scale(0); opacity: 1; }
-              10% { transform: translateX(10px) translateY(-10px) scale(1); opacity: 1; }
-              100% { transform: translateX(300px) translateY(-300px) scale(0); opacity: 0; }
-            }
-            .shooting-star { animation: shooting-star 3s linear infinite; }
-            
-            @keyframes twinkle {
-              0%, 100% { opacity: 0.3; transform: scale(1); }
-              50% { opacity: 1; transform: scale(1.2); }
-            }
-            .twinkle { animation: twinkle 2s ease-in-out infinite; }
-          `}</style>
-          
-          {/* Regular twinkling stars */}
-          {[...Array(60)].map((_, i) => (
-            <div
-              key={`star-${i}`}
-              className="absolute w-1 h-1 bg-white rounded-full twinkle"
-              style={{
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 2}s`,
-                animationDuration: `${1.5 + Math.random() * 2}s`
-              }}
-            ></div>
-          ))}
-          
-          {/* Shooting stars */}
-          {[...Array(5)].map((_, i) => (
-            <div
-              key={`shooting-${i}`}
-              className="absolute shooting-star"
-              style={{
-                left: `${Math.random() * 50}%`,
-                top: `${50 + Math.random() * 50}%`,
-                animationDelay: `${Math.random() * 8}s`,
-                animationDuration: `${2 + Math.random() * 3}s`
-              }}
-            >
-              <div className="w-2 h-2 bg-gradient-to-r from-white to-yellow-200 rounded-full"></div>
-              <div className="absolute top-0 left-0 w-8 h-0.5 bg-gradient-to-r from-white to-transparent opacity-60 -rotate-45"></div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-6 md:py-8 relative z-10">
-        {/* <div className="mb-6 md:mb-8">
-          <h1 className="text-3xl font-extrabold text-gray-900 dark:text-gray-100 mb-2 border-l-4 border-yellow-400 pl-3">Problems</h1>
-          <p className="text-gray-600 dark:text-gray-300">Practice coding problems and improve your skills</p>
-        </div> */}
-
-        {/* Problem of the Day */}
-        {potd && (
-          <div className="relative w-full max-w-2xl mx-auto md:max-w-none md:mx-0 md:w-full rounded-3xl shadow-2xl border-4 border-yellow-400 dark:border-yellow-500/60 bg-gradient-to-br from-yellow-50 via-amber-100 to-orange-50 dark:from-ink-900 dark:via-ink-950 dark:to-ink-900 p-0 mb-8 overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-yellow-400 via-amber-400 to-orange-400 dark:from-yellow-700 dark:via-yellow-800 dark:to-orange-800"></div>
-            <div className="flex flex-col md:flex-row items-center justify-between gap-6 p-6 md:p-8">
-              <div className="flex flex-col items-center md:items-start flex-1">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="flex items-center justify-center w-16 h-16 bg-yellow-100 dark:bg-yellow-800/50 rounded-full shadow-lg">
-                    <Star className="h-10 w-10 text-yellow-500 dark:text-yellow-300" />
-                  </div>
-                  <div>
-                    <h2 className="text-2xl md:text-3xl font-extrabold text-yellow-900 dark:text-yellow-100 tracking-tight">Problem of the Day</h2>
-                    <p className="text-base md:text-lg text-yellow-700 dark:text-yellow-300 font-medium">Solve today's challenge and earn coins!</p>
-                  </div>
-                </div>
-                <span className="px-4 py-2 bg-yellow-200 dark:bg-yellow-700 text-yellow-800 dark:text-yellow-200 text-base font-bold rounded-full shadow-md mb-4">+10 Coins</span>
-                <div className="w-full bg-white/80 dark:bg-ink-900/60 rounded-2xl p-4 mb-4 border border-yellow-200/40 dark:border-yellow-700/30 shadow-sm">
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2 text-center md:text-left">
-                    {potd?.problem?.title || "Untitled"}
-                  </h3>
-                  <div className="flex flex-wrap gap-2 justify-center md:justify-start mb-2">
-                    <span className={`px-4 py-1 rounded-full text-base font-semibold shadow ${
-                      (potd?.problem?.difficulty === 'Easy'
-                        ? 'bg-green-100 text-green-800 dark:bg-green-800/50 dark:text-green-200 border border-green-200 dark:border-green-600/30'
-                        : potd?.problem?.difficulty === 'Medium'
-                        ? 'bg-orange-100 text-orange-800 dark:bg-orange-800/50 dark:text-orange-200 border border-orange-200 dark:border-orange-600/30'
-                        : 'bg-red-100 text-red-800 dark:bg-red-800/50 dark:text-red-200 border border-red-200 dark:border-red-600/30')
-                    }`}>
-                      {potd?.problem?.difficulty || "Unknown"}
-                    </span>
-                    {(potd?.problem?.tags || []).slice(0, 3).map((tag: string) => (
-                      <span key={tag} className="px-3 py-1 bg-yellow-50 dark:bg-yellow-400/10 text-yellow-800 dark:text-yellow-300 text-base rounded-full border border-yellow-300/60 dark:border-yellow-400/25">
-                        {tag || ""}
-                      </span>
-                    ))}
-                    {(potd?.problem?.tags && (potd?.problem?.tags?.length || 0) > 3) && (
-                      <span className="px-3 py-1 bg-gray-100 dark:bg-gray-700/50 text-gray-600 dark:text-gray-400 text-base rounded-full border border-gray-200 dark:border-gray-600/30">
-                        +{(potd?.problem?.tags?.length || 0) - 3} more
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-              <div className="flex flex-col items-center md:items-end gap-3">
-                {hasSolvedPOTD ? (
-                  <div className="flex items-center px-6 py-4 bg-green-100 dark:bg-green-800/50 text-green-800 dark:text-green-200 rounded-2xl font-bold shadow-lg border border-green-200 dark:border-green-600/30 text-lg">
-                    <CheckCircle className="h-6 w-6 mr-2" />
-                    Completed Today
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => window.location.href = `/problems/${potd?.problem?._id || ""}`}
-                    sound="interaction.confirm"
-                    className="flex items-center px-8 py-4 bg-gradient-to-r from-yellow-300 to-yellow-500 hover:brightness-105 dark:from-yellow-300 dark:to-yellow-500 text-black rounded-2xl font-extrabold text-lg transition-all duration-200 shadow-xl hover:shadow-2xl transform hover:scale-105"
-                  >
-                    <Trophy className="h-6 w-6 mr-2" />
-                    Solve Now
-                  </button>
-                )}
-                <div className="mt-2 text-center">
-                  <p className="text-sm text-yellow-700 dark:text-yellow-400 font-semibold">
-                    {potd.solvedCount || 0} solved today
-                  </p>
-                </div>
-              </div>
-            </div>
+    <div className="min-h-screen bg-gradient-to-b from-gold-50/60 via-transparent to-transparent dark:from-gold-400/[0.06]">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {/* Header */}
+        <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="mb-1 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-gold-700 dark:text-gold-400">
+              <ListChecks className="h-3.5 w-3.5" /> Practice
+            </p>
+            <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-4xl">Problems</h1>
+            <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">Sharpen your skills one problem at a time.</p>
           </div>
-        )}
+          <button
+            type="button"
+            onClick={pickRandom}
+            disabled={picking}
+            className="btn-gold inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm disabled:opacity-60"
+          >
+            <Shuffle className="h-4 w-4" /> {picking ? 'Picking…' : 'Pick One'}
+          </button>
+        </header>
+
+        {/* Summary row */}
+        <div className="mb-6 grid gap-4 lg:grid-cols-5">
+          <div className="lg:col-span-3">
+            <ProgressSummary
+              loggedIn={!!user}
+              loading={statusLoading || !totals}
+              totals={totals}
+              solved={solvedByDiff}
+              attempted={attempted.size}
+            />
+          </div>
+
+          <section
+            aria-label="Problem of the day"
+            className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-gold-500/40 bg-gradient-to-br from-gold-50 via-white to-gold-100/60 p-5 shadow-sm dark:from-gold-400/[0.12] dark:via-ink-800 dark:to-ink-900 sm:p-6 lg:col-span-2"
+          >
+            <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-gold-400/20 blur-3xl" />
+            {potd?.problem ? (
+              <>
+                <div className="relative">
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-gold-700 dark:text-gold-300">
+                      <Star className="h-3.5 w-3.5" /> Problem of the Day
+                    </span>
+                    <span className="rounded-full bg-gold-400 px-2 py-0.5 text-[11px] font-extrabold text-ink-950">+10 coins</span>
+                  </div>
+                  <h2 className="line-clamp-2 text-lg font-extrabold leading-snug text-gray-900 dark:text-white">{potd.problem.title}</h2>
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${DIFFICULTY_STYLES[potd.problem.difficulty] || ''}`}>
+                      {potd.problem.difficulty}
+                    </span>
+                    {(potd.problem.tags || []).slice(0, 3).map((t) => (
+                      <span key={t} className="rounded-full border border-gold-500/30 px-2 py-0.5 text-[11px] font-medium text-gold-800 dark:text-gold-300">{t}</span>
+                    ))}
+                  </div>
+                </div>
+                <div className="relative mt-5 flex items-center justify-between gap-3">
+                  <span className="text-xs text-gray-600 dark:text-gray-400">{potd.solvedCount || 0} solved today</span>
+                  {hasSolvedPOTD ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 px-4 py-2 text-sm font-bold text-emerald-700 dark:text-emerald-300">
+                      <CheckCircle2 className="h-4 w-4" /> Completed
+                    </span>
+                  ) : (
+                    <Link to={`/problems/${potd.problem._id}`} className="btn-gold inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm">
+                      <Trophy className="h-4 w-4" /> Solve Now
+                    </Link>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="relative flex h-full flex-col items-center justify-center py-6 text-center">
+                <Star className="mb-2 h-8 w-8 text-gold-500/60" />
+                <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">Problem of the Day</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">Check back soon for today&apos;s challenge.</p>
+              </div>
+            )}
+          </section>
+        </div>
 
         {/* Filters */}
-        <div className="bg-white dark:bg-ink-900 rounded-lg shadow-sm card-gold p-4 md:p-6 mb-4 md:mb-6 backdrop-blur-sm bg-opacity-95 dark:bg-opacity-95">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-4 md:gap-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-300" />
+        <div className={`${SURFACE} mb-4 p-3 sm:p-4`}>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_180px_220px_auto]">
+            <div className="relative sm:col-span-2 lg:col-span-1">
+              <label htmlFor="p-search" className="sr-only">Search problems</label>
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
               <input
-                ref={searchInputRef}
-                type="text"
-                placeholder="Search problems by title, description, or number..."
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-yellow-500 focus:border-transparent dark:bg-ink-950 dark:text-gray-100"
+                id="p-search"
+                type="search"
+                placeholder="Search by title, number or topic…"
+                className={`${field} pl-10 pr-9`}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
               {searching && (
-                <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-yellow-500 border-t-transparent"></div>
-                </div>
+                <span className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-gold-500 border-t-transparent" aria-hidden="true" />
               )}
             </div>
             <div>
-              <select
-                className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-yellow-500 focus:border-transparent dark:bg-ink-950 dark:text-gray-100 flex items-center justify-start text-left"
-                value={selectedDifficulty}
-                onChange={(e) => {
-                  setSelectedDifficulty(e.target.value);
-                  const audio = new Audio('data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQIAAAAAAA==');
-                  audio.play().catch(() => {});
-                }}
-                sound="interaction.toggle"
-              >
-                <option value="">All Difficulties</option>
+              <label htmlFor="p-diff" className="sr-only">Difficulty</label>
+              <select id="p-diff" className={field} value={difficulty} onChange={(e) => { setDifficulty(e.target.value); setPage(1); }}>
+                <option value="">All difficulties</option>
                 <option value="Easy">Easy</option>
                 <option value="Medium">Medium</option>
                 <option value="Hard">Hard</option>
               </select>
             </div>
             <div>
-              <select
-                className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-yellow-500 focus:border-transparent dark:bg-ink-950 dark:text-gray-100 flex items-center justify-start text-left"
-                value={selectedTag}
-                onChange={(e) => setSelectedTag(e.target.value)}
-              >
-                <option value="">All Tags</option>
-                {allTags.map(tag => (
-                  <option key={tag} value={tag}>{tag}</option>
-                ))}
+              <label htmlFor="p-tag" className="sr-only">Topic</label>
+              <select id="p-tag" className={field} value={tag} onChange={(e) => { setTag(e.target.value); setPage(1); }}>
+                <option value="">All topics</option>
+                {tagOptions.map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
             </div>
-            <div>
-              <button
-                onClick={() => {
-                  setSelectedDifficulty('');
-                  setSelectedTag('');
-                  setSearchTerm('');
-                  setSearchParams({});
-                }}
-                className="w-full flex items-center justify-center px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-md hover:bg-gray-50 dark:hover:bg-ink-700 transition-colors dark:text-gray-100"
-              >
-                <Filter className="h-4 w-4 mr-2" />
-                Clear Filters
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={clearFilters}
+              disabled={!hasFilters}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:text-gray-200 dark:hover:bg-white/5 sm:col-span-2 lg:col-span-1"
+            >
+              <X className="h-4 w-4" /> Clear
+            </button>
           </div>
         </div>
 
-        {/* Problems List */}
-        <div className="bg-white dark:bg-ink-900 rounded-lg shadow-sm overflow-x-auto backdrop-blur-sm bg-opacity-95 dark:bg-opacity-95">
-          <div className="w-full md:min-w-[600px]">
-            <table className="w-full text-xs md:text-sm">
-              <thead className="bg-gray-50 dark:bg-ink-950 sticky top-0 z-10">
-                <tr>
-                  <th className="px-2 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                    Status
-                  </th>
-                  <th className="px-2 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                    Problem
-                  </th>
-                  <th className="px-2 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                    Difficulty
-                  </th>
-                  <th className="px-2 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                    Acceptance Rate
-                  </th>
-                  <th className="px-2 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                    Tags
-                  </th>
-                  <th className="px-2 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                    Companies
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white dark:bg-ink-900 divide-y divide-gray-200 dark:divide-ink-600">
-                {filteredProblems.filter(Boolean).map((problem) => (
-                  <tr
-                    key={problem?._id || ""}
-                    className="hover:bg-gray-50 dark:hover:bg-ink-700 cursor-pointer transition-colors"
-                    onClick={() => window.location.href = `/problems/${problem?._id || ""}`}
-                  >
-                    <td className="px-2 md:px-6 py-2 md:py-4 whitespace-nowrap">
-                      {problem?._id && solvedProblems.has(problem._id) ? (
-                        <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
-                      ) : (
-                        <div className="h-5 w-5"></div>
-                      )}
-                    </td>
-                    <td className="px-2 md:px-6 py-2 md:py-4 whitespace-nowrap">
-                      <span className="text-yellow-700 dark:text-yellow-400 hover:text-yellow-800 dark:hover:text-yellow-300 font-medium flex items-center">
-                        {problem?.title || "Untitled"}
-                        {problem?._id && solvedProblems.has(problem._id) && (
-                          <span className="ml-2 px-2 py-0.5 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300 text-xs rounded-full">
-                            Solved
-                          </span>
-                        )}
-                      </span>
-                    </td>
-                    <td className="px-2 md:px-6 py-2 md:py-4 whitespace-nowrap">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        (problem?.difficulty === 'Easy'
-                          ? 'text-green-600 bg-green-100 dark:text-green-300 dark:bg-green-900'
-                          : problem?.difficulty === 'Medium'
-                          ? 'text-yellow-600 bg-yellow-100 dark:text-yellow-300 dark:bg-yellow-900'
-                          : problem?.difficulty === 'Hard'
-                          ? 'text-red-600 bg-red-100 dark:text-red-300 dark:bg-red-900'
-                          : 'text-gray-600 bg-gray-100 dark:text-gray-300 dark:bg-gray-700')
-                      }`}>
-                        {problem?.difficulty || "Unknown"}
-                      </span>
-                    </td>
-                    <td className="px-2 md:px-6 py-2 md:py-4 whitespace-nowrap text-xs md:text-sm text-gray-900 dark:text-gray-100">
-                      {(problem?.acceptanceRate ? problem.acceptanceRate.toFixed(1) : "0.0") + "%"}
-                    </td>
-                    <td className="px-2 md:px-6 py-2 md:py-4">
-                      <div className="flex flex-wrap gap-1">
-                        {(problem?.tags || []).slice(0, 3).map((tag, index) => (
-                          <span
-                            key={index}
-                            className="px-2 py-1 bg-yellow-100 dark:bg-yellow-400/10 text-yellow-800 dark:text-yellow-300 text-xs rounded-full"
-                          >
-                            {tag || ""}
-                          </span>
-                        ))}
-                        {(problem?.tags && (problem?.tags?.length || 0) > 3) && (
-                          <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs rounded-full">
-                            +{(problem?.tags?.length || 0) - 3}
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-2 md:px-6 py-2 md:py-4">
-                      <div className="flex flex-wrap gap-1">
-                        {(problem?.companies || []).slice(0, 2).map((company, index) => (
-                          <span
-                            key={index}
-                            className="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300 text-xs rounded-full"
-                          >
-                            {company || ""}
-                          </span>
-                        ))}
-                        {(problem?.companies && problem.companies.length > 2) && (
-                          <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs rounded-full">
-                            +{problem.companies.length - 2}
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        {/* Table (md+) */}
+        <div className={`${SURFACE} hidden overflow-hidden md:block`}>
+          <table className="w-full table-fixed text-sm">
+            <caption className="sr-only">Problems list</caption>
+            <colgroup>
+              <col className="w-14" />
+              <col />
+              <col className="w-32" />
+              <col className="w-36" />
+              <col className="w-64" />
+              <col className="hidden w-48 xl:table-column" />
+            </colgroup>
+            <thead className="border-b border-gray-200 bg-gray-50/80 dark:border-white/10 dark:bg-white/[0.03]">
+              <tr>
+                <th scope="col" className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                  <span className="sr-only">Status</span>
+                </th>
+                {renderTh('title', 'Title')}
+                {renderTh('difficulty', 'Difficulty')}
+                {renderTh('acceptance', 'Acceptance')}
+                <th scope="col" className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Topics</th>
+                <th scope="col" className="hidden px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 xl:table-cell">Companies</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 dark:divide-white/[0.06]">
+              {loading
+                ? Array.from({ length: 8 }).map((_, i) => (
+                    <tr key={i}>
+                      <td className="px-4 py-4"><Skeleton className="h-5 w-5 rounded-full" /></td>
+                      <td className="px-4 py-4"><Skeleton className="h-4 w-3/4" /></td>
+                      <td className="px-4 py-4"><Skeleton className="h-5 w-16 rounded-full" /></td>
+                      <td className="px-4 py-4"><Skeleton className="h-4 w-14" /></td>
+                      <td className="px-4 py-4"><Skeleton className="h-5 w-40" /></td>
+                      <td className="hidden px-4 py-4 xl:table-cell"><Skeleton className="h-5 w-28" /></td>
+                    </tr>
+                  ))
+                : problems.map((p) => (
+                    <tr
+                      key={p._id}
+                      onClick={() => navigate(`/problems/${p._id}`)}
+                      className="group cursor-pointer transition-colors hover:bg-gold-400/[0.07]"
+                    >
+                      <td className="px-4 py-3.5">{statusIcon(p._id)}</td>
+                      <td className="px-4 py-3.5">
+                        <Link
+                          to={`/problems/${p._id}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="block truncate font-semibold text-gray-900 hover:text-gold-700 focus-visible:outline-none focus-visible:underline dark:text-gray-100 dark:hover:text-gold-300"
+                        >
+                          {p.serialNumber ? <span className="mr-2 font-normal tabular-nums text-gray-400">{p.serialNumber}.</span> : null}
+                          {p.title}
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${DIFFICULTY_STYLES[p.difficulty] || ''}`}>{p.difficulty}</span>
+                      </td>
+                      <td className="px-4 py-3.5 tabular-nums text-gray-700 dark:text-gray-300">
+                        {(p.acceptanceRate || 0).toFixed(1)}%
+                      </td>
+                      <td className="px-4 py-3.5">{tagChips(p, 2)}</td>
+                      <td className="hidden px-4 py-3.5 xl:table-cell">
+                        <div className="flex flex-wrap items-center gap-1">
+                          {(p.companies || []).slice(0, 1).map((c) => (
+                            <span key={c} className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                              <Building2 className="h-3 w-3" />{c}
+                            </span>
+                          ))}
+                          {(p.companies?.length || 0) > 1 && <span className="text-[11px] text-gray-500">+{p.companies.length - 1}</span>}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+            </tbody>
+          </table>
         </div>
+
+        {/* Cards (mobile) */}
+        <div className="space-y-2.5 md:hidden">
+          {loading
+            ? Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className={`${SURFACE} space-y-2.5 p-4`}>
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-5 w-1/2" />
+                </div>
+              ))
+            : problems.map((p) => (
+                <Link
+                  key={p._id}
+                  to={`/problems/${p._id}`}
+                  className={`${SURFACE} block p-4 transition-colors hover:border-gold-500/50`}
+                >
+                  <div className="flex items-start gap-3">
+                    <span className="mt-0.5 shrink-0">{statusIcon(p._id)}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold leading-snug text-gray-900 dark:text-gray-100">
+                        {p.serialNumber ? <span className="mr-1.5 font-normal text-gray-400">{p.serialNumber}.</span> : null}{p.title}
+                      </p>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${DIFFICULTY_STYLES[p.difficulty] || ''}`}>{p.difficulty}</span>
+                        <span className="text-xs tabular-nums text-gray-500 dark:text-gray-400">{(p.acceptanceRate || 0).toFixed(1)}% acceptance</span>
+                      </div>
+                      <div className="mt-2">{tagChips(p, 3)}</div>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+        </div>
+
+        {!loading && problems.length === 0 && (
+          <div className={`${SURFACE} px-6 py-16 text-center`}>
+            <Search className="mx-auto mb-3 h-10 w-10 text-gold-500/60" />
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">No problems found</h2>
+            <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">Try adjusting your search or filters.</p>
+            {hasFilters && (
+              <button type="button" onClick={clearFilters} className="mt-4 rounded-xl border border-gold-500/50 px-4 py-2 text-sm font-semibold text-gold-800 hover:bg-gold-400/10 dark:text-gold-300">
+                Clear filters
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Pagination */}
-        <div className="mt-4 md:mt-6 flex flex-col md:flex-row items-center justify-between gap-2 md:gap-0">
-          <div className="text-xs md:text-sm text-gray-700 dark:text-gray-300">
-            Showing page {currentPage} of {totalPages}
-          </div>
-          <div className="flex flex-wrap gap-2 md:space-x-2">
-            <button
-              onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-              disabled={currentPage === 1}
-              className="px-2 md:px-3 py-1 border border-gray-300 dark:border-ink-600 rounded-md hover:bg-gray-50 dark:hover:bg-ink-700 disabled:opacity-50 disabled:cursor-not-allowed dark:text-gray-100 text-xs md:text-sm"
-            >
-              Previous
-            </button>
-            {[...Array(Math.min(5, totalPages))].map((_, i) => {
-              const pageNum = i + 1;
-              return (
-                <button
-                  key={pageNum}
-                  onClick={() => setCurrentPage(pageNum)}
-                  className={`px-2 md:px-3 py-1 border rounded-md text-xs md:text-sm ${
-                    currentPage === pageNum
-                      ? 'bg-yellow-400 text-black font-bold border-yellow-500 dark:bg-yellow-400 dark:text-black dark:border-yellow-300'
-                      : 'border-gray-300 dark:border-ink-600 hover:bg-gray-50 dark:hover:bg-ink-700 dark:text-gray-100'
-                  }`}
-                >
-                  {pageNum}
-                </button>
-              );
-            })}
-            <button
-              onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-              disabled={currentPage === totalPages}
-              className="px-2 md:px-3 py-1 border border-gray-300 dark:border-ink-600 rounded-md hover:bg-gray-50 dark:hover:bg-ink-700 disabled:opacity-50 disabled:cursor-not-allowed dark:text-gray-100 text-xs md:text-sm"
-            >
-              Next
-            </button>
-          </div>
-        </div>
+        {!loading && problems.length > 0 && (
+          <nav aria-label="Pagination" className="mt-5 flex flex-col items-center justify-between gap-3 sm:flex-row">
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              Showing <span className="font-semibold text-gray-900 dark:text-white">{(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, totalCount || page * PAGE_SIZE)}</span>
+              {totalCount ? <> of <span className="font-semibold text-gray-900 dark:text-white">{totalCount}</span></> : null}
+            </p>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page === 1}
+                aria-label="Previous page"
+                className="rounded-lg border border-gray-300 p-2 text-gray-700 hover:bg-gray-50 disabled:opacity-40 dark:border-white/15 dark:text-gray-200 dark:hover:bg-white/5"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              {pageWindow.map((n, i) =>
+                n === '…' ? (
+                  <span key={`e${i}`} className="px-1.5 text-gray-400">…</span>
+                ) : (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setPage(n)}
+                    aria-current={page === n ? 'page' : undefined}
+                    className={`min-w-[2.25rem] rounded-lg border px-2.5 py-1.5 text-sm font-semibold tabular-nums transition-colors ${
+                      page === n
+                        ? 'border-gold-500 bg-gold-400 text-ink-950'
+                        : 'border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-white/15 dark:text-gray-200 dark:hover:bg-white/5'
+                    }`}
+                  >
+                    {n}
+                  </button>
+                )
+              )}
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page === totalPages}
+                aria-label="Next page"
+                className="rounded-lg border border-gray-300 p-2 text-gray-700 hover:bg-gray-50 disabled:opacity-40 dark:border-white/15 dark:text-gray-200 dark:hover:bg-white/5"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </nav>
+        )}
       </div>
     </div>
   );
