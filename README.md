@@ -179,7 +179,7 @@ For questions, suggestions, or support, please open an issue in the GitHub repos
 
 **Easiest way on a deployed site:** sign in as an admin and open the Admin Dashboard, Overview tab, **Demo data** card. "Load demo data" seeds everything through the running server and shows the demo logins and problem links; "Remove demo data" deletes only the demo records again. This web path does **not** create the `demo_admin` account: demo problems, announcements, contests and discussion threads are owned by the admin who clicked the button. Demo accounts use the public password `Demo@123`, so remove the demo data after testing.
 
-From the command line you can also populate a database with demo users, 8 problems (with code templates, hidden tests and editorials), "Approaches & Insights" discussions for the Community Insights feature, announcements, contests and a Problem of the Day:
+From the command line you can also populate a database with a full demo community: 23 demo users (beginners to grandmasters, ~4,200 submissions spread over six months so profile heatmaps and rating graphs look real), 20 problems (code templates, hidden tests and editorials), "Approaches & Insights" threads for every problem plus 26 community posts (interview experiences, roadmaps, feedback), 8 past rated contests with full standings, 1 live and 2 upcoming contests, ~150 finished 1v1 games and ~90 Rapid Fire games, 5 chat rooms with history, 6 announcements, a week of Problem of the Day history and a Redeem store:
 
 ```bash
 cd backend
@@ -187,6 +187,6 @@ npm run seed             # create/update demo data (idempotent, safe to re-run)
 node seed.js --reset     # remove only the demo records, then re-seed
 ```
 
-Uses `MONGODB_URI` (default `mongodb://localhost:27017/codearena`). It never drops collections, and refuses to run when `NODE_ENV=production` unless `--force` is passed.
+Uses `MONGODB_URI` (default `mongodb://localhost:27017/codearena`). It never drops collections, and refuses to run when `NODE_ENV=production` unless `--force` is passed. Everything is flagged (`@demo.codethrone.dev` emails, problems 9001-9020, `isDemo: true`), so removing demo data deletes only demo records. The generator is deterministic, so re-running does not duplicate anything.
 
-Logins: `admin@demo.codethrone.dev` / `Admin@123` (admin) and `aakash@`, `priya@`, `rahul@`, `sneha@demo.codethrone.dev` / `Demo@123`.
+Logins: `admin@demo.codethrone.dev` / `Admin@123` (admin, CLI only) and, with password `Demo@123`, any demo user, for example `ananya_gm@demo.codethrone.dev` (top rated), `vikram_cp@`, `aakash@`, `priya@`, `rahul@`, `sneha@`, `meera_nair@` (beginner) `@demo.codethrone.dev`. The seed script prints the full list.

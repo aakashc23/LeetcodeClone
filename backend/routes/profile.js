@@ -39,7 +39,7 @@ router.get('/:username', async (req, res) => {
       username: username
     })
       .select('-password')
-      .populate('solvedProblems', 'title difficulty')
+      .populate('solvedProblems', 'title difficulty tags serialNumber')
       .populate('gameHistory.opponent', 'username')
       .populate('gameHistory.problem', 'title difficulty')
       .populate('contestHistory.contest', 'name');
@@ -54,7 +54,7 @@ router.get('/:username', async (req, res) => {
         username: { $regex: new RegExp(`^${username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
       })
         .select('-password')
-        .populate('solvedProblems', 'title difficulty')
+        .populate('solvedProblems', 'title difficulty tags serialNumber')
         .populate('gameHistory.opponent', 'username')
         .populate('gameHistory.problem', 'title difficulty')
         .populate('contestHistory.contest', 'name');
@@ -245,10 +245,70 @@ router.get('/:username', async (req, res) => {
       submissionsCount: user.submissions.length
     });
     
+    // ---- Additive fields for the profile page ----
+    const catalogue = await Problem.aggregate([
+      { $match: { isPublished: true, visibility: 'public' } },
+      { $group: { _id: '$difficulty', count: { $sum: 1 } } }
+    ]);
+    const difficultyTotals = { total: 0, easy: 0, medium: 0, hard: 0 };
+    for (const r of catalogue) {
+      const k = String(r._id || '').toLowerCase();
+      if (k in difficultyTotals) difficultyTotals[k] = r.count;
+      difficultyTotals.total += r.count;
+    }
+
+    const solvedByDifficulty = { easy: 0, medium: 0, hard: 0 };
+    for (const p of user.solvedProblems) {
+      const k = String(p?.difficulty || '').toLowerCase();
+      if (k in solvedByDifficulty) solvedByDifficulty[k]++;
+    }
+
+    // Most recent accepted submissions (unique per problem) with problem info; never includes code
+    const acceptedSubs = (user.submissions || [])
+      .filter(sub => sub.status === 'accepted' && sub.problem)
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    const seenProblems = new Set();
+    const recentPick = [];
+    for (const sub of acceptedSubs) {
+      const id = String(sub.problem);
+      if (seenProblems.has(id)) continue;
+      seenProblems.add(id);
+      recentPick.push(sub);
+      if (recentPick.length >= 10) break;
+    }
+    const recentProblemDocs = await Problem.find({ _id: { $in: recentPick.map(x => x.problem) } })
+      .select('title difficulty serialNumber').lean();
+    const recentProblemMap = new Map(recentProblemDocs.map(p => [String(p._id), p]));
+    const recentAccepted = recentPick
+      .filter(sub => recentProblemMap.has(String(sub.problem)))
+      .map(sub => ({
+        problem: recentProblemMap.get(String(sub.problem)),
+        language: sub.language,
+        runtime: sub.runtime,
+        date: sub.date
+      }));
+
+    // Ranking among all users (by rating) and a derived percentile
+    const totalUsers = await User.countDocuments();
+    const contestRating = user.ratings.contestRating ?? 1200;
+    const gameRating = user.ratings.gameRating ?? 1200;
+    const contestRank = (await User.countDocuments({ 'ratings.contestRating': { $gt: contestRating } })) + 1;
+    const gameRank = (await User.countDocuments({ 'ratings.gameRating': { $gt: gameRating } })) + 1;
+    const ranking = {
+      totalUsers,
+      contestRank,
+      gameRank,
+      percentile: totalUsers > 1 ? Math.round((1 - (contestRank - 1) / totalUsers) * 1000) / 10 : 100
+    };
+
     // Add total problems count to the response
     const responseData = {
       ...user.toObject(),
-      totalProblemsCount: totalProblemsCount
+      totalProblemsCount: totalProblemsCount,
+      difficultyTotals,
+      solvedByDifficulty,
+      recentAccepted,
+      ranking
     };
 
     // Privacy: this route is public. Never expose other users' submitted code, and only

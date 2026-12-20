@@ -2,15 +2,44 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- <link rel="icon" type="image/svg+xml" href="/vite.svg" /> -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="https://tse3.mm.bing.net/th/id/OIP.1tecZz8ycQUqoyGO91habgHaE8?pid=Api&P=0&h=180" />
-    <title>CodeThrone</title>
-    <script type="module" crossorigin src="/assets/index-CTQGXsOb.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/vendor-react-D-XsaAzS.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-BCh42qPC.css">
+    <title>CodeThrone · Practice, Compete, Get Hired</title>
+    <meta name="description" content="CodeThrone is a coding practice platform with AI hints, live contests, 1v1 coding battles, rapid-fire rounds, mock interviews and a helpful community." />
+    <meta name="theme-color" content="#0A0A0A" />
+    <meta name="color-scheme" content="dark light" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preconnect" href="https://images.pexels.com" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CodeThrone" />
+    <meta property="og:title" content="CodeThrone · Practice, Compete, Get Hired" />
+    <meta property="og:description" content="AI hints, live contests, 1v1 coding battles and a community that actually helps. Level up your problem solving." />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CodeThrone · Practice, Compete, Get Hired" />
+    <meta name="twitter:description" content="AI hints, live contests, 1v1 coding battles and a community that actually helps." />
+    <meta name="twitter:image" content="/og-image.png" />
+    <style>
+      /* Avoid a white flash before the app mounts */
+      html { background: #050505; }
+      html:not(.dark) { background: #ffffff; }
+    </style>
+    <script>
+      try {
+        if ((localStorage.getItem('theme') || 'dark') === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
+    <script type="module" crossorigin src="/assets/index-Ca9tJOKt.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-react-DS7komj4.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-CgAVvffc.css">
   </head>
   <body>
     <div id="root"></div>
+    <noscript>CodeThrone needs JavaScript enabled to run.</noscript>
   </body>
 </html>

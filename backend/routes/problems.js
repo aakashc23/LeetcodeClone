@@ -10,6 +10,37 @@ import { makeJudge0Request, getApiKeyStats } from '../services/judge0Service.js'
 
 const router = express.Router();
 
+// ---- list sorting helpers (additive: ?sort=newest|number|title|difficulty|acceptance|submissions&order=asc|desc)
+const DIFF_RANK = { Easy: 1, Medium: 2, Hard: 3 };
+const SORT_FIELDS = {
+  title: 'titleLower',
+  difficulty: 'diffRank',
+  acceptance: 'acceptanceRate',
+  submissions: 'submissions',
+  number: 'serialNumber',
+  newest: 'createdAt'
+};
+async function findProblemsSorted(query, { sort, order, page, limit }) {
+  const field = SORT_FIELDS[sort];
+  if (!field) return null; // caller falls back to legacy query
+  const dir = order === 'asc' ? 1 : -1;
+  const skip = (Math.max(1, parseInt(page) || 1) - 1) * (parseInt(limit) || 20);
+  return Problem.aggregate([
+    { $match: query },
+    { $addFields: {
+        titleLower: { $toLower: '$title' },
+        diffRank: { $switch: { branches: [
+          { case: { $eq: ['$difficulty', 'Easy'] }, then: DIFF_RANK.Easy },
+          { case: { $eq: ['$difficulty', 'Medium'] }, then: DIFF_RANK.Medium }
+        ], default: DIFF_RANK.Hard } }
+    } },
+    { $sort: { [field]: dir, _id: 1 } },
+    { $skip: skip },
+    { $limit: parseInt(limit) || 20 },
+    { $project: { testCases: 0, referenceSolution: 0, titleLower: 0, diffRank: 0 } }
+  ]);
+}
+
 // Monitor Judge0 API key usage (admin only)
 router.get('/admin/judge0-stats', requireAdmin, async (req, res) => {
   try {
@@ -205,12 +236,15 @@ router.get('/search', async (req, res) => {
 
     console.log('🔍 Search query:', JSON.stringify(query, null, 2));
 
-    const problems = await Problem.find(query)
-      .select('-testCases -referenceSolution')
-      .sort({ createdAt: -1 })
-      .limit(limit * 1)
-      .skip((page - 1) * limit)
-      .populate('createdBy', 'username');
+    let problems = await findProblemsSorted(query, { sort: req.query.sort, order: req.query.order, page, limit });
+    if (!problems) {
+      problems = await Problem.find(query)
+        .select('-testCases -referenceSolution')
+        .sort({ createdAt: -1 })
+        .limit(limit * 1)
+        .skip((page - 1) * limit)
+        .populate('createdBy', 'username');
+    }
 
     const total = await Problem.countDocuments(query);
     console.log('✅ Found problems:', problems.length, 'Total:', total);
@@ -279,12 +313,15 @@ router.get('/', async (req, res) => {
     }
 
     console.log('🔍 Database query:', query);
-    const problems = await Problem.find(query)
-      .select('-testCases -referenceSolution')
-      .sort({ createdAt: -1 })
-      .limit(limit * 1)
-      .skip((page - 1) * limit)
-      .populate('createdBy', 'username');
+    let problems = await findProblemsSorted(query, { sort: req.query.sort, order: req.query.order, page, limit });
+    if (!problems) {
+      problems = await Problem.find(query)
+        .select('-testCases -referenceSolution')
+        .sort({ createdAt: -1 })
+        .limit(limit * 1)
+        .skip((page - 1) * limit)
+        .populate('createdBy', 'username');
+    }
 
     const total = await Problem.countDocuments(query);
     console.log('✅ Found problems:', problems.length, 'Total:', total);
@@ -297,6 +334,70 @@ router.get('/', async (req, res) => {
     });
   } catch (error) {
     console.error('❌ Get problems error:', error);
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
+
+// Difficulty totals of the public catalogue (for progress bars)
+router.get('/summary', async (req, res) => {
+  try {
+    const rows = await Problem.aggregate([
+      { $match: { isPublished: true, visibility: 'public' } },
+      { $group: { _id: '$difficulty', count: { $sum: 1 } } }
+    ]);
+    const out = { total: 0, easy: 0, medium: 0, hard: 0 };
+    for (const r of rows) {
+      const k = String(r._id || '').toLowerCase();
+      if (k in out) out[k] = r.count;
+      out.total += r.count;
+    }
+    res.json(out);
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
+
+// Pick a random public problem (optionally ?difficulty=Easy&tags=Array)
+router.get('/random', async (req, res) => {
+  try {
+    const match = { isPublished: true, visibility: 'public' };
+    if (req.query.difficulty) match.difficulty = req.query.difficulty;
+    if (req.query.tags) match.tags = { $in: String(req.query.tags).split(',') };
+    const [pick] = await Problem.aggregate([
+      { $match: match },
+      { $sample: { size: 1 } },
+      { $project: { title: 1, difficulty: 1, serialNumber: 1 } }
+    ]);
+    if (!pick) return res.status(404).json({ message: 'No problems found' });
+    res.json(pick);
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
+
+// Logged-in user's solved / attempted problem ids
+router.get('/my-status', authenticateToken, async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).select('solvedProblems submissions.problem submissions.status').lean();
+    const solved = new Set((user?.solvedProblems || []).map(String));
+    const attempted = new Set();
+    for (const s of user?.submissions || []) {
+      if (!s.problem) continue;
+      const id = String(s.problem);
+      if (s.status === 'accepted') solved.add(id);
+      else attempted.add(id);
+    }
+    for (const id of solved) attempted.delete(id);
+    const byDifficulty = { easy: 0, medium: 0, hard: 0 };
+    if (solved.size) {
+      const docs = await Problem.find({ _id: { $in: [...solved] } }).select('difficulty').lean();
+      for (const d of docs) {
+        const k = String(d.difficulty || '').toLowerCase();
+        if (k in byDifficulty) byDifficulty[k]++;
+      }
+    }
+    res.json({ solved: [...solved], attempted: [...attempted], solvedByDifficulty: byDifficulty });
+  } catch (error) {
     res.status(500).json({ message: 'Server error', error: error.message });
   }
 });

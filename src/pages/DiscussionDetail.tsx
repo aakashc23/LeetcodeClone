@@ -1,56 +1,78 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
 import axios from 'axios';
-import { ThumbsUp, ThumbsDown, MessageSquare, Send, Pin, Lock, ArrowLeft } from 'lucide-react';
-import { API_URL, SOCKET_URL } from "../config/api";
-import { useTheme } from '../contexts/ThemeContext';
-import { showError } from '../utils/toast';
+import {
+  MessageSquare, Send, Pin, Lock, ArrowLeft, Trash2, Lightbulb, ArrowUpRight, Link2, Check,
+} from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+import { API_URL } from '../config/api';
+import { showError, showSuccess } from '../utils/toast';
+import {
+  AuthorChip, DIFFICULTY_STYLES, Skeleton, SURFACE, fullDate, ratingTier, timeAgo,
+} from '../components/discuss/shared';
+import MarkdownView from '../components/discuss/MarkdownView';
+import VoteBox from '../components/discuss/VoteBox';
+import Composer from '../components/discuss/Composer';
 
-interface Comment {
+interface Author {
+  _id?: string;
+  username: string;
+  ratings?: { contestRating?: number };
+}
+
+interface CommentT {
   _id: string;
   content: string;
-  author: {
-    username: string;
-  };
+  author: Author | null;
   upvotes: string[];
   downvotes: string[];
   createdAt: string;
 }
 
-interface Discussion {
+interface DiscussionT {
   _id: string;
   title: string;
   content: string;
-  author: {
-    username: string;
-  };
+  author: Author | null;
   tags: string[];
   upvotes: string[];
   downvotes: string[];
-  comments: Comment[];
+  comments: CommentT[];
   isPinned: boolean;
   isLocked: boolean;
   createdAt: string;
-  problem?: { _id: string; title: string } | null;
+  problem?: { _id: string; title: string; difficulty?: string } | null;
 }
 
 const DiscussionDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const { user, token } = useAuth(); // ✅ Get token from auth context
-  const { isDark } = useTheme();
+  const { user, token } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [discussion, setDiscussion] = useState<Discussion | null>(null);
+  const [discussion, setDiscussion] = useState<DiscussionT | null>(null);
   const [newComment, setNewComment] = useState('');
+  const [posting, setPosting] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [commentVoteLoading, setCommentVoteLoading] = useState<string | null>(null); // commentId being voted
-  const [discussionVoteLoading, setDiscussionVoteLoading] = useState<boolean>(false); // loader for main discussion vote
+  const [commentSort, setCommentSort] = useState<'top' | 'new'>('top');
+  const [commentVoteLoading, setCommentVoteLoading] = useState<string | null>(null);
+  const [discussionVoteLoading, setDiscussionVoteLoading] = useState(false);
+  const [copiedLink, setCopiedLink] = useState<string | null>(null);
+
+  const fetchDiscussion = async () => {
+    try {
+      const response = await axios.get(`${API_URL}/discussion/${id}`);
+      setDiscussion(response.data);
+    } catch {
+      setDiscussion(null);
+      showError('Error fetching discussion');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    if (id) {
-      fetchDiscussion();
-    }
+    if (id) { setLoading(true); fetchDiscussion(); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   // Scroll to and briefly highlight a comment referenced by the URL hash
@@ -66,405 +88,352 @@ const DiscussionDetail: React.FC = () => {
     return () => clearTimeout(t);
   }, [discussion?._id, location.hash]);
 
-  const fetchDiscussion = async () => {
-    try {
-      const response = await axios.get(`${API_URL}/discussion/${id}`);
-      setDiscussion(response.data);
-    } catch (error) {
-      showError('Error fetching discussion');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const authHeaders = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+  const voted = (votes: string[]) => !!user && votes.some((v) => String(v) === user.id);
+  const without = (arr: string[]) => arr.filter((x) => String(x) !== user?.id);
 
-  const handleVote = async (voteType: 'up' | 'down') => {
+  const handleVote = async (type: 'up' | 'down') => {
     if (!user || !discussion || !token) return;
     setDiscussionVoteLoading(true);
     try {
-      await axios.post(`${API_URL}/discussion/${discussion._id}/vote`, {
-        type: voteType
-      }, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-      // Refresh the discussion data
-      await fetchDiscussion();
-    } catch (error) {
+      const res = await axios.post(`${API_URL}/discussion/${discussion._id}/vote`, { type }, { headers: authHeaders });
+      setDiscussion((d) => d && ({
+        ...d,
+        upvotes: res.data.userUpvoted ? [...without(d.upvotes), user.id] : without(d.upvotes),
+        downvotes: res.data.userDownvoted ? [...without(d.downvotes), user.id] : without(d.downvotes),
+      }));
+    } catch {
       showError('Error voting');
     } finally {
       setDiscussionVoteLoading(false);
     }
   };
 
-  const handleCommentVote = async (commentId: string, voteType: 'up' | 'down') => {
+  const handleCommentVote = async (commentId: string, type: 'up' | 'down') => {
     if (!user || !discussion || !token) return;
     setCommentVoteLoading(commentId);
     try {
-      await axios.post(`${API_URL}/discussion/${discussion._id}/comments/${commentId}/vote`, {
-        type: voteType
-      }, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-      // Refresh the discussion data
-      await fetchDiscussion();
-    } catch (error) {
+      const res = await axios.post(`${API_URL}/discussion/${discussion._id}/comments/${commentId}/vote`, { type }, { headers: authHeaders });
+      setDiscussion((d) => d && ({
+        ...d,
+        comments: d.comments.map((c) => (c._id !== commentId ? c : {
+          ...c,
+          upvotes: res.data.userUpvoted ? [...without(c.upvotes), user.id] : without(c.upvotes),
+          downvotes: res.data.userDownvoted ? [...without(c.downvotes), user.id] : without(c.downvotes),
+        })),
+      }));
+    } catch {
       showError('Error voting on comment');
     } finally {
       setCommentVoteLoading(null);
     }
   };
 
-  const hasUserVoted = (votes: string[], userId: string) => {
-    return votes.some(voteId => voteId.toString() === userId);
-  };
-
   const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || !discussion || !newComment.trim() || !token) return;
-
+    if (!user || !discussion || !newComment.trim() || !token || posting) return;
+    setPosting(true);
     try {
-      const response = await axios.post(`${API_URL}/discussion/${discussion._id}/comments`, {
-        content: newComment
-      }, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      setDiscussion({
-        ...discussion,
-        comments: [...discussion.comments, response.data]
-      });
+      const response = await axios.post(`${API_URL}/discussion/${discussion._id}/comments`, { content: newComment }, { headers: authHeaders });
+      setDiscussion({ ...discussion, comments: [...discussion.comments, response.data] });
       setNewComment('');
-    } catch (error) {
+      showSuccess('Comment posted');
+    } catch {
       showError('Error adding comment');
+    } finally {
+      setPosting(false);
     }
   };
 
+  const handleDelete = async () => {
+    if (!discussion || !token) return;
+    if (!window.confirm('Delete this discussion permanently?')) return;
+    try {
+      await axios.delete(`${API_URL}/discussion/${discussion._id}`, { headers: authHeaders });
+      showSuccess('Discussion deleted');
+      navigate('/top');
+    } catch {
+      showError('Failed to delete discussion');
+    }
+  };
+
+  const copyCommentLink = async (cid: string) => {
+    const url = `${window.location.origin}${location.pathname}#comment-${cid}`;
+    try { await navigator.clipboard.writeText(url); } catch { /* ignore */ }
+    setCopiedLink(cid);
+    setTimeout(() => setCopiedLink(null), 1500);
+  };
+
+  const sortedComments = useMemo(() => {
+    const list = (discussion?.comments || []).filter((c) => c && c.author);
+    const ts = (c: CommentT) => new Date(c.createdAt).getTime();
+    const score = (c: CommentT) => c.upvotes.length - c.downvotes.length;
+    return [...list].sort(commentSort === 'top' ? (a, b) => score(b) - score(a) || ts(a) - ts(b) : (a, b) => ts(b) - ts(a));
+  }, [discussion?.comments, commentSort]);
+
   if (loading) {
     return (
-      <div className={`min-h-screen flex items-center justify-center ${
-        isDark
-          ? "bg-gradient-to-br from-[#0A0A0A] via-[#141414] to-[#0A0A0A]"
-          : "bg-gradient-to-br from-[#f0f4ff] via-[#FEFCE8] to-[#f7faff]"
-      }`}>
-        <div className={`animate-spin rounded-full h-32 w-32 border-b-4 ${
-          isDark ? "border-gold-500" : "border-gold-500"
-        }`}></div>
+      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6" aria-busy="true" aria-label="Loading discussion">
+        <Skeleton className="mb-6 h-9 w-48" />
+        <div className={`${SURFACE} space-y-4 p-6`}>
+          <Skeleton className="h-8 w-3/4" />
+          <Skeleton className="h-10 w-56" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-40 w-full" />
+        </div>
       </div>
     );
   }
 
   if (!discussion) {
     return (
-      <div className={`min-h-screen flex items-center justify-center ${
-        isDark
-          ? "bg-gradient-to-br from-[#0A0A0A] via-[#141414] to-[#0A0A0A]"
-          : "bg-gradient-to-br from-[#f0f4ff] via-[#FEFCE8] to-[#f7faff]"
-      }`}>
-        <div className="text-center">
-          <h2 className={`text-2xl font-bold mb-4 ${
-            isDark ? "text-[#FAFAF9]" : "text-[#171717]"
-          }`}>Discussion not found</h2>
-          <p className={`${isDark ? "text-[#A8A29E]" : "text-gray-500"}`}>The discussion you're looking for doesn't exist.</p>
-        </div>
+      <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-4 text-center">
+        <MessageSquare className="mb-4 h-12 w-12 text-gold-500/60" />
+        <h2 className="mb-1 text-2xl font-bold text-gray-900 dark:text-white">Discussion not found</h2>
+        <p className="mb-5 text-sm text-gray-600 dark:text-gray-400">It may have been removed or the link is incorrect.</p>
+        <Link to="/top" className="btn-gold rounded-xl px-5 py-2.5 text-sm">Back to Discussions</Link>
       </div>
     );
   }
 
-  return (
-    <div className={`min-h-screen transition-colors duration-300 ${
-      isDark
-        ? "bg-gradient-to-br from-[#0A0A0A] via-[#141414] to-[#0A0A0A]"
-        : "bg-gradient-to-br from-[#f0f4ff] via-[#FEFCE8] to-[#f7faff]"
-    }`}>
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Back Button */}
-        <div className="mb-6">
-          <button
-            onClick={() => navigate('/top')}
-            className={`inline-flex items-center px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
-              isDark
-                ? "bg-[#141414] hover:bg-[#32334a] text-[#FAFAF9] border border-[#EAB308]/30 hover:border-[#EAB308]/50"
-                : "bg-white hover:bg-gray-50 text-[#171717] border border-[#FACC15]/20 hover:border-[#FACC15]/40 shadow-sm hover:shadow-md"
-            }`}
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Discussions
-          </button>
-        </div>
+  const score = discussion.upvotes.length - discussion.downvotes.length;
+  const authorTier = ratingTier(discussion.author?.ratings?.contestRating);
+  const isAdmin = user?.role === 'admin';
 
-        {/* Discussion Header */}
-        <div className={`rounded-lg shadow-lg p-6 mb-6 ${
-          isDark
-            ? "bg-gradient-to-br from-[#141414] to-[#0A0A0A] border border-[#EAB308]/30"
-            : "bg-gradient-to-br from-[#FEFCE8] to-[#f7faff] border border-[#FACC15]/20"
-        }`}>
-          {/* Loader overlay for discussion vote */}
-          {discussionVoteLoading && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/20 dark:bg-black/40 z-10">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gold-500"></div>
-            </div>
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-gold-50/60 via-transparent to-transparent dark:from-gold-400/[0.06]">
+      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+        <nav className="mb-5 flex items-center justify-between gap-3" aria-label="Breadcrumb">
+          <Link
+            to="/top"
+            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 transition-colors hover:border-gold-500/50 hover:text-gold-800 dark:border-white/10 dark:bg-ink-800/80 dark:text-gray-200 dark:hover:text-gold-300"
+          >
+            <ArrowLeft className="h-4 w-4" /> Discussions
+          </Link>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={handleDelete}
+              className="inline-flex items-center gap-2 rounded-xl border border-red-500/40 px-3.5 py-2 text-sm font-semibold text-red-600 transition-colors hover:bg-red-500/10 dark:text-red-400"
+            >
+              <Trash2 className="h-4 w-4" /> Delete
+            </button>
           )}
-          <div className="flex items-start justify-between relative">
-            <div className="flex-1">
-              <div className="flex items-center mb-4">
+        </nav>
+
+        {/* Post */}
+        <article className={`${SURFACE} mb-6 p-5 sm:p-7`}>
+          <div className="flex gap-4 sm:gap-6">
+            <div className="hidden shrink-0 sm:block">
+              <VoteBox
+                score={score}
+                upvoted={voted(discussion.upvotes)}
+                downvoted={voted(discussion.downvotes)}
+                disabled={!user}
+                loading={discussionVoteLoading}
+                onVote={handleVote}
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="mb-3 flex flex-wrap items-center gap-2">
                 {discussion.isPinned && (
-                  <Pin className="h-5 w-5 text-[#EAB308] mr-2" />
+                  <span className="inline-flex items-center gap-1 rounded-full border border-gold-500/40 bg-gold-400/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-gold-800 dark:text-gold-300">
+                    <Pin className="h-3 w-3" /> Pinned
+                  </span>
                 )}
                 {discussion.isLocked && (
-                  <Lock className="h-5 w-5 text-[#ef4444] mr-2" />
+                  <span className="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-red-600 dark:text-red-400">
+                    <Lock className="h-3 w-3" /> Locked
+                  </span>
                 )}
-                <h1 className={`text-2xl font-bold ${
-                  isDark ? "text-[#FAFAF9]" : "text-[#171717]"
-                }`}>{discussion.title}</h1>
+                {discussion.problem && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">
+                    <Lightbulb className="h-3 w-3" /> Approaches
+                  </span>
+                )}
               </div>
+              <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-3xl dark:text-white">
+                {discussion.title}
+              </h1>
+              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-gray-500 dark:text-gray-400">
+                {discussion.author && <AuthorChip username={discussion.author.username} rating={discussion.author.ratings?.contestRating} size="sm" />}
+                {discussion.author?.ratings?.contestRating != null && (
+                  <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${authorTier.chip}`}>
+                    {authorTier.name} · {discussion.author.ratings.contestRating}
+                  </span>
+                )}
+                <span aria-hidden="true">·</span>
+                <time dateTime={discussion.createdAt} title={fullDate(discussion.createdAt)}>{timeAgo(discussion.createdAt)}</time>
+              </div>
+              {discussion.tags.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {discussion.tags.map((t) => (
+                    <span key={t} className="rounded-full border border-gray-200 bg-gray-50 px-2.5 py-0.5 text-xs font-medium text-gray-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-300">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              )}
+
               {discussion.problem && (
                 <Link
                   to={`/problems/${discussion.problem._id}`}
-                  className="inline-block mb-3 text-sm font-semibold text-yellow-600 dark:text-yellow-400 hover:underline"
+                  className="group mt-5 flex items-center justify-between gap-3 rounded-xl border border-gold-500/30 bg-gold-400/[0.08] p-4 transition-all hover:border-gold-500/60 hover:bg-gold-400/15"
                 >
-                  Problem: {discussion.problem.title}
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-gold-700 dark:text-gold-400">Related problem</p>
+                    <p className="mt-0.5 truncate font-bold text-gray-900 dark:text-white">{discussion.problem.title}</p>
+                    {discussion.problem.difficulty && (
+                      <span className={`mt-1.5 inline-block rounded-full border px-2 py-0.5 text-[11px] font-semibold ${DIFFICULTY_STYLES[discussion.problem.difficulty] || ''}`}>
+                        {discussion.problem.difficulty}
+                      </span>
+                    )}
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-gold-700 group-hover:underline dark:text-gold-300">
+                    Solve <ArrowUpRight className="h-4 w-4" />
+                  </span>
                 </Link>
               )}
-              <div className="flex flex-wrap gap-2 mb-4">
-                {discussion.tags.map((tag, index) => (
-                  <span
-                    key={index}
-                    className={`px-2 py-1 text-xs rounded-full font-semibold shadow ${
-                      isDark
-                        ? "bg-gradient-to-r from-[#EAB308]/30 to-[#FACC15]/30 text-[#FAFAF9]"
-                        : "bg-gradient-to-r from-[#FACC15]/20 to-[#EAB308]/20 text-[#171717]"
-                    }`}
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-              <div className="prose max-w-none mb-6">
-                <p className={`${isDark ? "text-[#E7E5E4]" : "text-gray-500"} whitespace-pre-wrap`}>{discussion.content}</p>
-              </div>
-              <div className={`flex items-center justify-between text-sm ${
-                isDark ? "text-[#A8A29E]" : "text-gray-500"
-              }`}>
-                <div className="flex items-center space-x-4">
-                  <span>By {discussion.author.username}</span>
-                  <span>{new Date(discussion.createdAt).toLocaleDateString()}</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <MessageSquare className={`h-4 w-4 ${
-                    isDark ? "text-[#FACC15]" : "text-[#A16207]"
-                  }`} />
-                  <span>{discussion.comments.length} comments</span>
-                </div>
-              </div>
-            </div>
-            <div className="flex flex-col items-center ml-6">
-              <button
-                onClick={() => handleVote('up')}
-                className={`p-2 rounded-full transition-all duration-200 shadow ${
-                  !user 
-                    ? isDark
-                      ? 'bg-[#141414] border border-[#EAB308]/10 cursor-not-allowed'
-                      : 'bg-gray-100 border border-[#FACC15]/10 cursor-not-allowed'
-                    : user && hasUserVoted(discussion.upvotes, user.id)
-                    ? 'bg-gradient-to-r from-[#22c55e] to-[#FACC15] hover:from-[#FACC15] hover:to-[#22c55e] shadow-lg transform hover:scale-105'
-                    : isDark
-                      ? 'bg-[#141414] border border-[#22c55e]/30 hover:bg-[#0A0A0A]'
-                      : 'bg-gray-100 border border-[#22c55e]/20 hover:bg-[#FEFCE8]'
-                }`}
-                disabled={!user || discussionVoteLoading}
-              >
-                <ThumbsUp
-                  className={`h-5 w-5 ${
-                    user && hasUserVoted(discussion.upvotes, user.id)
-                      ? 'text-white'
-                      : isDark ? 'text-[#22c55e]' : 'text-[#22c55e]'
-                  }`}
+
+              <MarkdownView content={discussion.content} className="mt-6" />
+
+              <div className="mt-6 flex items-center justify-between border-t border-gray-200 pt-4 dark:border-white/10 sm:hidden">
+                <VoteBox
+                  horizontal
+                  score={score}
+                  upvoted={voted(discussion.upvotes)}
+                  downvoted={voted(discussion.downvotes)}
+                  disabled={!user}
+                  loading={discussionVoteLoading}
+                  onVote={handleVote}
                 />
-              </button>
-              <span className={`text-lg font-bold my-2 px-2 py-1 rounded-md shadow text-center ${
-                isDark
-                  ? "bg-[#141414] text-[#FAFAF9] border border-[#EAB308]/20"
-                  : "bg-[#FEFCE8] text-[#171717] border border-[#FACC15]/10"
-              }`}>
-                {discussion.upvotes.length - discussion.downvotes.length}
-              </span>
-              <button
-                onClick={() => handleVote('down')}
-                className={`p-2 rounded-full transition-all duration-200 shadow ${
-                  !user 
-                    ? isDark
-                      ? 'bg-[#141414] border border-[#EAB308]/10 cursor-not-allowed'
-                      : 'bg-gray-100 border border-[#FACC15]/10 cursor-not-allowed'
-                    : user && hasUserVoted(discussion.downvotes, user.id)
-                    ? 'bg-gradient-to-r from-[#ef4444] to-[#f87171] hover:from-[#f87171] hover:to-[#ef4444] shadow-lg transform hover:scale-105'
-                    : isDark
-                      ? 'bg-[#141414] border border-[#ef4444]/30 hover:bg-[#0A0A0A]'
-                      : 'bg-gray-100 border border-[#ef4444]/20 hover:bg-[#FEFCE8]'
-                }`}
-                disabled={!user || discussionVoteLoading}
-              >
-                <ThumbsDown
-                  className={`h-5 w-5 ${
-                    user && hasUserVoted(discussion.downvotes, user.id)
-                      ? 'text-white'
-                      : isDark ? 'text-[#ef4444]' : 'text-[#ef4444]'
-                  }`}
-                />
-              </button>
+                <span className="inline-flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400">
+                  <MessageSquare className="h-4 w-4" /> {discussion.comments.length}
+                </span>
+              </div>
             </div>
           </div>
-        </div>
+        </article>
 
-        {/* Add Comment Form */}
-        {user && !discussion.isLocked && (
-          <div className={`rounded-lg shadow-lg p-6 mb-6 ${
-            isDark
-              ? "bg-gradient-to-br from-[#141414] to-[#0A0A0A] border border-[#EAB308]/30"
-              : "bg-gradient-to-br from-[#FEFCE8] to-[#f7faff] border border-[#FACC15]/20"
-          }`}>
-            <h3 className={`text-lg font-semibold mb-4 ${
-              isDark ? "text-[#FAFAF9]" : "text-[#171717]"
-            }`}>Add a Comment</h3>
-            <form onSubmit={handleAddComment}>
-              <div className="mb-4">
-                <textarea
-                  rows={4}
-                  className={`w-full px-3 py-2 rounded-md border focus:ring-2 focus:border-transparent ${
-                    isDark
-                      ? "bg-[#141414] text-[#FAFAF9] border-[#EAB308]/30 focus:ring-[#EAB308]"
-                      : "bg-white text-[#171717] border-[#FACC15]/20 focus:ring-[#FACC15]"
-                  }`}
-                  placeholder="Share your thoughts..."
-                  value={newComment}
-                  onChange={(e) => setNewComment(e.target.value)}
-                  required
-                />
+        {/* Composer */}
+        <section aria-label="Add a comment" className="mb-8">
+          {user && !discussion.isLocked ? (
+            <form onSubmit={handleAddComment} className={`${SURFACE} p-5`}>
+              <h2 className="mb-3 text-base font-bold text-gray-900 dark:text-white">Join the discussion</h2>
+              <Composer
+                id="comment-body"
+                label="Comment"
+                value={newComment}
+                onChange={setNewComment}
+                placeholder="Share your thoughts, approach or a code snippet…"
+                rows={5}
+                maxLength={10000}
+              />
+              <div className="mt-3 flex justify-end">
+                <button
+                  type="submit"
+                  disabled={!newComment.trim() || posting}
+                  className="btn-gold inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Send className="h-4 w-4" /> {posting ? 'Posting…' : 'Post Comment'}
+                </button>
               </div>
-              <button
-                type="submit"
-                className={`flex items-center px-4 py-2 rounded-md font-semibold shadow transition-all duration-200 ${
-                  isDark
-                    ? "bg-gradient-to-r from-[#EAB308] to-[#FACC15] text-black hover:from-[#FACC15] hover:to-[#EAB308]"
-                    : "bg-gradient-to-r from-[#FACC15] to-[#EAB308] text-black hover:from-[#EAB308] hover:to-[#FACC15]"
-                }`}
-              >
-                <Send className="h-4 w-4 mr-2" />
-                Post Comment
-              </button>
             </form>
-          </div>
-        )}
-
-        {/* Comments */}
-        <div className="space-y-4">
-          <h3 className={`text-lg font-semibold ${
-            isDark ? "text-[#FAFAF9]" : "text-[#171717]"
-          }`}>
-            Comments ({discussion.comments.length})
-          </h3>
-          {discussion.comments.map((comment) => (
-            <div key={comment._id} id={`comment-${comment._id}`} className={`rounded-lg shadow-md p-6 transition-shadow duration-500 ${
-              isDark
-                ? "bg-gradient-to-br from-[#141414] to-[#0A0A0A] border border-[#EAB308]/20"
-                : "bg-gradient-to-br from-[#FEFCE8] to-[#f7faff] border border-[#FACC15]/10"
-            }`}>
-              {/* Loader overlay for comment vote */}
-              {commentVoteLoading === comment._id && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/20 dark:bg-black/40 z-10">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gold-500"></div>
-                </div>
+          ) : (
+            <div className={`${SURFACE} flex items-center justify-center gap-2 p-5 text-sm text-gray-600 dark:text-gray-400`}>
+              {discussion.isLocked ? (
+                <><Lock className="h-4 w-4 text-red-500" /> This discussion is locked.</>
+              ) : (
+                <><Link to="/login" className="font-semibold text-gold-700 hover:underline dark:text-gold-300">Log in</Link> to join the discussion.</>
               )}
-              <div className="flex items-start justify-between relative">
-                <div className="flex-1">
-                  <div className="flex items-center mb-2">
-                    <span className={`font-medium ${
-                      isDark ? "text-[#FAFAF9]" : "text-[#171717]"
-                    }`}>{comment.author.username}</span>
-                    <span className={`text-sm ml-2 ${
-                      isDark ? "text-[#A8A29E]" : "text-gray-500"
-                    }`}>
-                      {new Date(comment.createdAt).toLocaleDateString()}
-                    </span>
-                  </div>
-                  <p className={`${isDark ? "text-[#E7E5E4]" : "text-gray-500"} whitespace-pre-wrap`}>{comment.content}</p>
-                </div>
-                <div className="flex items-center space-x-2 ml-4">
-                  <button
-                    onClick={() => handleCommentVote(comment._id, 'up')}
-                    className={`p-1 rounded-full transition-all duration-200 shadow ${
-                      !user 
-                        ? isDark
-                          ? 'bg-[#141414] border border-[#EAB308]/10 cursor-not-allowed'
-                          : 'bg-gray-50 border border-[#FACC15]/10 cursor-not-allowed'
-                        : user && hasUserVoted(comment.upvotes, user.id)
-                        ? 'bg-gradient-to-r from-[#22c55e] to-[#FACC15] hover:from-[#FACC15] hover:to-[#22c55e] shadow-lg transform hover:scale-110'
-                        : isDark
-                          ? 'bg-[#141414] border border-[#22c55e]/30 hover:bg-[#0A0A0A]'
-                          : 'bg-gray-50 border border-[#22c55e]/20 hover:bg-[#FEFCE8]'
-                    }`}
-                    disabled={!user || commentVoteLoading === comment._id}
-                  >
-                    <ThumbsUp
-                      className={`h-4 w-4 ${
-                        user && hasUserVoted(comment.upvotes, user.id)
-                          ? 'text-white'
-                          : isDark ? 'text-[#22c55e]' : 'text-[#22c55e]'
-                      }`}
-                    />
-                  </button>
-                  <span className={`text-sm font-medium px-2 py-1 rounded-md min-w-[24px] text-center shadow ${
-                    isDark
-                      ? "bg-[#141414] text-[#FAFAF9] border border-[#EAB308]/20"
-                      : "bg-[#FEFCE8] text-[#171717] border border-[#FACC15]/10"
-                  }`}>
-                    {comment.upvotes.length - comment.downvotes.length}
-                  </span>
-                  <button
-                    onClick={() => handleCommentVote(comment._id, 'down')}
-                    className={`p-1 rounded-full transition-all duration-200 shadow ${
-                      !user 
-                        ? isDark
-                          ? 'bg-[#141414] border border-[#EAB308]/10 cursor-not-allowed'
-                          : 'bg-gray-50 border border-[#FACC15]/10 cursor-not-allowed'
-                        : user && hasUserVoted(comment.downvotes, user.id)
-                        ? 'bg-gradient-to-r from-[#ef4444] to-[#f87171] hover:from-[#f87171] hover:to-[#ef4444] shadow-lg transform hover:scale-110'
-                        : isDark
-                          ? 'bg-[#141414] border border-[#ef4444]/30 hover:bg-[#0A0A0A]'
-                          : 'bg-gray-50 border border-[#ef4444]/20 hover:bg-[#FEFCE8]'
-                    }`}
-                    disabled={!user || commentVoteLoading === comment._id}
-                  >
-                    <ThumbsDown
-                      className={`h-4 w-4 ${
-                        user && hasUserVoted(comment.downvotes, user.id)
-                          ? 'text-white'
-                          : isDark ? 'text-[#ef4444]' : 'text-[#ef4444]'
-                      }`}
-                    />
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-          {discussion.comments.length === 0 && (
-            <div className={`text-center py-8 ${
-              isDark ? "text-[#E7E5E4]" : "text-gray-500"
-            }`}>
-              <MessageSquare className={`h-12 w-12 mx-auto mb-4 opacity-50 ${
-                isDark ? "text-[#FACC15]" : "text-[#A16207]"
-              }`} />
-              <p>No comments yet. Be the first to share your thoughts!</p>
             </div>
           )}
-        </div>
+        </section>
+
+        {/* Comments */}
+        <section aria-label="Comments">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              Comments <span className="ml-1 rounded-full bg-gold-400/20 px-2 py-0.5 text-sm text-gold-800 dark:text-gold-300">{discussion.comments.length}</span>
+            </h2>
+            {discussion.comments.length > 1 && (
+              <div role="tablist" aria-label="Sort comments" className="flex rounded-xl border border-gray-200 p-0.5 dark:border-white/10">
+                {([['top', 'Top'], ['new', 'Newest']] as const).map(([k, label]) => (
+                  <button
+                    key={k}
+                    role="tab"
+                    type="button"
+                    aria-selected={commentSort === k}
+                    onClick={() => setCommentSort(k)}
+                    className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
+                      commentSort === k ? 'bg-gold-400 text-ink-950' : 'text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-3">
+            {sortedComments.map((comment) => {
+              const cScore = comment.upvotes.length - comment.downvotes.length;
+              const tier = ratingTier(comment.author?.ratings?.contestRating);
+              const isOp = comment.author?.username === discussion.author?.username;
+              return (
+                <article
+                  key={comment._id}
+                  id={`comment-${comment._id}`}
+                  className={`${SURFACE} scroll-mt-24 p-4 transition-shadow duration-500 sm:p-5`}
+                >
+                  <div className="flex gap-3 sm:gap-4">
+                    <div className="shrink-0">
+                      <VoteBox
+                        size="sm"
+                        score={cScore}
+                        upvoted={voted(comment.upvotes)}
+                        downvoted={voted(comment.downvotes)}
+                        disabled={!user}
+                        loading={commentVoteLoading === comment._id}
+                        onVote={(t) => handleCommentVote(comment._id, t)}
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+                        {comment.author && <AuthorChip username={comment.author.username} rating={comment.author.ratings?.contestRating} />}
+                        {comment.author?.ratings?.contestRating != null && (
+                          <span className={`rounded-full border px-1.5 py-0.5 text-[10px] font-semibold ${tier.chip}`}>{tier.name}</span>
+                        )}
+                        {isOp && (
+                          <span className="rounded-full bg-gold-400 px-1.5 py-0.5 text-[10px] font-bold uppercase text-ink-950">Author</span>
+                        )}
+                        <time dateTime={comment.createdAt} title={fullDate(comment.createdAt)}>{timeAgo(comment.createdAt)}</time>
+                        <button
+                          type="button"
+                          onClick={() => copyCommentLink(comment._id)}
+                          className="ml-auto inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 hover:bg-gold-400/15 hover:text-gold-700 dark:hover:text-gold-300"
+                          aria-label="Copy link to comment"
+                        >
+                          {copiedLink === comment._id ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Link2 className="h-3.5 w-3.5" />}
+                        </button>
+                      </div>
+                      <MarkdownView content={comment.content} />
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+            {discussion.comments.length === 0 && (
+              <div className={`${SURFACE} px-6 py-12 text-center`}>
+                <MessageSquare className="mx-auto mb-3 h-10 w-10 text-gold-500/60" />
+                <p className="font-semibold text-gray-900 dark:text-white">No comments yet</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Be the first to share your thoughts.</p>
+              </div>
+            )}
+          </div>
+        </section>
       </div>
     </div>
   );

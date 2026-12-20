@@ -1,729 +1,435 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { showError } from '../utils/toast';
-import { useTheme } from '../contexts/ThemeContext';
-import { useAuth } from '../contexts/AuthContext';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { API_URL, SOCKET_URL } from "../config/api";
 import {
-  Search,
-  Plus,
-  MessageSquare,
-  ThumbsUp,
-  ThumbsDown,
-  Pin,
-  Lock,
+  Search, Plus, MessageSquare, Pin, Lock, Flame, Clock, ThumbsUp, X, Sparkles, Lightbulb,
 } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+import { API_URL } from '../config/api';
+import { showError, showSuccess } from '../utils/toast';
+import {
+  AuthorChip, DIFFICULTY_STYLES, Skeleton, SURFACE, timeAgo, fullDate,
+} from '../components/discuss/shared';
+import VoteBox from '../components/discuss/VoteBox';
+import Composer from '../components/discuss/Composer';
+import { plainExcerpt } from '../components/discuss/plain';
 
-interface Discussion {
+type SortKey = 'hot' | 'new' | 'top' | 'comments';
+
+interface DiscussionItem {
   _id: string;
   title: string;
   content: string;
-  author: {
-    username: string;
-  };
+  excerpt?: string;
+  author: { _id?: string; username: string; ratings?: { contestRating?: number } } | null;
   tags: string[];
   upvotes: string[];
   downvotes: string[];
-  comments: any[];
+  comments: unknown[];
+  commentCount?: number;
   isPinned: boolean;
   isLocked: boolean;
   createdAt: string;
+  problem?: { _id: string; title: string; difficulty?: string } | null;
 }
 
-const Discussion: React.FC = () => {
-  const { user, token } = useAuth(); // ✅ Get token from auth context
-  const { isDark } = useTheme();
-  const [discussions, setDiscussions] = useState<Discussion[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [discussionVoteLoading, setDiscussionVoteLoading] = useState<string | null>(null); // discussionId being voted
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedTag, setSelectedTag] = useState('');
-  const [selectedUser, setSelectedUser] = useState('');
-  const [allUsers, setAllUsers] = useState<string[]>([]);
+const SORTS: { key: SortKey; label: string; icon: React.ElementType }[] = [
+  { key: 'hot', label: 'Hot', icon: Flame },
+  { key: 'new', label: 'Newest', icon: Clock },
+  { key: 'top', label: 'Most Voted', icon: ThumbsUp },
+  { key: 'comments', label: 'Most Commented', icon: MessageSquare },
+];
 
-  const [sortBy, setSortBy] = useState<'recent' | 'popular'>('recent');
-  const [showCreateForm, setShowCreateForm] = useState(false);
-  const [newDiscussion, setNewDiscussion] = useState({
-    title: '',
-    content: '',
-    tags: '',
-  });
+const PAGE_SIZE = 12;
+
+const Discussion: React.FC = () => {
+  const { user, token } = useAuth();
+  const navigate = useNavigate();
+  const [items, setItems] = useState<DiscussionItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [sort, setSort] = useState<SortKey>('hot');
+  const [tag, setTag] = useState('');
+  const [query, setQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [tags, setTags] = useState<{ tag: string; count: number }[]>([]);
+  const [votingId, setVotingId] = useState<string | null>(null);
+  const [showCreate, setShowCreate] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [draft, setDraft] = useState({ title: '', content: '', tags: '' });
+  const reqId = useRef(0);
 
   useEffect(() => {
-    fetchDiscussions();
-  }, [selectedTag, sortBy]);
+    const t = setTimeout(() => setDebouncedQuery(query.trim()), 300);
+    return () => clearTimeout(t);
+  }, [query]);
 
-  const fetchDiscussions = async () => {
+  useEffect(() => {
+    axios.get(`${API_URL}/discussion/tags`).then((r) => setTags(r.data?.tags || [])).catch(() => {});
+  }, []);
+
+  const fetchPage = useCallback(async (pageNum: number, append: boolean) => {
+    const id = ++reqId.current;
     try {
-      const params = new URLSearchParams();
-      if (selectedTag) params.append('tag', selectedTag);
-      if (sortBy) params.append('sortBy', sortBy);
-
-      const response = await axios.get(
-        `${API_URL}/discussion?${params}`
-      );
-
-      setDiscussions(response.data.discussions);
-
-      // ✅ Extract all unique usernames from discussions
-      const uniqueUsers = Array.from(
-        new Set(
-          (response.data.discussions as Discussion[]).map((d) => d.author.username)
-        )
-      );
-      setAllUsers(uniqueUsers);
-    } catch (error) {
-      showError('Error fetching discussions');
+      if (append) setLoadingMore(true); else setLoading(true);
+      const params = new URLSearchParams({ page: String(pageNum), limit: String(PAGE_SIZE), sort });
+      if (tag) params.set('tag', tag);
+      if (debouncedQuery) params.set('q', debouncedQuery);
+      const res = await axios.get(`${API_URL}/discussion?${params}`);
+      if (id !== reqId.current) return; // stale
+      const list: DiscussionItem[] = (res.data.discussions || []).filter((d: DiscussionItem) => d && d.author);
+      setItems((prev) => (append ? [...prev, ...list.filter((d) => !prev.some((p) => p._id === d._id))] : list));
+      setTotalPages(res.data.totalPages || 1);
+      setTotal(res.data.total || 0);
+      setPage(pageNum);
+    } catch {
+      if (id === reqId.current) showError('Error fetching discussions');
     } finally {
-      setLoading(false);
+      if (id === reqId.current) { setLoading(false); setLoadingMore(false); }
     }
-  };
+  }, [sort, tag, debouncedQuery]);
 
-  const handleCreateDiscussion = async (e: React.FormEvent) => {
-    e.preventDefault();
+  useEffect(() => { fetchPage(1, false); }, [fetchPage]);
+
+  const handleVote = async (d: DiscussionItem, type: 'up' | 'down') => {
     if (!user || !token) return;
-
+    setVotingId(d._id);
     try {
-      const response = await axios.post(`${API_URL}/discussion`, {
-        title: newDiscussion.title,
-        content: newDiscussion.content,
-        tags: newDiscussion.tags
-          .split(',')
-          .map((tag) => tag.trim())
-          .filter((tag) => tag),
-      }, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
+      const res = await axios.post(`${API_URL}/discussion/${d._id}/vote`, { type }, {
+        headers: { Authorization: `Bearer ${token}` },
       });
-
-      setDiscussions([response.data, ...discussions]);
-      setNewDiscussion({ title: '', content: '', tags: '' });
-      setShowCreateForm(false);
-    } catch (error) {
-      showError('Error creating discussion');
-    }
-  };
-
-  const handleVote = async (discussionId: string, voteType: 'up' | 'down') => {
-    if (!user || !token) return;
-    setDiscussionVoteLoading(discussionId);
-    try {
-      await axios.post(
-        `${API_URL}/discussion/${discussionId}/vote`,
-        { type: voteType },
-        {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          }
-        }
-      );
-      // Refresh discussions after voting
-      await fetchDiscussions();
-    } catch (error) {
+      const without = (arr: string[]) => arr.filter((x) => String(x) !== user.id);
+      setItems((prev) => prev.map((p) => (p._id !== d._id ? p : {
+        ...p,
+        upvotes: res.data.userUpvoted ? [...without(p.upvotes), user.id] : without(p.upvotes),
+        downvotes: res.data.userDownvoted ? [...without(p.downvotes), user.id] : without(p.downvotes),
+      })));
+    } catch {
       showError('Error voting');
     } finally {
-      setDiscussionVoteLoading(null);
+      setVotingId(null);
     }
   };
 
-  const filteredDiscussions = discussions.filter(
-    (discussion) =>
-      (discussion.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-     discussion.content.toLowerCase().includes(searchTerm.toLowerCase())) &&
-    (selectedUser ? discussion.author.username === selectedUser : true)
-  );
-
-  const hasUserVoted = (votes: string[], userId: string) => {
-    return votes.some(voteId => voteId.toString() === userId);
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !token || creating) return;
+    setCreating(true);
+    try {
+      const res = await axios.post(`${API_URL}/discussion`, {
+        title: draft.title.trim(),
+        content: draft.content,
+        tags: draft.tags.split(',').map((t) => t.trim()).filter(Boolean),
+      }, { headers: { Authorization: `Bearer ${token}` } });
+      showSuccess('Discussion posted');
+      setDraft({ title: '', content: '', tags: '' });
+      setShowCreate(false);
+      navigate(`/top/${res.data._id}`);
+    } catch {
+      showError('Error creating discussion');
+    } finally {
+      setCreating(false);
+    }
   };
 
-  const allTags = [...new Set(discussions.flatMap((d) => d.tags))];
+  const pinned = items.filter((d) => d.isPinned);
+  const regular = items.filter((d) => !d.isPinned);
+  const filtering = !!(tag || debouncedQuery);
 
-  if (loading) {
+  const renderRow = (d: DiscussionItem) => {
+    const score = d.upvotes.length - d.downvotes.length;
+    const upvoted = !!user && d.upvotes.some((v) => String(v) === user.id);
+    const downvoted = !!user && d.downvotes.some((v) => String(v) === user.id);
+    const comments = d.commentCount ?? d.comments.length;
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-gold-500"></div>
-      </div>
+      <article
+        key={d._id}
+        className={`group relative flex gap-3 rounded-2xl border p-4 transition-all duration-200 sm:gap-4 sm:p-5
+          hover:-translate-y-0.5 hover:border-gold-500/50 hover:shadow-[0_12px_40px_-16px_rgba(245,197,24,0.35)]
+          ${d.isPinned
+            ? 'border-gold-500/40 bg-gradient-to-br from-gold-50 to-white dark:from-gold-400/[0.07] dark:to-ink-800/80'
+            : 'border-gray-200 bg-white dark:border-white/10 dark:bg-ink-800/80'}`}
+      >
+        <div className="relative z-10 shrink-0 pt-0.5">
+          <VoteBox
+            score={score}
+            upvoted={upvoted}
+            downvoted={downvoted}
+            disabled={!user}
+            loading={votingId === d._id}
+            onVote={(t) => handleVote(d, t)}
+            size="sm"
+          />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="mb-1.5 flex flex-wrap items-center gap-2 empty:hidden">
+            {d.isPinned && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-gold-500/40 bg-gold-400/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-gold-800 dark:text-gold-300">
+                <Pin className="h-3 w-3" /> Pinned
+              </span>
+            )}
+            {d.problem && (
+              <Link
+                to={`/problems/${d.problem._id}`}
+                className="relative z-10 inline-flex max-w-full items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
+                title={`Approaches for ${d.problem.title}`}
+              >
+                <Lightbulb className="h-3 w-3 shrink-0" />
+                <span>Approaches</span>
+                <span className="truncate font-medium normal-case tracking-normal opacity-80">· {d.problem.title}</span>
+              </Link>
+            )}
+            {d.isLocked && <Lock className="h-3.5 w-3.5 text-red-500" aria-label="Locked" />}
+          </div>
+          <h3 className="text-base font-bold leading-snug text-gray-900 sm:text-lg dark:text-gray-50">
+            <Link to={`/top/${d._id}`} className="after:absolute after:inset-0 after:content-[''] hover:text-gold-700 focus-visible:outline-none dark:hover:text-gold-300">
+              {d.title}
+            </Link>
+          </h3>
+          <p className="mt-1 line-clamp-2 text-sm text-gray-600 dark:text-gray-400">
+            {plainExcerpt(d.excerpt ?? d.content, 220)}
+          </p>
+          {d.tags.length > 0 && (
+            <div className="relative z-10 mt-2.5 flex flex-wrap gap-1.5">
+              {d.tags.slice(0, 5).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setTag(t)}
+                  className="rounded-full border border-gray-200 bg-gray-50 px-2 py-0.5 text-xs font-medium text-gray-600 transition-colors hover:border-gold-500/50 hover:bg-gold-400/10 hover:text-gold-800 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-300 dark:hover:text-gold-300"
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="relative z-10 mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-gray-500 dark:text-gray-400">
+            {d.author && <AuthorChip username={d.author.username} rating={d.author.ratings?.contestRating} />}
+            <time dateTime={d.createdAt} title={fullDate(d.createdAt)}>{timeAgo(d.createdAt)}</time>
+            <span className="inline-flex items-center gap-1" aria-label={`${comments} comments`}>
+              <MessageSquare className="h-3.5 w-3.5" /> {comments}
+            </span>
+            {d.problem?.difficulty && (
+              <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${DIFFICULTY_STYLES[d.problem.difficulty] || ''}`}>
+                {d.problem.difficulty}
+              </span>
+            )}
+          </div>
+        </div>
+      </article>
     );
-  }
+  };
+
+  const field =
+    'w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-500/30 dark:border-white/15 dark:bg-ink-900 dark:text-gray-100';
 
   return (
-    <div className={`min-h-screen transition-colors duration-300 relative ${
-      isDark
-        ? "bg-gradient-to-br from-[#0A0A0A] via-[#141414] to-[#0A0A0A]"
-        : "bg-gradient-to-br from-[#f0f4ff] via-[#FEFCE8] to-[#f7faff]"
-    }`}>
-      {/* Galaxy Stars Animation for Dark Mode */}
-      {isDark && (
-        <>
-          <style>{`
-            @keyframes galaxy-drift {
-              0%, 100% {
-                transform: translateX(0px) translateY(0px) rotate(0deg);
-                opacity: 0.8;
-              }
-              25% {
-                transform: translateX(30px) translateY(-20px) rotate(90deg);
-                opacity: 1;
-              }
-              50% {
-                transform: translateX(-15px) translateY(25px) rotate(180deg);
-                opacity: 0.6;
-              }
-              75% {
-                transform: translateX(40px) translateY(10px) rotate(270deg);
-                opacity: 0.9;
-              }
-            }
-            @keyframes stellar-twinkle {
-              0%, 100% { opacity: 0.3; transform: scale(0.8) rotate(0deg); }
-              25% { opacity: 0.8; transform: scale(1.2) rotate(90deg); }
-              50% { opacity: 1; transform: scale(1) rotate(180deg); }
-              75% { opacity: 0.5; transform: scale(1.1) rotate(270deg); }
-            }
-            @keyframes cosmic-float {
-              0% { transform: translateY(100vh) translateX(0px) rotate(0deg); opacity: 0; }
-              10% { opacity: 0.6; }
-              90% { opacity: 0.6; }
-              100% { transform: translateY(-100px) translateX(50px) rotate(360deg); opacity: 0; }
-            }
-            @keyframes nebula-pulse {
-              0%, 100% { 
-                transform: scale(1) rotate(0deg);
-                opacity: 0.1;
-              }
-              50% { 
-                transform: scale(1.1) rotate(180deg);
-                opacity: 0.3;
-              }
-            }
-            .galaxy-drift {
-              animation: galaxy-drift 8s ease-in-out infinite;
-            }
-            .stellar-twinkle {
-              animation: stellar-twinkle 3s ease-in-out infinite;
-            }
-            .cosmic-float {
-              animation: cosmic-float 12s linear infinite;
-            }
-            .nebula-pulse {
-              animation: nebula-pulse 15s ease-in-out infinite;
-            }
-          `}</style>
-          
-          <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-            {/* Nebula backgrounds */}
-            <div className="absolute top-1/4 left-1/6 w-96 h-96 bg-gradient-to-br from-gold-400/20 to-gold-500/20 nebula-pulse rounded-full blur-3xl"></div>
-            <div className="absolute bottom-1/4 right-1/6 w-80 h-80 bg-gradient-to-br from-gold-400/20 to-gold-500/20 nebula-pulse rounded-full blur-3xl" style={{ animationDelay: '7s' }}></div>
-            <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-gradient-to-br from-gold-900/15 to-gold-900/15 nebula-pulse rounded-full blur-2xl" style={{ animationDelay: '3s' }}></div>
-            
-            {/* Galaxy stars */}
-            {Array.from({ length: 50 }).map((_, i) => (
-              <div
-                key={`galaxy-star-${i}`}
-                className={`stellar-twinkle absolute ${
-                  i % 8 === 0 ? 'w-1 h-1 bg-gold-300' :
-                  i % 8 === 1 ? 'w-0.5 h-0.5 bg-gold-300' :
-                  i % 8 === 2 ? 'w-1.5 h-1.5 bg-gold-300' :
-                  i % 8 === 3 ? 'w-0.5 h-0.5 bg-white' :
-                  i % 8 === 4 ? 'w-1 h-1 bg-gold-300' :
-                  i % 8 === 5 ? 'w-0.5 h-0.5 bg-gold-300' :
-                  i % 8 === 6 ? 'w-1 h-1 bg-gold-300' : 'w-0.5 h-0.5 bg-gold-300'
-                } rounded-full`}
-                style={{
-                  left: `${Math.random() * 100}%`,
-                  top: `${Math.random() * 100}%`,
-                  animationDelay: `${Math.random() * 3}s`,
-                  animationDuration: `${3 + Math.random() * 2}s`,
-                }}
-              />
-            ))}
-            
-            {/* Cosmic shooting stars */}
-            {Array.from({ length: 12 }).map((_, i) => (
-              <div
-                key={`cosmic-star-${i}`}
-                className={`cosmic-float absolute w-2 h-2 ${
-                  i % 4 === 0 ? 'bg-gradient-to-r from-gold-400 to-gold-400' :
-                  i % 4 === 1 ? 'bg-gradient-to-r from-gold-400 to-gold-400' :
-                  i % 4 === 2 ? 'bg-gradient-to-r from-gold-400 to-gold-500' :
-                  'bg-gradient-to-r from-gold-400 to-gold-500'
-                } rounded-full blur-sm`}
-                style={{
-                  left: `${Math.random() * 100}%`,
-                  animationDelay: `${Math.random() * 12}s`,
-                  animationDuration: `${12 + Math.random() * 8}s`,
-                }}
-              />
-            ))}
-
-            {/* Floating galaxy particles */}
-            {Array.from({ length: 15 }).map((_, i) => (
-              <div
-                key={`galaxy-particle-${i}`}
-                className={`galaxy-drift absolute ${
-                  i % 5 === 0 ? 'w-3 h-3 bg-gold-500/30' :
-                  i % 5 === 1 ? 'w-2 h-2 bg-gold-500/30' :
-                  i % 5 === 2 ? 'w-2.5 h-2.5 bg-gold-500/30' :
-                  i % 5 === 3 ? 'w-2 h-2 bg-gold-500/30' :
-                  'w-3 h-3 bg-gold-500/30'
-                } rounded-full blur-sm`}
-                style={{
-                  left: `${Math.random() * 100}%`,
-                  top: `${Math.random() * 100}%`,
-                  animationDuration: `${8 + Math.random() * 4}s`,
-                  animationDelay: `${Math.random() * 8}s`,
-                }}
-              />
-            ))}
-          </div>
-        </>
-      )}
-
-      {/* Light Mode Celestial Animation */}
-      {!isDark && (
-        <>
-          <style>{`
-            @keyframes light-constellation {
-              0%, 100% {
-                transform: translateY(0px) translateX(0px) rotate(0deg);
-                opacity: 0.4;
-              }
-              25% {
-                transform: translateY(-10px) translateX(15px) rotate(90deg);
-                opacity: 0.7;
-              }
-              50% {
-                transform: translateY(5px) translateX(-8px) rotate(180deg);
-                opacity: 0.9;
-              }
-              75% {
-                transform: translateY(-20px) translateX(20px) rotate(270deg);
-                opacity: 0.5;
-              }
-            }
-            @keyframes light-sparkle-dance {
-              0%, 100% { opacity: 0.2; transform: scale(0.8) rotate(0deg); }
-              50% { opacity: 0.8; transform: scale(1.3) rotate(180deg); }
-            }
-            @keyframes light-stardust {
-              0% { transform: translateY(100px) translateX(0px) rotate(0deg); opacity: 0; }
-              10% { opacity: 0.5; }
-              90% { opacity: 0.5; }
-              100% { transform: translateY(-100px) translateX(40px) rotate(360deg); opacity: 0; }
-            }
-            @keyframes aurora-glow {
-              0%, 100% { 
-                background: linear-gradient(45deg, rgba(245, 197, 24, 0.1), rgba(161, 98, 7, 0.1));
-                transform: scale(1) rotate(0deg);
-              }
-              33% { 
-                background: linear-gradient(45deg, rgba(250, 204, 21, 0.1), rgba(245, 197, 24, 0.1));
-                transform: scale(1.1) rotate(120deg);
-              }
-              66% { 
-                background: linear-gradient(45deg, rgba(34, 197, 94, 0.1), rgba(250, 204, 21, 0.1));
-                transform: scale(0.9) rotate(240deg);
-              }
-            }
-            .light-constellation {
-              animation: light-constellation 7s ease-in-out infinite;
-            }
-            .light-sparkle-dance {
-              animation: light-sparkle-dance 2.8s ease-in-out infinite;
-            }
-            .light-stardust {
-              animation: light-stardust 9s linear infinite;
-            }
-            .aurora-glow {
-              animation: aurora-glow 12s ease-in-out infinite;
-            }
-          `}</style>
-          
-          <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-            {/* Aurora backgrounds */}
-            <div className="absolute top-1/5 left-1/4 w-80 h-80 aurora-glow rounded-full blur-3xl opacity-40"></div>
-            <div className="absolute bottom-1/4 right-1/3 w-96 h-96 aurora-glow rounded-full blur-3xl opacity-30" style={{ animationDelay: '4s' }}></div>
-            <div className="absolute top-2/3 left-1/6 w-64 h-64 aurora-glow rounded-full blur-2xl opacity-35" style={{ animationDelay: '8s' }}></div>
-            
-            {/* Constellation stars */}
-            {Array.from({ length: 35 }).map((_, i) => (
-              <div
-                key={`constellation-${i}`}
-                className={`light-sparkle-dance absolute ${
-                  i % 7 === 0 ? 'w-1.5 h-1.5 bg-gold-400/60' :
-                  i % 7 === 1 ? 'w-1 h-1 bg-gold-400/60' :
-                  i % 7 === 2 ? 'w-1.5 h-1.5 bg-gold-400/60' :
-                  i % 7 === 3 ? 'w-1 h-1 bg-gold-400/60' :
-                  i % 7 === 4 ? 'w-1.5 h-1.5 bg-gold-400/60' :
-                  i % 7 === 5 ? 'w-1 h-1 bg-gold-400/60' : 'w-1.5 h-1.5 bg-gold-400/60'
-                } rounded-full`}
-                style={{
-                  left: `${Math.random() * 100}%`,
-                  top: `${Math.random() * 100}%`,
-                  animationDelay: `${Math.random() * 2.8}s`,
-                  animationDuration: `${2.8 + Math.random() * 1.5}s`,
-                }}
-              />
-            ))}
-            
-            {/* Stardust particles */}
-            {Array.from({ length: 20 }).map((_, i) => (
-              <div
-                key={`stardust-${i}`}
-                className={`light-stardust absolute w-1 h-1 ${
-                  i % 5 === 0 ? 'bg-gold-300/50' :
-                  i % 5 === 1 ? 'bg-gold-300/50' :
-                  i % 5 === 2 ? 'bg-gold-300/50' :
-                  i % 5 === 3 ? 'bg-gold-300/50' : 'bg-gold-300/50'
-                } rounded-full`}
-                style={{
-                  left: `${Math.random() * 100}%`,
-                  animationDelay: `${Math.random() * 9}s`,
-                  animationDuration: `${9 + Math.random() * 4}s`,
-                }}
-              />
-            ))}
-
-            {/* Floating constellation elements */}
-            {Array.from({ length: 12 }).map((_, i) => (
-              <div
-                key={`light-float-${i}`}
-                className={`light-constellation absolute ${
-                  i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-gold-400/40 to-gold-500/40' :
-                  i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-gold-200/40 to-gold-200/40' :
-                  i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-gold-400/40 to-gold-500/40' :
-                  'w-2.5 h-2.5 bg-gradient-to-br from-gold-200/40 to-gold-500/40'
-                } rounded-full blur-sm`}
-                style={{
-                  left: `${Math.random() * 100}%`,
-                  top: `${Math.random() * 100}%`,
-                  animationDuration: `${7 + Math.random() * 3}s`,
-                  animationDelay: `${Math.random() * 7}s`,
-                }}
-              />
-            ))}
-          </div>
-        </>
-      )}
-      
-      <div className="relative z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex items-center justify-between mb-6">
+    <div className="relative min-h-screen bg-gradient-to-b from-gold-50/60 via-transparent to-transparent dark:from-gold-400/[0.06]">
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+        {/* Header */}
+        <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className={`text-3xl font-bold mb-1 ${
-              isDark ? "text-[#FAFAF9] drop-shadow-lg" : "text-[#171717]"
-            }`}>Discussion Forum</h1>
-            <p className={`${isDark ? "text-[#A8A29E]" : "text-gray-500"}`}>Ask questions, share knowledge, and connect with the community</p>
+            <p className="mb-1 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-gold-700 dark:text-gold-400">
+              <Sparkles className="h-3.5 w-3.5" /> Community
+            </p>
+            <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-4xl">Discussions</h1>
+            <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+              Share approaches, ask questions and learn from the best solvers.
+            </p>
           </div>
-          {user && (
+          {user ? (
             <button
-              onClick={() => setShowCreateForm(true)}
-              sound="overlay.open"
-              className={`flex items-center px-4 py-2 rounded-md font-semibold shadow-md transition-all duration-200 ${
-                isDark
-                  ? "bg-gradient-to-r from-[#EAB308] to-[#CA8A04] text-black hover:from-[#CA8A04] hover:to-[#EAB308]"
-                  : "bg-gradient-to-r from-[#FACC15] to-[#EAB308] text-black hover:from-[#EAB308] hover:to-[#FACC15]"
-              }`}
+              type="button"
+              onClick={() => setShowCreate((s) => !s)}
+              aria-expanded={showCreate}
+              className="btn-gold inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm"
             >
-              <Plus className="h-4 w-4 mr-2" />
-              New Discussion
+              {showCreate ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+              {showCreate ? 'Close' : 'New Discussion'}
             </button>
+          ) : (
+            <Link to="/login" className="text-sm font-semibold text-gold-700 hover:underline dark:text-gold-300">
+              Log in to start a discussion
+            </Link>
+          )}
+        </header>
+
+        {/* Create form */}
+        {showCreate && user && (
+          <form onSubmit={handleCreate} className={`${SURFACE} mb-6 space-y-4 p-5 sm:p-6`} aria-label="Create discussion">
+            <div>
+              <label htmlFor="d-title" className="mb-1.5 block text-sm font-semibold text-gray-800 dark:text-gray-200">Title</label>
+              <input
+                id="d-title"
+                className={field}
+                placeholder="e.g. Two Pointers: O(n) approach for 3Sum"
+                value={draft.title}
+                maxLength={160}
+                onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+                required
+              />
+            </div>
+            <div>
+              <span className="mb-1.5 block text-sm font-semibold text-gray-800 dark:text-gray-200">Content</span>
+              <Composer
+                id="d-content"
+                label="Content"
+                value={draft.content}
+                onChange={(v) => setDraft({ ...draft, content: v })}
+                placeholder="Describe your approach. Use ``` for code blocks."
+                rows={8}
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="d-tags" className="mb-1.5 block text-sm font-semibold text-gray-800 dark:text-gray-200">Tags</label>
+              <input
+                id="d-tags"
+                className={field}
+                placeholder="comma separated: arrays, dp, interview"
+                value={draft.tags}
+                onChange={(e) => setDraft({ ...draft, tags: e.target.value })}
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setShowCreate(false)} className="rounded-xl px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5">
+                Cancel
+              </button>
+              <button type="submit" disabled={creating} className="btn-gold rounded-xl px-5 py-2 text-sm disabled:opacity-60">
+                {creating ? 'Posting…' : 'Post Discussion'}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* Toolbar */}
+        <div className={`${SURFACE} mb-5 space-y-4 p-4`}>
+          <div className="flex flex-col gap-3 md:flex-row md:items-center">
+            <div className="relative flex-1">
+              <label htmlFor="d-search" className="sr-only">Search discussions</label>
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <input
+                id="d-search"
+                type="search"
+                className={`${field} pl-10`}
+                placeholder="Search discussions, tags or content…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+            <div role="tablist" aria-label="Sort discussions" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-0.5 md:pb-0">
+              {SORTS.map(({ key, label, icon: Icon }) => (
+                <button
+                  key={key}
+                  role="tab"
+                  type="button"
+                  aria-selected={sort === key}
+                  onClick={() => setSort(key)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition-all ${
+                    sort === key
+                      ? 'bg-gold-400 text-ink-950 shadow-gold-sm'
+                      : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/[0.06]'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" /> {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {tags.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by tag">
+              <button
+                type="button"
+                aria-pressed={!tag}
+                onClick={() => setTag('')}
+                className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                  !tag ? 'border-gold-500 bg-gold-400/20 text-gold-800 dark:text-gold-300' : 'border-gray-200 text-gray-600 hover:border-gold-500/50 dark:border-white/10 dark:text-gray-300'
+                }`}
+              >
+                All
+              </button>
+              {tags.slice(0, 14).map((t) => (
+                <button
+                  key={t.tag}
+                  type="button"
+                  aria-pressed={tag === t.tag}
+                  onClick={() => setTag(tag === t.tag ? '' : t.tag)}
+                  className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                    tag === t.tag ? 'border-gold-500 bg-gold-400/20 text-gold-800 dark:text-gold-300' : 'border-gray-200 text-gray-600 hover:border-gold-500/50 hover:text-gold-800 dark:border-white/10 dark:text-gray-300 dark:hover:text-gold-300'
+                  }`}
+                >
+                  {t.tag} <span className="opacity-60">{t.count}</span>
+                </button>
+              ))}
+            </div>
           )}
         </div>
 
-        {showCreateForm && (
-          <div className={`rounded-lg shadow-lg p-6 mb-6 ${
-            isDark
-              ? "bg-gradient-to-br from-[#141414] to-[#0A0A0A] border border-[#EAB308]/30"
-              : "bg-gradient-to-br from-[#FEFCE8] to-[#f7faff] border border-[#FACC15]/20"
-          }`}>
-            <h3 className={`text-lg font-semibold mb-4 ${
-              isDark ? "text-[#FAFAF9]" : "text-[#171717]"
-            }`}>Create New Discussion</h3>
-            <form onSubmit={handleCreateDiscussion}>
-              <input
-                type="text"
-                required
-                placeholder="Title"
-                className={`w-full mb-3 px-3 py-2 rounded-md border ${
-                  isDark
-                    ? "bg-[#141414] text-[#FAFAF9] border-[#EAB308]/30 placeholder-[#A8A29E]"
-                    : "bg-white text-[#171717] border-[#FACC15]/20 placeholder-[#64748b]"
-                }`}
-                value={newDiscussion.title}
-                onChange={(e) => setNewDiscussion({ ...newDiscussion, title: e.target.value })}
-              />
-              <textarea
-                rows={5}
-                required
-                placeholder="Content"
-                className={`w-full mb-3 px-3 py-2 rounded-md border ${
-                  isDark
-                    ? "bg-[#141414] text-[#FAFAF9] border-[#EAB308]/30 placeholder-[#A8A29E]"
-                    : "bg-white text-[#171717] border-[#FACC15]/20 placeholder-[#64748b]"
-                }`}
-                value={newDiscussion.content}
-                onChange={(e) => setNewDiscussion({ ...newDiscussion, content: e.target.value })}
-              />
-              <input
-                type="text"
-                placeholder="Tags (comma separated)"
-                className={`w-full mb-3 px-3 py-2 rounded-md border ${
-                  isDark
-                    ? "bg-[#141414] text-[#FAFAF9] border-[#EAB308]/30 placeholder-[#A8A29E]"
-                    : "bg-white text-[#171717] border-[#FACC15]/20 placeholder-[#64748b]"
-                }`}
-                value={newDiscussion.tags}
-                onChange={(e) => setNewDiscussion({ ...newDiscussion, tags: e.target.value })}
-              />
-              <div className="flex space-x-3">
-                <button
-                  type="submit"
-                  sound="interaction.confirm"
-                  className={`px-4 py-2 rounded-md font-semibold shadow transition-all duration-200 ${
-                    isDark
-                      ? "bg-gradient-to-r from-[#EAB308] to-[#CA8A04] text-black hover:from-[#CA8A04] hover:to-[#EAB308]"
-                      : "bg-gradient-to-r from-[#FACC15] to-[#EAB308] text-black hover:from-[#EAB308] hover:to-[#FACC15]"
-                  }`}
-                >
-                  Submit
-                </button>
+        {/* List */}
+        {loading ? (
+          <div className="space-y-3" aria-busy="true" aria-label="Loading discussions">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className={`${SURFACE} flex gap-4 p-5`}>
+                <Skeleton className="h-16 w-7" />
+                <div className="flex-1 space-y-2.5">
+                  <Skeleton className="h-5 w-2/3" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-5/6" />
+                  <Skeleton className="h-6 w-1/3" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : items.length === 0 ? (
+          <div className={`${SURFACE} px-6 py-16 text-center`}>
+            <MessageSquare className="mx-auto mb-4 h-12 w-12 text-gold-500/60" />
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+              {filtering ? 'No discussions match your filters' : 'No discussions yet'}
+            </h2>
+            <p className="mx-auto mt-1 max-w-sm text-sm text-gray-600 dark:text-gray-400">
+              {filtering ? 'Try a different search term or clear the tag filter.' : 'Be the first to share an approach or ask a question.'}
+            </p>
+            {filtering && (
+              <button type="button" onClick={() => { setTag(''); setQuery(''); }} className="mt-4 rounded-xl border border-gold-500/50 px-4 py-2 text-sm font-semibold text-gold-800 hover:bg-gold-400/10 dark:text-gold-300">
+                Clear filters
+              </button>
+            )}
+          </div>
+        ) : (
+          <>
+            {pinned.length > 0 && (
+              <section aria-label="Pinned discussions" className="mb-6">
+                <h2 className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-gold-700 dark:text-gold-400">
+                  <Pin className="h-3.5 w-3.5" /> Pinned
+                </h2>
+                <div className="space-y-3">{pinned.map(renderRow)}</div>
+              </section>
+            )}
+            <section aria-label="Discussions">
+              {pinned.length > 0 && (
+                <h2 className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-gray-500 dark:text-gray-400">
+                  {SORTS.find((s) => s.key === sort)?.label} · {total} {total === 1 ? 'thread' : 'threads'}
+                </h2>
+              )}
+              <div className="space-y-3">{regular.map(renderRow)}</div>
+            </section>
+            {page < totalPages && (
+              <div className="mt-6 flex justify-center">
                 <button
                   type="button"
-                  onClick={() => setShowCreateForm(false)}
-                  sound="overlay.close"
-                  className={`px-4 py-2 rounded-md border font-semibold ${
-                    isDark
-                      ? "border-[#EAB308]/30 text-[#A8A29E] bg-[#141414] hover:bg-[#0A0A0A]"
-                      : "border-[#FACC15]/20 text-gray-500 bg-white hover:bg-[#FEFCE8]"
-                  }`}
+                  onClick={() => fetchPage(page + 1, true)}
+                  disabled={loadingMore}
+                  className="rounded-xl border border-gold-500/50 px-6 py-2.5 text-sm font-semibold text-gold-800 transition-colors hover:bg-gold-400/10 disabled:opacity-60 dark:text-gold-300"
                 >
-                  Cancel
+                  {loadingMore ? 'Loading…' : 'Load more'}
                 </button>
               </div>
-            </form>
-          </div>
+            )}
+          </>
         )}
-
-        {/* Filters */}
-        <div className={`rounded-lg shadow-md p-6 mb-6 grid grid-cols-1 md:grid-cols-5 gap-4 ${
-          isDark
-            ? "bg-gradient-to-br from-[#141414] to-[#0A0A0A] border border-[#EAB308]/20"
-            : "bg-gradient-to-br from-[#FEFCE8] to-[#f7faff] border border-[#FACC15]/10"
-        }`}>
-          <div className="relative">
-            <Search className={`absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 ${
-              isDark ? "text-[#A8A29E]" : "text-[#FACC15]"
-            }`} />
-            <input
-              type="text"
-              placeholder="Search discussions..."
-              className={`w-full pl-10 pr-4 py-2 rounded-md border ${
-                isDark
-                  ? "bg-[#141414] text-[#FAFAF9] border-[#EAB308]/20 placeholder-[#A8A29E]"
-                  : "bg-white text-[#171717] border-[#FACC15]/10 placeholder-[#64748b]"
-              }`}
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </div>
-          <select
-            value={selectedTag}
-            onChange={(e) => setSelectedTag(e.target.value)}
-            className={`px-4 py-2 rounded-md border ${
-              isDark
-                ? "bg-[#141414] text-[#FAFAF9] border-[#EAB308]/20"
-                : "bg-white text-[#171717] border-[#FACC15]/10"
-            }`}
-          >
-            <option value="">All Tags</option>
-            {allTags.map((tag) => (
-              <option key={tag} value={tag}>
-                {tag}
-              </option>
-            ))}
-          </select>
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as 'recent' | 'popular')}
-            className={`px-4 py-2 rounded-md border ${
-              isDark
-                ? "bg-[#141414] text-[#FAFAF9] border-[#EAB308]/20"
-                : "bg-white text-[#171717] border-[#FACC15]/10"
-            }`}
-          >
-            <option value="recent">Most Recent</option>
-            <option value="popular">Most Popular</option>
-          </select>
-          <select
-            value={selectedUser}
-            onChange={(e) => setSelectedUser(e.target.value)}
-            className={`px-4 py-2 rounded-md border ${
-              isDark
-                ? "bg-[#141414] text-[#FAFAF9] border-[#EAB308]/20"
-                : "bg-white text-[#171717] border-[#FACC15]/10"
-            }`}
-          >
-            <option value="">All Users</option>
-            {allUsers.map((username) => (
-              <option key={username} value={username}>
-                {username}
-              </option>
-            ))}
-          </select>
-          <button
-            onClick={() => {
-              setSelectedTag('');
-              setSearchTerm('');
-              setSortBy('recent');
-              setSelectedUser('');
-            }}
-            className={`px-4 py-2 rounded-md font-semibold shadow transition-all duration-200 ${
-              isDark
-                ? "bg-gradient-to-r from-[#ef4444] to-[#f87171] text-white hover:from-[#f87171] hover:to-[#ef4444]"
-                : "bg-gradient-to-r from-[#ef4444] to-[#f87171] text-white hover:from-[#f87171] hover:to-[#ef4444]"
-            }`}
-          >
-            Clear Filters
-          </button>
-        </div>
-
-        {/* Discussions */}
-        <div className="space-y-4">
-          {filteredDiscussions.map((discussion) => (
-            <div key={discussion._id} className={`p-6 rounded-lg shadow-lg transition-all duration-200 ${
-              isDark
-                ? "bg-gradient-to-br from-[#141414] to-[#0A0A0A] border border-[#EAB308]/20"
-                : "bg-gradient-to-br from-[#FEFCE8] to-[#f7faff] border border-[#FACC15]/10"
-            }`}>
-              {/* Loader overlay for discussion vote */}
-              {discussionVoteLoading === discussion._id && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/20 dark:bg-black/40 z-10">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gold-500"></div>
-                </div>
-              )}
-              <div className="flex justify-between items-start relative">
-                <div className="flex-1">
-                  <div className="flex items-center mb-2">
-                    {discussion.isPinned && <Pin className="h-4 w-4 text-[#EAB308] mr-1" />}
-                    {discussion.isLocked && <Lock className="h-4 w-4 text-[#ef4444] mr-1" />}
-                    <Link
-                      to={`/top/${discussion._id}`}
-                      className={`text-lg font-semibold hover:underline ${
-                        isDark ? "text-[#FAFAF9] hover:text-[#FACC15]" : "text-[#171717] hover:text-[#EAB308]"
-                      }`}
-                    >
-                      {discussion.title}
-                    </Link>
-                  </div>
-                  <p className={`mb-3 line-clamp-3 ${
-                    isDark ? "text-[#A8A29E]" : "text-gray-500"
-                  }`}>{discussion.content}</p>
-                  <div className="flex flex-wrap gap-2 mb-3">
-                    {discussion.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className={`text-xs px-2 py-1 rounded-full font-semibold shadow ${
-                          isDark
-                            ? "bg-gradient-to-r from-[#EAB308]/30 to-[#FACC15]/30 text-[#FAFAF9]"
-                            : "bg-gradient-to-r from-[#FACC15]/20 to-[#EAB308]/20 text-[#171717]"
-                        }`}
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  <div className={`flex justify-between text-sm ${
-                    isDark ? "text-[#A8A29E]" : "text-gray-500"
-                  }`}>
-                    <div className="flex space-x-3">
-                      <span>By {discussion.author.username}</span>
-                      <span>{new Date(discussion.createdAt).toLocaleDateString()}</span>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      <MessageSquare className={`h-4 w-4 ${
-                        isDark ? "text-[#FACC15]" : "text-[#A16207]"
-                      }`} />
-                      <span>{discussion.comments.length}</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="ml-4 flex flex-col items-center space-y-1">
-                  <button
-                    onClick={() => handleVote(discussion._id, 'up')}
-                    disabled={!user || discussionVoteLoading === discussion._id}
-                    className={`p-1 rounded-full transition-all duration-200 shadow ${
-                      !user 
-                        ? isDark
-                          ? 'bg-[#141414] border border-[#EAB308]/10 cursor-not-allowed'
-                          : 'bg-gray-50 border border-[#FACC15]/10 cursor-not-allowed'
-                        : user && hasUserVoted(discussion.upvotes, user.id)
-                        ? 'bg-gradient-to-r from-[#22c55e] to-[#FACC15] hover:from-[#FACC15] hover:to-[#22c55e] shadow-lg transform hover:scale-110'
-                        : isDark
-                          ? 'bg-[#141414] border border-[#22c55e]/30 hover:bg-[#0A0A0A]'
-                          : 'bg-gray-50 border border-[#22c55e]/20 hover:bg-[#FEFCE8]'
-                    }`}
-                  >
-                    <ThumbsUp
-                      className={`h-4 w-4 ${
-                        user && hasUserVoted(discussion.upvotes, user.id)
-                          ? 'text-white'
-                          : isDark ? 'text-[#22c55e]' : 'text-[#22c55e]'
-                      }`}
-                    />
-                  </button>
-                  <span className={`text-sm font-medium px-2 py-1 rounded-md min-w-[32px] text-center shadow ${
-                    isDark
-                      ? "bg-[#141414] text-[#FAFAF9] border border-[#EAB308]/20"
-                      : "bg-[#FEFCE8] text-[#171717] border border-[#FACC15]/10"
-                  }`}>
-                    {discussion.upvotes.length - discussion.downvotes.length}
-                  </span>
-                  <button
-                    onClick={() => handleVote(discussion._id, 'down')}
-                    disabled={!user || discussionVoteLoading === discussion._id}
-                    className={`p-1 rounded-full transition-all duration-200 shadow ${
-                      !user 
-                        ? isDark
-                          ? 'bg-[#141414] border border-[#EAB308]/10 cursor-not-allowed'
-                          : 'bg-gray-50 border border-[#FACC15]/10 cursor-not-allowed'
-                        : user && hasUserVoted(discussion.downvotes, user.id)
-                        ? 'bg-gradient-to-r from-[#ef4444] to-[#f87171] hover:from-[#f87171] hover:to-[#ef4444] shadow-lg transform hover:scale-110'
-                        : isDark
-                          ? 'bg-[#141414] border border-[#ef4444]/30 hover:bg-[#0A0A0A]'
-                          : 'bg-gray-50 border border-[#ef4444]/20 hover:bg-[#FEFCE8]'
-                    }`}
-                  >
-                    <ThumbsDown
-                      className={`h-4 w-4 ${
-                        user && hasUserVoted(discussion.downvotes, user.id)
-                          ? 'text-white'
-                          : isDark ? 'text-[#ef4444]' : 'text-[#ef4444]'
-                      }`}
-                    />
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {filteredDiscussions.length === 0 && (
-          <div className={`text-center py-12 ${
-            isDark ? "text-[#A8A29E]" : "text-gray-500"
-          }`}>
-            <MessageSquare className={`mx-auto h-10 w-10 mb-2 ${
-              isDark ? "text-[#FACC15]" : "text-[#A16207]"
-            }`} />
-            <p>No discussions found.</p>
-          </div>
-        )}
-        </div>
       </div>
     </div>
   );

@@ -5,7 +5,7 @@
 //   node seed.js --force    -> required when NODE_ENV=production
 //
 // Safe by design: only demo records (emails @demo.codethrone.dev, problems with
-// serialNumber 9001-9008 and the fixed demo titles, fixed demo discussion /
+// serialNumber 9001-9020 and the fixed demo titles, fixed demo discussion /
 // contest / announcement titles) are ever modified or deleted.
 import dotenv from 'dotenv';
 import path from 'path';
@@ -42,8 +42,11 @@ try {
   console.log('Login (username OR email works):');
   console.log(`  admin : admin${DEMO_DOMAIN}   / ${ADMIN_PASSWORD}   (username: demo_admin)`);
   for (const u of USERS.filter((x) => x.role === 'user')) {
-    console.log(`  user  : ${u.email.padEnd(32)} / ${USER_PASSWORD}   (username: ${u.username})`);
+    console.log(`  user  : ${u.email.padEnd(36)} / ${USER_PASSWORD}   (username: ${u.username})`);
   }
+  const c = summary.counts;
+  console.log(`\nCreated: ${c.users} users, ${c.problems} problems, ${c.submissions} submissions, ${c.discussions} discussions, ${c.contests} contests, ${c.announcements} announcements,`);
+  console.log(`         ${c.chatRooms} chat rooms (${c.chatMessages} messages), ${c.games} 1v1 games, ${c.rapidFireGames} rapid fire games, ${c.mcqQuestions} MCQs, ${c.redeemItems} store items.`);
   console.log('\nProblems (open /problems/<id> in the frontend):');
   for (const p of PROBLEMS) {
     if (idByTitle[p.title]) console.log(`  [${p.difficulty.padEnd(6)}] ${p.title.padEnd(48)} /problems/${idByTitle[p.title]}`);

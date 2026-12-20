@@ -7,10 +7,42 @@ import { authenticateToken, requireAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
 
+const AUTHOR_FIELDS = 'username ratings.contestRating';
+
+const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Hot score: votes + engagement, decayed by age (HN-style gravity)
+const hotScore = (score, commentCount, createdAt) => {
+  const ageHours = Math.max(0, (Date.now() - new Date(createdAt).getTime()) / 36e5);
+  return (score + 2 * commentCount + 1) / Math.pow(ageHours + 2, 1.4);
+};
+
+// GET popular tags (used for the category pills)
+router.get('/tags', async (req, res) => {
+  try {
+    const tags = await Discussion.aggregate([
+      { $unwind: '$tags' },
+      { $match: { tags: { $ne: '' } } },
+      { $group: { _id: '$tags', count: { $sum: 1 } } },
+      { $sort: { count: -1, _id: 1 } },
+      { $limit: 30 },
+      { $project: { _id: 0, tag: '$_id', count: 1 } }
+    ]);
+    res.json({ tags });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
+
 // GET all discussions with filters and sort
+// Query: page, limit, tag, problem, q (search), sort = hot | new | top | comments
+// (legacy: sortBy = recent | popular still works)
 router.get('/', async (req, res) => {
   try {
-    const { page = 1, limit = 20, tag, sortBy = 'recent', problem } = req.query;
+    const { tag, sortBy = 'recent', problem, q } = req.query;
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limitInt = Math.min(50, Math.max(1, parseInt(req.query.limit) || 20));
+    const sort = req.query.sort || (sortBy === 'popular' ? 'top' : 'new');
     const query = {};
 
     if (tag) {
@@ -24,40 +56,51 @@ router.get('/', async (req, res) => {
       query.problem = problem;
     }
 
-    let sortOption = { isPinned: -1, createdAt: -1 };
-    if (sortBy === 'popular') {
-      // We'll sort manually later
-      sortOption = { isPinned: -1 };
+    if (q && String(q).trim()) {
+      const rx = new RegExp(escapeRegex(String(q).trim().slice(0, 100)), 'i');
+      query.$or = [{ title: rx }, { content: rx }, { tags: rx }];
     }
 
-    const skip = (parseInt(page) - 1) * parseInt(limit);
-    const limitInt = parseInt(limit);
+    const raw = await Discussion.find(query)
+      .populate('author', AUTHOR_FIELDS)
+      .populate('problem', 'title difficulty')
+      .lean();
 
-    let discussions = await Discussion.find(query)
-      .populate('author', 'username')
-      .sort(sortOption)
-      .skip(skip)
-      .limit(limitInt)
-      .lean(); // return plain JS objects so we can compute scores
+    let discussions = raw.map(d => {
+      const commentCount = d.comments?.length || 0;
+      const score = (d.upvotes?.length || 0) - (d.downvotes?.length || 0);
+      const content = d.content || '';
+      return {
+        ...d,
+        // keep `comments.length` working for older clients without shipping every comment body
+        comments: (d.comments || []).map(c => ({ _id: c._id })),
+        commentCount,
+        score,
+        excerpt: content.length > 320 ? content.slice(0, 320) : content,
+        content: content.length > 2000 ? content.slice(0, 2000) : content,
+        hotScore: hotScore(score, commentCount, d.createdAt)
+      };
+    });
 
-    // Add vote score and user vote status
-    discussions = discussions.map(d => ({
-      ...d,
-      score: (d.upvotes?.length || 0) - (d.downvotes?.length || 0)
-    }));
+    const ts = (d) => new Date(d.createdAt).getTime();
+    const comparators = {
+      hot: (a, b) => b.hotScore - a.hotScore || ts(b) - ts(a),
+      new: (a, b) => ts(b) - ts(a),
+      top: (a, b) => b.score - a.score || ts(b) - ts(a),
+      comments: (a, b) => b.commentCount - a.commentCount || ts(b) - ts(a)
+    };
+    const cmp = comparators[sort] || comparators.new;
+    discussions.sort((a, b) => (Number(!!b.isPinned) - Number(!!a.isPinned)) || cmp(a, b));
 
-    // Sort by popularity if requested
-    if (sortBy === 'popular') {
-      discussions.sort((a, b) => b.score - a.score);
-    }
-
-    const total = await Discussion.countDocuments(query);
+    const total = discussions.length;
+    discussions = discussions.slice((page - 1) * limitInt, page * limitInt);
 
     res.json({
       discussions,
       totalPages: Math.ceil(total / limitInt),
-      currentPage: parseInt(page),
-      total
+      currentPage: page,
+      total,
+      sort
     });
   } catch (error) {
     res.status(500).json({ message: 'Server error', error: error.message });
@@ -71,9 +114,9 @@ router.get('/:id', async (req, res) => {
       return res.status(404).json({ message: 'Discussion not found' });
     }
     const discussion = await Discussion.findById(req.params.id)
-      .populate('author', 'username')
-      .populate('comments.author', 'username')
-      .populate('problem', 'title');
+      .populate('author', AUTHOR_FIELDS)
+      .populate('comments.author', AUTHOR_FIELDS)
+      .populate('problem', 'title difficulty');
 
     if (!discussion) {
       return res.status(404).json({ message: 'Discussion not found' });
@@ -110,7 +153,7 @@ router.post('/', authenticateToken, async (req, res) => {
     });
 
     await discussion.save();
-    await discussion.populate('author', 'username');
+    await discussion.populate('author', AUTHOR_FIELDS);
     invalidateInsights();
 
     res.status(201).json(discussion);
@@ -146,7 +189,7 @@ router.post('/:id/comments', authenticateToken, async (req, res) => {
     await discussion.save();
     invalidateInsights();
 
-    await discussion.populate('comments.author', 'username');
+    await discussion.populate('comments.author', AUTHOR_FIELDS);
 
     res.status(201).json(discussion.comments[discussion.comments.length - 1]);
   } catch (error) {
