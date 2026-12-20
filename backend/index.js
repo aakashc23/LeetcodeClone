@@ -38,6 +38,15 @@ import { updateContestStatusesAndRatings } from "./routes/contest-status-updater
 console.log("🚀 Starting backend server...")
 import statsRouter from "./routes/stats.js"
 import documentRoutes from "./routes/documents.js"
+import workspaceRoutes from "./routes/workspace.js"
+import listsRoutes from "./routes/lists.js"
+import studyPlanRoutes from "./routes/studyPlans.js"
+import reviewRoutes from "./routes/review.js"
+import notificationRoutes from "./routes/notifications.js"
+import socialRoutes from "./routes/social.js"
+import reportRoutes from "./routes/reports.js"
+import accountRoutes from "./routes/account.js"
+import cardRoutes from "./routes/card.js"
 
 // Load environment variables
 console.log("✅ Environment variables loaded")
@@ -180,6 +189,17 @@ app.use("/api/stats", statsRouter)
 console.log("✅ Stats routes mounted at /api/stats")
 
 app.use("/api/documents", documentRoutes)
+
+// v2: workspace (notes), lists & study plans, revision queue, social, moderation, account, profile card
+app.use("/api/workspace", workspaceRoutes)
+app.use("/api/lists", listsRoutes)
+app.use("/api/study-plans", studyPlanRoutes)
+app.use("/api/review", reviewRoutes)
+app.use("/api/notifications", notificationRoutes)
+app.use("/api/social", socialRoutes)
+app.use("/api/reports", reportRoutes)
+app.use("/api/account", accountRoutes)
+app.use("/api/card", cardRoutes)
 console.log("✅ Document routes mounted at /api/documents")
 
 // Health check endpoint

@@ -42,6 +42,14 @@ const SubjectDocuments = lazy(() => import('./pages/SubjectDocuments'));
 const AddDocument = lazy(() => import('./pages/AddDocument'));
 const ViewDocument = lazy(() => import('./pages/ViewDocument'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+const MyLists = lazy(() => import('./pages/MyLists'));
+const ListDetail = lazy(() => import('./pages/ListDetail'));
+const StudyPlans = lazy(() => import('./pages/StudyPlans'));
+const StudyPlanDetail = lazy(() => import('./pages/StudyPlanDetail'));
+const Review = lazy(() => import('./pages/Review'));
+const Notifications = lazy(() => import('./pages/Notifications'));
+const Feed = lazy(() => import('./pages/Feed'));
+const Settings = lazy(() => import('./pages/Settings'));
 
 // Warm the most common chunks once the browser is idle.
 const prefetchCommonPages = () => {
@@ -222,6 +230,14 @@ const AppRoutes = () => {
             <Route path='/announcements' element={<Announcements/>}/>
             <Route path='/announcements/:id' element={<AnnounceDetail/>}/>
             <Route path="/oauth" element={<OAuthHandler />} />
+            <Route path="/lists" element={<ProtectedRoute><MyLists /></ProtectedRoute>} />
+            <Route path="/lists/:id" element={<ListDetail />} />
+            <Route path="/study-plans" element={<StudyPlans />} />
+            <Route path="/study-plans/:slug" element={<StudyPlanDetail />} />
+            <Route path="/review" element={<ProtectedRoute><Review /></ProtectedRoute>} />
+            <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
+            <Route path="/feed" element={<ProtectedRoute><Feed /></ProtectedRoute>} />
+            <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           </PageTransition>
