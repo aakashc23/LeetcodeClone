@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import axios from 'axios';
 import { ThumbsUp, ThumbsDown, MessageSquare, Send, Pin, Lock, ArrowLeft } from 'lucide-react';
@@ -32,6 +32,7 @@ interface Discussion {
   isPinned: boolean;
   isLocked: boolean;
   createdAt: string;
+  problem?: { _id: string; title: string } | null;
 }
 
 const DiscussionDetail: React.FC = () => {
@@ -39,6 +40,7 @@ const DiscussionDetail: React.FC = () => {
   const { user, token } = useAuth(); // ✅ Get token from auth context
   const { isDark } = useTheme();
   const navigate = useNavigate();
+  const location = useLocation();
   const [discussion, setDiscussion] = useState<Discussion | null>(null);
   const [newComment, setNewComment] = useState('');
   const [loading, setLoading] = useState(true);
@@ -50,6 +52,19 @@ const DiscussionDetail: React.FC = () => {
       fetchDiscussion();
     }
   }, [id]);
+
+  // Scroll to and briefly highlight a comment referenced by the URL hash
+  useEffect(() => {
+    if (!discussion || !location.hash.startsWith('#comment-')) return;
+    const el = document.getElementById(location.hash.slice(1));
+    if (!el) return;
+    const t = setTimeout(() => {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('ring-2', 'ring-yellow-400', 'ring-offset-2');
+      setTimeout(() => el.classList.remove('ring-2', 'ring-yellow-400', 'ring-offset-2'), 3000);
+    }, 100);
+    return () => clearTimeout(t);
+  }, [discussion?._id, location.hash]);
 
   const fetchDiscussion = async () => {
     try {
@@ -136,11 +151,11 @@ const DiscussionDetail: React.FC = () => {
     return (
       <div className={`min-h-screen flex items-center justify-center ${
         isDark
-          ? "bg-gradient-to-br from-[#181824] via-[#23243a] to-[#181824]"
-          : "bg-gradient-to-br from-[#f0f4ff] via-[#eaf0fa] to-[#f7faff]"
+          ? "bg-gradient-to-br from-[#0A0A0A] via-[#141414] to-[#0A0A0A]"
+          : "bg-gradient-to-br from-[#f0f4ff] via-[#FEFCE8] to-[#f7faff]"
       }`}>
         <div className={`animate-spin rounded-full h-32 w-32 border-b-4 ${
-          isDark ? "border-blue-400" : "border-blue-600"
+          isDark ? "border-gold-500" : "border-gold-500"
         }`}></div>
       </div>
     );
@@ -150,14 +165,14 @@ const DiscussionDetail: React.FC = () => {
     return (
       <div className={`min-h-screen flex items-center justify-center ${
         isDark
-          ? "bg-gradient-to-br from-[#181824] via-[#23243a] to-[#181824]"
-          : "bg-gradient-to-br from-[#f0f4ff] via-[#eaf0fa] to-[#f7faff]"
+          ? "bg-gradient-to-br from-[#0A0A0A] via-[#141414] to-[#0A0A0A]"
+          : "bg-gradient-to-br from-[#f0f4ff] via-[#FEFCE8] to-[#f7faff]"
       }`}>
         <div className="text-center">
           <h2 className={`text-2xl font-bold mb-4 ${
-            isDark ? "text-[#e0e7ff]" : "text-[#1e293b]"
+            isDark ? "text-[#FAFAF9]" : "text-[#171717]"
           }`}>Discussion not found</h2>
-          <p className={`${isDark ? "text-[#a5b4fc]" : "text-[#64748b]"}`}>The discussion you're looking for doesn't exist.</p>
+          <p className={`${isDark ? "text-[#A8A29E]" : "text-[#64748b]"}`}>The discussion you're looking for doesn't exist.</p>
         </div>
       </div>
     );
@@ -166,8 +181,8 @@ const DiscussionDetail: React.FC = () => {
   return (
     <div className={`min-h-screen transition-colors duration-300 ${
       isDark
-        ? "bg-gradient-to-br from-[#181824] via-[#23243a] to-[#181824]"
-        : "bg-gradient-to-br from-[#f0f4ff] via-[#eaf0fa] to-[#f7faff]"
+        ? "bg-gradient-to-br from-[#0A0A0A] via-[#141414] to-[#0A0A0A]"
+        : "bg-gradient-to-br from-[#f0f4ff] via-[#FEFCE8] to-[#f7faff]"
     }`}>
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Back Button */}
@@ -176,8 +191,8 @@ const DiscussionDetail: React.FC = () => {
             onClick={() => navigate('/top')}
             className={`inline-flex items-center px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
               isDark
-                ? "bg-[#23243a] hover:bg-[#32334a] text-[#e0e7ff] border border-[#6366f1]/30 hover:border-[#6366f1]/50"
-                : "bg-white hover:bg-gray-50 text-[#1e293b] border border-[#38bdf8]/20 hover:border-[#38bdf8]/40 shadow-sm hover:shadow-md"
+                ? "bg-[#141414] hover:bg-[#32334a] text-[#FAFAF9] border border-[#EAB308]/30 hover:border-[#EAB308]/50"
+                : "bg-white hover:bg-gray-50 text-[#171717] border border-[#FACC15]/20 hover:border-[#FACC15]/40 shadow-sm hover:shadow-md"
             }`}
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
@@ -188,36 +203,44 @@ const DiscussionDetail: React.FC = () => {
         {/* Discussion Header */}
         <div className={`rounded-lg shadow-lg p-6 mb-6 ${
           isDark
-            ? "bg-gradient-to-br from-[#23243a] to-[#181824] border border-[#6366f1]/30"
-            : "bg-gradient-to-br from-[#eaf0fa] to-[#f7faff] border border-[#38bdf8]/20"
+            ? "bg-gradient-to-br from-[#141414] to-[#0A0A0A] border border-[#EAB308]/30"
+            : "bg-gradient-to-br from-[#FEFCE8] to-[#f7faff] border border-[#FACC15]/20"
         }`}>
           {/* Loader overlay for discussion vote */}
           {discussionVoteLoading && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/20 dark:bg-black/40 z-10">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gold-500"></div>
             </div>
           )}
           <div className="flex items-start justify-between relative">
             <div className="flex-1">
               <div className="flex items-center mb-4">
                 {discussion.isPinned && (
-                  <Pin className="h-5 w-5 text-[#6366f1] mr-2" />
+                  <Pin className="h-5 w-5 text-[#EAB308] mr-2" />
                 )}
                 {discussion.isLocked && (
                   <Lock className="h-5 w-5 text-[#ef4444] mr-2" />
                 )}
                 <h1 className={`text-2xl font-bold ${
-                  isDark ? "text-[#e0e7ff]" : "text-[#1e293b]"
+                  isDark ? "text-[#FAFAF9]" : "text-[#171717]"
                 }`}>{discussion.title}</h1>
               </div>
+              {discussion.problem && (
+                <Link
+                  to={`/problems/${discussion.problem._id}`}
+                  className="inline-block mb-3 text-sm font-semibold text-yellow-600 dark:text-yellow-400 hover:underline"
+                >
+                  Problem: {discussion.problem.title}
+                </Link>
+              )}
               <div className="flex flex-wrap gap-2 mb-4">
                 {discussion.tags.map((tag, index) => (
                   <span
                     key={index}
                     className={`px-2 py-1 text-xs rounded-full font-semibold shadow ${
                       isDark
-                        ? "bg-gradient-to-r from-[#6366f1]/30 to-[#38bdf8]/30 text-[#e0e7ff]"
-                        : "bg-gradient-to-r from-[#38bdf8]/20 to-[#6366f1]/20 text-[#1e293b]"
+                        ? "bg-gradient-to-r from-[#EAB308]/30 to-[#FACC15]/30 text-[#FAFAF9]"
+                        : "bg-gradient-to-r from-[#FACC15]/20 to-[#EAB308]/20 text-[#171717]"
                     }`}
                   >
                     {tag}
@@ -225,10 +248,10 @@ const DiscussionDetail: React.FC = () => {
                 ))}
               </div>
               <div className="prose max-w-none mb-6">
-                <p className={`${isDark ? "text-[#60a5fa]" : "text-[#64748b]"} whitespace-pre-wrap`}>{discussion.content}</p>
+                <p className={`${isDark ? "text-[#E7E5E4]" : "text-[#64748b]"} whitespace-pre-wrap`}>{discussion.content}</p>
               </div>
               <div className={`flex items-center justify-between text-sm ${
-                isDark ? "text-[#a5b4fc]" : "text-[#64748b]"
+                isDark ? "text-[#A8A29E]" : "text-[#64748b]"
               }`}>
                 <div className="flex items-center space-x-4">
                   <span>By {discussion.author.username}</span>
@@ -236,7 +259,7 @@ const DiscussionDetail: React.FC = () => {
                 </div>
                 <div className="flex items-center space-x-2">
                   <MessageSquare className={`h-4 w-4 ${
-                    isDark ? "text-[#38bdf8]" : "text-[#6366f1]"
+                    isDark ? "text-[#FACC15]" : "text-[#A16207]"
                   }`} />
                   <span>{discussion.comments.length} comments</span>
                 </div>
@@ -248,13 +271,13 @@ const DiscussionDetail: React.FC = () => {
                 className={`p-2 rounded-full transition-all duration-200 shadow ${
                   !user 
                     ? isDark
-                      ? 'bg-[#23243a] border border-[#6366f1]/10 cursor-not-allowed'
-                      : 'bg-gray-100 border border-[#38bdf8]/10 cursor-not-allowed'
+                      ? 'bg-[#141414] border border-[#EAB308]/10 cursor-not-allowed'
+                      : 'bg-gray-100 border border-[#FACC15]/10 cursor-not-allowed'
                     : user && hasUserVoted(discussion.upvotes, user.id)
-                    ? 'bg-gradient-to-r from-[#22c55e] to-[#38bdf8] hover:from-[#38bdf8] hover:to-[#22c55e] shadow-lg transform hover:scale-105'
+                    ? 'bg-gradient-to-r from-[#22c55e] to-[#FACC15] hover:from-[#FACC15] hover:to-[#22c55e] shadow-lg transform hover:scale-105'
                     : isDark
-                      ? 'bg-[#23243a] border border-[#22c55e]/30 hover:bg-[#181824]'
-                      : 'bg-gray-100 border border-[#22c55e]/20 hover:bg-[#eaf0fa]'
+                      ? 'bg-[#141414] border border-[#22c55e]/30 hover:bg-[#0A0A0A]'
+                      : 'bg-gray-100 border border-[#22c55e]/20 hover:bg-[#FEFCE8]'
                 }`}
                 disabled={!user || discussionVoteLoading}
               >
@@ -268,8 +291,8 @@ const DiscussionDetail: React.FC = () => {
               </button>
               <span className={`text-lg font-bold my-2 px-2 py-1 rounded-md shadow text-center ${
                 isDark
-                  ? "bg-[#23243a] text-[#e0e7ff] border border-[#6366f1]/20"
-                  : "bg-[#eaf0fa] text-[#1e293b] border border-[#38bdf8]/10"
+                  ? "bg-[#141414] text-[#FAFAF9] border border-[#EAB308]/20"
+                  : "bg-[#FEFCE8] text-[#171717] border border-[#FACC15]/10"
               }`}>
                 {discussion.upvotes.length - discussion.downvotes.length}
               </span>
@@ -278,13 +301,13 @@ const DiscussionDetail: React.FC = () => {
                 className={`p-2 rounded-full transition-all duration-200 shadow ${
                   !user 
                     ? isDark
-                      ? 'bg-[#23243a] border border-[#6366f1]/10 cursor-not-allowed'
-                      : 'bg-gray-100 border border-[#38bdf8]/10 cursor-not-allowed'
+                      ? 'bg-[#141414] border border-[#EAB308]/10 cursor-not-allowed'
+                      : 'bg-gray-100 border border-[#FACC15]/10 cursor-not-allowed'
                     : user && hasUserVoted(discussion.downvotes, user.id)
                     ? 'bg-gradient-to-r from-[#ef4444] to-[#f87171] hover:from-[#f87171] hover:to-[#ef4444] shadow-lg transform hover:scale-105'
                     : isDark
-                      ? 'bg-[#23243a] border border-[#ef4444]/30 hover:bg-[#181824]'
-                      : 'bg-gray-100 border border-[#ef4444]/20 hover:bg-[#eaf0fa]'
+                      ? 'bg-[#141414] border border-[#ef4444]/30 hover:bg-[#0A0A0A]'
+                      : 'bg-gray-100 border border-[#ef4444]/20 hover:bg-[#FEFCE8]'
                 }`}
                 disabled={!user || discussionVoteLoading}
               >
@@ -304,11 +327,11 @@ const DiscussionDetail: React.FC = () => {
         {user && !discussion.isLocked && (
           <div className={`rounded-lg shadow-lg p-6 mb-6 ${
             isDark
-              ? "bg-gradient-to-br from-[#23243a] to-[#181824] border border-[#6366f1]/30"
-              : "bg-gradient-to-br from-[#eaf0fa] to-[#f7faff] border border-[#38bdf8]/20"
+              ? "bg-gradient-to-br from-[#141414] to-[#0A0A0A] border border-[#EAB308]/30"
+              : "bg-gradient-to-br from-[#FEFCE8] to-[#f7faff] border border-[#FACC15]/20"
           }`}>
             <h3 className={`text-lg font-semibold mb-4 ${
-              isDark ? "text-[#e0e7ff]" : "text-[#1e293b]"
+              isDark ? "text-[#FAFAF9]" : "text-[#171717]"
             }`}>Add a Comment</h3>
             <form onSubmit={handleAddComment}>
               <div className="mb-4">
@@ -316,8 +339,8 @@ const DiscussionDetail: React.FC = () => {
                   rows={4}
                   className={`w-full px-3 py-2 rounded-md border focus:ring-2 focus:border-transparent ${
                     isDark
-                      ? "bg-[#23243a] text-[#e0e7ff] border-[#6366f1]/30 focus:ring-[#6366f1]"
-                      : "bg-white text-[#1e293b] border-[#38bdf8]/20 focus:ring-[#38bdf8]"
+                      ? "bg-[#141414] text-[#FAFAF9] border-[#EAB308]/30 focus:ring-[#EAB308]"
+                      : "bg-white text-[#171717] border-[#FACC15]/20 focus:ring-[#FACC15]"
                   }`}
                   placeholder="Share your thoughts..."
                   value={newComment}
@@ -329,8 +352,8 @@ const DiscussionDetail: React.FC = () => {
                 type="submit"
                 className={`flex items-center px-4 py-2 rounded-md font-semibold shadow transition-all duration-200 ${
                   isDark
-                    ? "bg-gradient-to-r from-[#6366f1] to-[#38bdf8] text-white hover:from-[#38bdf8] hover:to-[#6366f1]"
-                    : "bg-gradient-to-r from-[#38bdf8] to-[#6366f1] text-white hover:from-[#6366f1] hover:to-[#38bdf8]"
+                    ? "bg-gradient-to-r from-[#EAB308] to-[#FACC15] text-black hover:from-[#FACC15] hover:to-[#EAB308]"
+                    : "bg-gradient-to-r from-[#FACC15] to-[#EAB308] text-black hover:from-[#EAB308] hover:to-[#FACC15]"
                 }`}
               >
                 <Send className="h-4 w-4 mr-2" />
@@ -343,35 +366,35 @@ const DiscussionDetail: React.FC = () => {
         {/* Comments */}
         <div className="space-y-4">
           <h3 className={`text-lg font-semibold ${
-            isDark ? "text-[#e0e7ff]" : "text-[#1e293b]"
+            isDark ? "text-[#FAFAF9]" : "text-[#171717]"
           }`}>
             Comments ({discussion.comments.length})
           </h3>
           {discussion.comments.map((comment) => (
-            <div key={comment._id} className={`rounded-lg shadow-md p-6 ${
+            <div key={comment._id} id={`comment-${comment._id}`} className={`rounded-lg shadow-md p-6 transition-shadow duration-500 ${
               isDark
-                ? "bg-gradient-to-br from-[#23243a] to-[#181824] border border-[#6366f1]/20"
-                : "bg-gradient-to-br from-[#eaf0fa] to-[#f7faff] border border-[#38bdf8]/10"
+                ? "bg-gradient-to-br from-[#141414] to-[#0A0A0A] border border-[#EAB308]/20"
+                : "bg-gradient-to-br from-[#FEFCE8] to-[#f7faff] border border-[#FACC15]/10"
             }`}>
               {/* Loader overlay for comment vote */}
               {commentVoteLoading === comment._id && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/20 dark:bg-black/40 z-10">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gold-500"></div>
                 </div>
               )}
               <div className="flex items-start justify-between relative">
                 <div className="flex-1">
                   <div className="flex items-center mb-2">
                     <span className={`font-medium ${
-                      isDark ? "text-[#e0e7ff]" : "text-[#1e293b]"
+                      isDark ? "text-[#FAFAF9]" : "text-[#171717]"
                     }`}>{comment.author.username}</span>
                     <span className={`text-sm ml-2 ${
-                      isDark ? "text-[#a5b4fc]" : "text-[#64748b]"
+                      isDark ? "text-[#A8A29E]" : "text-[#64748b]"
                     }`}>
                       {new Date(comment.createdAt).toLocaleDateString()}
                     </span>
                   </div>
-                  <p className={`${isDark ? "text-[#60a5fa]" : "text-[#64748b]"} whitespace-pre-wrap`}>{comment.content}</p>
+                  <p className={`${isDark ? "text-[#E7E5E4]" : "text-[#64748b]"} whitespace-pre-wrap`}>{comment.content}</p>
                 </div>
                 <div className="flex items-center space-x-2 ml-4">
                   <button
@@ -379,13 +402,13 @@ const DiscussionDetail: React.FC = () => {
                     className={`p-1 rounded-full transition-all duration-200 shadow ${
                       !user 
                         ? isDark
-                          ? 'bg-[#23243a] border border-[#6366f1]/10 cursor-not-allowed'
-                          : 'bg-gray-50 border border-[#38bdf8]/10 cursor-not-allowed'
+                          ? 'bg-[#141414] border border-[#EAB308]/10 cursor-not-allowed'
+                          : 'bg-gray-50 border border-[#FACC15]/10 cursor-not-allowed'
                         : user && hasUserVoted(comment.upvotes, user.id)
-                        ? 'bg-gradient-to-r from-[#22c55e] to-[#38bdf8] hover:from-[#38bdf8] hover:to-[#22c55e] shadow-lg transform hover:scale-110'
+                        ? 'bg-gradient-to-r from-[#22c55e] to-[#FACC15] hover:from-[#FACC15] hover:to-[#22c55e] shadow-lg transform hover:scale-110'
                         : isDark
-                          ? 'bg-[#23243a] border border-[#22c55e]/30 hover:bg-[#181824]'
-                          : 'bg-gray-50 border border-[#22c55e]/20 hover:bg-[#eaf0fa]'
+                          ? 'bg-[#141414] border border-[#22c55e]/30 hover:bg-[#0A0A0A]'
+                          : 'bg-gray-50 border border-[#22c55e]/20 hover:bg-[#FEFCE8]'
                     }`}
                     disabled={!user || commentVoteLoading === comment._id}
                   >
@@ -399,8 +422,8 @@ const DiscussionDetail: React.FC = () => {
                   </button>
                   <span className={`text-sm font-medium px-2 py-1 rounded-md min-w-[24px] text-center shadow ${
                     isDark
-                      ? "bg-[#23243a] text-[#e0e7ff] border border-[#6366f1]/20"
-                      : "bg-[#eaf0fa] text-[#1e293b] border border-[#38bdf8]/10"
+                      ? "bg-[#141414] text-[#FAFAF9] border border-[#EAB308]/20"
+                      : "bg-[#FEFCE8] text-[#171717] border border-[#FACC15]/10"
                   }`}>
                     {comment.upvotes.length - comment.downvotes.length}
                   </span>
@@ -409,13 +432,13 @@ const DiscussionDetail: React.FC = () => {
                     className={`p-1 rounded-full transition-all duration-200 shadow ${
                       !user 
                         ? isDark
-                          ? 'bg-[#23243a] border border-[#6366f1]/10 cursor-not-allowed'
-                          : 'bg-gray-50 border border-[#38bdf8]/10 cursor-not-allowed'
+                          ? 'bg-[#141414] border border-[#EAB308]/10 cursor-not-allowed'
+                          : 'bg-gray-50 border border-[#FACC15]/10 cursor-not-allowed'
                         : user && hasUserVoted(comment.downvotes, user.id)
                         ? 'bg-gradient-to-r from-[#ef4444] to-[#f87171] hover:from-[#f87171] hover:to-[#ef4444] shadow-lg transform hover:scale-110'
                         : isDark
-                          ? 'bg-[#23243a] border border-[#ef4444]/30 hover:bg-[#181824]'
-                          : 'bg-gray-50 border border-[#ef4444]/20 hover:bg-[#eaf0fa]'
+                          ? 'bg-[#141414] border border-[#ef4444]/30 hover:bg-[#0A0A0A]'
+                          : 'bg-gray-50 border border-[#ef4444]/20 hover:bg-[#FEFCE8]'
                     }`}
                     disabled={!user || commentVoteLoading === comment._id}
                   >
@@ -433,10 +456,10 @@ const DiscussionDetail: React.FC = () => {
           ))}
           {discussion.comments.length === 0 && (
             <div className={`text-center py-8 ${
-              isDark ? "text-[#60a5fa]" : "text-[#64748b]"
+              isDark ? "text-[#E7E5E4]" : "text-[#64748b]"
             }`}>
               <MessageSquare className={`h-12 w-12 mx-auto mb-4 opacity-50 ${
-                isDark ? "text-[#38bdf8]" : "text-[#6366f1]"
+                isDark ? "text-[#FACC15]" : "text-[#A16207]"
               }`} />
               <p>No comments yet. Be the first to share your thoughts!</p>
             </div>

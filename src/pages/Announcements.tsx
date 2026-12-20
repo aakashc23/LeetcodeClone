@@ -149,8 +149,8 @@ const Announcements: React.FC = () => {
   return (
     <div className={`min-h-screen transition-colors duration-300 relative ${
       isDark
-        ? "bg-gradient-to-br from-[#181824] via-[#23243a] to-[#181824]"
-        : "bg-gradient-to-br from-[#f0f4ff] via-[#eaf0fa] to-[#f7faff]"
+        ? "bg-gradient-to-br from-[#0A0A0A] via-[#141414] to-[#0A0A0A]"
+        : "bg-gradient-to-br from-[#f0f4ff] via-[#FEFCE8] to-[#f7faff]"
     }`}>
       {/* Galaxy Stars Animation for Dark Mode */}
       {isDark && (

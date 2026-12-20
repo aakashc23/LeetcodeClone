@@ -44,7 +44,7 @@ const Card: React.FC<{ children: React.ReactNode; className?: string; onClick?: 
   className = "",
   onClick,
 }) => (
-  <div className={`bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 hover:shadow-xl transition-all duration-300 ${className}`} onClick={onClick}>
+  <div className={`bg-white dark:bg-ink-800 rounded-xl shadow-lg border border-gray-100 dark:border-ink-600 hover:shadow-xl transition-all duration-300 ${className}`} onClick={onClick}>
     {children}
   </div>
 )
@@ -79,10 +79,10 @@ const Button: React.FC<{
   size?: "sm" | "default" | "lg"
 }> = ({ children, onClick, disabled = false, className = "", variant = "default", size = "default" }) => {
   const baseClasses =
-    "inline-flex items-center justify-center rounded-lg font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none"
+    "inline-flex items-center justify-center rounded-lg font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none"
 
   const variantClasses = {
-    default: "bg-blue-600 text-white hover:bg-blue-700 shadow-md hover:shadow-lg",
+    default: "bg-gold-500 text-black hover:bg-gold-400 shadow-md hover:shadow-lg",
     outline: "border-2 border-gray-300 bg-white text-gray-700 hover:bg-gray-50 hover:border-gray-400",
     success: "bg-green-600 text-white hover:bg-green-700 shadow-md hover:shadow-lg",
     secondary: "bg-gray-600 text-white hover:bg-gray-700 shadow-md hover:shadow-lg",
@@ -112,7 +112,7 @@ const Badge: React.FC<{
   variant?: "default" | "secondary" | "outline" | "success" | "warning" | "error"
 }> = ({ children, className = "", variant = "default" }) => {
   const variantClasses = {
-    default: "bg-blue-100 text-blue-800 border-blue-200",
+    default: "bg-gold-100 text-gold-800 border-gold-300",
     secondary: "bg-gray-100 text-gray-800 border-gray-200",
     outline: "border-2 border-gray-300 bg-white text-gray-700",
     success: "bg-green-100 text-green-800 border-green-200",
@@ -207,7 +207,7 @@ const Contest: React.FC = () => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "upcoming":
-        return "bg-blue-100 text-blue-800 border-blue-200"
+        return "bg-gold-100 text-gold-800 border-gold-300"
       case "ongoing":
         return "bg-green-100 text-green-800 border-green-200"
       case "ended":
@@ -281,15 +281,15 @@ const Contest: React.FC = () => {
   if (loading) {
     if (isDark) {
       return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-slate-900 to-gray-900 flex items-center justify-center">
+        <div className="min-h-screen bg-gradient-to-br from-ink-950 via-ink-900 to-ink-950 flex items-center justify-center">
           <div className="text-center">
             <div className="relative mb-6">
-              <div className="absolute inset-0 animate-pulse rounded-full bg-gradient-to-br from-blue-900 via-purple-900 to-gray-900 blur-2xl opacity-60"></div>
+              <div className="absolute inset-0 animate-pulse rounded-full bg-gradient-to-br from-gold-400 via-gold-900 to-ink-900 blur-2xl opacity-60"></div>
               <div className="relative z-10 flex items-center justify-center">
                 <Trophy className="h-16 w-16 text-yellow-400 animate-bounce drop-shadow-lg" />
               </div>
             </div>
-            <div className="bg-gray-800/80 rounded-xl shadow-2xl p-8 border border-gray-700 max-w-xs mx-auto">
+            <div className="bg-ink-800/80 rounded-xl shadow-2xl p-8 border border-ink-600 max-w-xs mx-auto">
               <p className="text-lg font-bold text-yellow-300 mb-2">Loading Contests...</p>
               <p className="text-gray-300 mb-4">Please wait while we fetch the latest programming competitions.</p>
               <div className="flex justify-center">
@@ -301,9 +301,9 @@ const Contest: React.FC = () => {
       )
     }
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-gold-50 to-white dark:from-ink-950 dark:to-ink-900 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-500 border-t-transparent mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-16 w-16 border-4 border-gold-500 border-t-transparent mx-auto mb-4"></div>
           <p className="text-gray-600 dark:text-gray-300 font-medium">Loading contests...</p>
         </div>
       </div>
@@ -316,8 +316,8 @@ const Contest: React.FC = () => {
         {/* Header */}
         <div className="text-center mb-8 sm:mb-12">
           <div className="flex items-center justify-center mb-4 sm:mb-6">
-            <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-3 sm:p-4 rounded-full shadow-lg">
-              <Trophy className="h-10 w-10 sm:h-12 sm:w-12 text-white" />
+            <div className="bg-gradient-to-r from-gold-400 to-gold-500 p-3 sm:p-4 rounded-full shadow-lg">
+              <Trophy className="h-10 w-10 sm:h-12 sm:w-12 text-black" />
             </div>
           </div>
           <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-gray-700 dark:text-white mb-2 sm:mb-4">
@@ -330,7 +330,7 @@ const Contest: React.FC = () => {
 
         {/* Filter Tabs */}
         <div className="flex justify-center mb-6 sm:mb-8">
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-1 sm:p-2 inline-flex space-x-1 sm:space-x-2 overflow-x-auto">
+          <div className="bg-white dark:bg-ink-800 rounded-xl shadow-lg p-1 sm:p-2 inline-flex space-x-1 sm:space-x-2 overflow-x-auto">
             {[
               { id: "all", label: "All Contests", icon: Trophy },
               { id: "upcoming", label: "Upcoming", icon: Calendar },
@@ -345,8 +345,8 @@ const Contest: React.FC = () => {
                   sound="interaction.toggle"
                   className={`flex items-center px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
                     filter === tab.id
-                      ? "bg-blue-600 text-white shadow-md"
-                      : "text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-gray-700"
+                      ? "bg-gold-500 text-black shadow-md"
+                      : "text-gray-600 dark:text-gray-300 hover:text-gold-800 dark:hover:text-gold-300 hover:bg-gold-50 dark:hover:bg-gray-700"
                   }`}
                 >
                   <Icon className="h-4 w-4 mr-2" />
@@ -367,7 +367,7 @@ const Contest: React.FC = () => {
             return (
               <Card key={contest._id} className="overflow-hidden group">
                 {/* Banner Image */}
-                <div className="relative h-36 sm:h-48 bg-gradient-to-br from-blue-600 to-purple-700 overflow-hidden">
+                <div className="relative h-36 sm:h-48 bg-gradient-to-br from-ink-950 via-ink-800 to-gold-800 overflow-hidden">
                   {contest.bannerImage ? (
                     <img
                       src={contest.bannerImage}
@@ -375,8 +375,8 @@ const Contest: React.FC = () => {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-600 to-purple-700">
-                      <Trophy className="h-16 w-16 text-white opacity-80" />
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-ink-950 via-ink-800 to-gold-800">
+                      <Trophy className="h-16 w-16 text-gold-400 opacity-80" />
                     </div>
                   )}
                   <div className="absolute inset-0 bg-black bg-opacity-20"></div>
@@ -393,7 +393,7 @@ const Contest: React.FC = () => {
                 </div>
 
                 <CardHeader>
-                  <CardTitle className="text-gray-900 dark:text-white group-hover:text-blue-600 transition-colors line-clamp-2 text-base sm:text-xl">
+                  <CardTitle className="text-gray-900 dark:text-white group-hover:text-gold-800 transition-colors line-clamp-2 text-base sm:text-xl">
                     {contest.name}
                   </CardTitle>
                   <CardDescription className="line-clamp-3 mt-1 sm:mt-2 text-xs sm:text-sm">
@@ -405,7 +405,7 @@ const Contest: React.FC = () => {
                   {/* Contest Stats */}
                   <div className="grid grid-cols-2 gap-2 sm:gap-4">
                     <div className="flex items-center text-gray-600">
-                      <Calendar className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 text-blue-500" />
+                      <Calendar className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 text-gold-600" />
                       <div>
                         <p className="text-[10px] sm:text-xs font-medium text-gray-500">Start Time</p>
                         <p className="text-xs sm:text-sm font-semibold">{formatDateTime(contest.startTime)}</p>
@@ -419,7 +419,7 @@ const Contest: React.FC = () => {
                       </div>
                     </div>
                     <div className="flex items-center text-gray-600">
-                      <Users className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 text-purple-500" />
+                      <Users className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 text-gold-600" />
                       <div>
                         <p className="text-[10px] sm:text-xs font-medium text-gray-500">Participants</p>
                         <p className="text-xs sm:text-sm font-semibold">{contest.participants.length}</p>
@@ -462,9 +462,9 @@ const Contest: React.FC = () => {
 
                   {/* Time Display */}
                   {actualStatus === "upcoming" && (
-                    <div className="bg-blue-50 border border-blue-200 p-2 sm:p-4 rounded-lg">
-                      <p className="text-xs sm:text-sm text-blue-700 font-medium mb-1">Contest starts in</p>
-                      <p className="text-base sm:text-lg font-bold text-blue-800">
+                    <div className="bg-gold-50 border border-gold-300 p-2 sm:p-4 rounded-lg">
+                      <p className="text-xs sm:text-sm text-gold-700 font-medium mb-1">Contest starts in</p>
+                      <p className="text-base sm:text-lg font-bold text-gold-800">
                         {getTimeRemaining(contest.startTime, contest.endTime, actualStatus)}
                       </p>
                     </div>
@@ -510,7 +510,7 @@ const Contest: React.FC = () => {
                                   {participant.user?.username || "Unknown"}
                                 </span>
                               </div>
-                              <span className="text-xs sm:text-sm font-bold text-blue-600">{participant.score} pts</span>
+                              <span className="text-xs sm:text-sm font-bold text-gold-700">{participant.score} pts</span>
                             </div>
                           )})}
                       </div>

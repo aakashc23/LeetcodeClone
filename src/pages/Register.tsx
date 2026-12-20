@@ -51,11 +51,11 @@ const StarField: React.FC = () => {
     const duration = 8 + Math.random() * 6;
     const delay = Math.random() * 6;
     const color = [
-      'rgba(129,140,248,0.13)', // indigo-400/10
-      'rgba(139,92,246,0.13)',  // purple-500/10
-      'rgba(236,72,153,0.13)',  // pink-500/10
-      'rgba(59,130,246,0.13)',  // blue-500/10
-      'rgba(16,185,129,0.13)',  // green-500/10
+      'rgba(250,204,21,0.12)', // gold
+      'rgba(245,197,24,0.10)',  // gold
+      'rgba(255,255,255,0.08)',  // white
+      'rgba(234,179,8,0.12)',  // amber
+      'rgba(253,224,71,0.10)',  // light gold
     ][Math.floor(Math.random() * 5)];
     return (
       <span
@@ -111,7 +111,7 @@ const StarField: React.FC = () => {
       
       {/* Nebula background */}
       <div
-        className="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-blue-900/30 to-indigo-900/20"
+        className="absolute inset-0 bg-gradient-to-br from-yellow-500/10 via-transparent to-yellow-600/10"
         style={{ animation: 'nebula-drift 20s ease-in-out infinite' }}
       />
       
@@ -199,13 +199,13 @@ const RainbowSunlight: React.FC = () => {
       
       {/* Rainbow gradient background */}
       <div
-        className="absolute inset-0 bg-gradient-to-br from-pink-100 via-purple-50 to-blue-100"
+        className="absolute inset-0 bg-gradient-to-br from-yellow-100 via-white to-amber-100"
         style={{ animation: 'rainbow-shift 15s ease-in-out infinite' }}
       />
       
       {/* Sun */}
       <div
-        className="absolute top-16 right-16 w-24 h-24 rounded-full bg-gradient-to-br from-yellow-300 to-orange-400 opacity-80"
+        className="absolute top-16 right-16 w-24 h-24 rounded-full bg-gradient-to-br from-yellow-300 to-yellow-500 opacity-80"
         style={{ animation: 'float 4s ease-in-out infinite alternate' }}
       />
       
@@ -324,7 +324,7 @@ const Register: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-gray-900 via-purple-900 to-violet-900 dark:from-gray-900 dark:via-gray-900 dark:to-black py-12 px-4 sm:px-6 lg:px-8">
+    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-yellow-50 via-white to-amber-50 dark:from-ink-950 dark:via-ink-900 dark:to-ink-950 py-12 px-4 sm:px-6 lg:px-8">
       {/* Animated Background */}
       <div className="absolute inset-0 w-full h-full z-0">
         {isDark ? <StarField /> : <RainbowSunlight />}
@@ -333,15 +333,15 @@ const Register: React.FC = () => {
       {/* Main Content */}
       <div className="relative z-10 max-w-md w-full">
         {/* Glassmorphism Card */}
-        <div className="backdrop-blur-xl bg-white/10 dark:bg-gray-900/20 border border-white/20 dark:border-gray-700/30 rounded-3xl shadow-2xl p-8 space-y-8">
+        <div className="backdrop-blur-xl bg-white/60 dark:bg-ink-900/70 border border-yellow-700/20 dark:border-yellow-400/20 dark:shadow-gold-glow rounded-3xl shadow-2xl p-8 space-y-8">
           {/* Header */}
           <div className="text-center">
             <div className="flex justify-center mb-6">
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 shadow-lg">
-                <Code className="h-8 w-8 text-white" />
+              <div className="p-4 rounded-2xl bg-gradient-to-br from-yellow-300 to-yellow-600 shadow-gold-sm">
+                <Code className="h-8 w-8 text-black" />
               </div>
             </div>
-            <h2 className="text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-300 bg-clip-text text-transparent">
+            <h2 className="text-3xl font-bold text-gold-gradient">
               Join CodeThrone
             </h2>
             <p className="mt-2 text-gray-600 dark:text-gray-400">
@@ -366,7 +366,7 @@ const Register: React.FC = () => {
                   name="username"
                   type="text"
                   required
-                  className="w-full px-4 py-3 bg-white/50 dark:bg-gray-800/50 border border-gray-200/50 dark:border-gray-600/50 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-200 backdrop-blur-sm"
+                  className="w-full px-4 py-3 bg-white/50 dark:bg-ink-950/70 border border-gray-200/50 dark:border-ink-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500/60 focus:border-transparent transition-all duration-200 backdrop-blur-sm"
                   placeholder="Username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
@@ -380,7 +380,7 @@ const Register: React.FC = () => {
                   name="email"
                   type="email"
                   required
-                  className="w-full px-4 py-3 bg-white/50 dark:bg-gray-800/50 border border-gray-200/50 dark:border-gray-600/50 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-200 backdrop-blur-sm"
+                  className="w-full px-4 py-3 bg-white/50 dark:bg-ink-950/70 border border-gray-200/50 dark:border-ink-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500/60 focus:border-transparent transition-all duration-200 backdrop-blur-sm"
                   placeholder="Email address"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -394,7 +394,7 @@ const Register: React.FC = () => {
                   name="password"
                   type={showPassword ? 'text' : 'password'}
                   required
-                  className="w-full px-4 py-3 pr-12 bg-white/50 dark:bg-gray-800/50 border border-gray-200/50 dark:border-gray-600/50 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-200 backdrop-blur-sm"
+                  className="w-full px-4 py-3 pr-12 bg-white/50 dark:bg-ink-950/70 border border-gray-200/50 dark:border-ink-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500/60 focus:border-transparent transition-all duration-200 backdrop-blur-sm"
                   placeholder="Password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -415,7 +415,7 @@ const Register: React.FC = () => {
                   name="confirmPassword"
                   type={showConfirmPassword ? 'text' : 'password'}
                   required
-                  className="w-full px-4 py-3 pr-12 bg-white/50 dark:bg-gray-800/50 border border-gray-200/50 dark:border-gray-600/50 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all duration-200 backdrop-blur-sm"
+                  className="w-full px-4 py-3 pr-12 bg-white/50 dark:bg-ink-950/70 border border-gray-200/50 dark:border-ink-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500/60 focus:border-transparent transition-all duration-200 backdrop-blur-sm"
                   placeholder="Confirm password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
@@ -435,11 +435,11 @@ const Register: React.FC = () => {
               type="submit"
               disabled={loading}
               onClick={handleSubmit}
-              className="w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+              className="w-full py-3 px-4 bg-gradient-to-r from-yellow-300 via-yellow-400 to-yellow-500 hover:brightness-105 text-black font-bold rounded-xl shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
             >
               {loading ? (
                 <div className="flex items-center justify-center space-x-2">
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
                   <span>Creating account...</span>
                 </div>
               ) : (
@@ -451,7 +451,7 @@ const Register: React.FC = () => {
             <div className="text-center">
               <span className="text-gray-600 dark:text-gray-400">Already have an account? </span>
               <button 
-                className="text-blue-600 dark:text-blue-400 hover:text-blue-500 dark:hover:text-blue-300 font-semibold transition-colors duration-200"
+                className="text-yellow-700 dark:text-yellow-400 hover:text-yellow-600 dark:hover:text-yellow-300 font-semibold transition-colors duration-200"
                 onClick={() => window.location.href = '/login'}
               >
                 Sign in

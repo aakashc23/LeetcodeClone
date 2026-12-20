@@ -211,8 +211,8 @@ const Login: React.FC = () => {
         <div className="relative z-10 w-full max-w-md mx-auto px-6">
           <div className="flex justify-center mb-6">
             <div className="flex items-center space-x-2">
-              <Code className="h-8 w-8 text-orange-500" />
-              <span className="text-2xl font-bold text-gray-900 dark:text-white">CodeThrone</span>
+              <Code className="h-8 w-8 text-yellow-600 dark:text-yellow-400" />
+              <span className="text-2xl font-extrabold tracking-tight text-gold-gradient">CodeThrone</span>
             </div>
           </div>
           
@@ -220,7 +220,7 @@ const Login: React.FC = () => {
             Sign in to CodeThrone
           </h2>
           
-          <div className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm py-8 px-6 shadow-2xl rounded-xl border border-gray-200 dark:border-gray-700">
+          <div className="bg-white/95 dark:bg-ink-900/90 backdrop-blur-sm py-8 px-6 shadow-2xl dark:shadow-gold-glow rounded-xl border border-gray-200 dark:border-yellow-400/20">
             <form className="space-y-6" onSubmit={handleSubmit}>
               {error && (
                 <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 rounded-md p-4">
@@ -244,7 +244,7 @@ const Login: React.FC = () => {
                     type="text"
                     autoComplete="username"
                     required
-                    className="appearance-none block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md placeholder-gray-400 dark:bg-gray-900/80 dark:text-white focus:outline-none focus:ring-orange-500 focus:border-orange-500 sm:text-sm backdrop-blur-sm"
+                    className="appearance-none block w-full px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-md placeholder-gray-400 dark:bg-ink-950/80 dark:text-white focus:outline-none focus:ring-yellow-500 focus:border-yellow-500 sm:text-sm backdrop-blur-sm"
                     placeholder="Enter your username or email"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
@@ -265,7 +265,7 @@ const Login: React.FC = () => {
                       className={`flex items-center justify-center px-3 py-2 border rounded-md text-sm font-medium transition-all duration-200 ${
                         role === 'user'
                           ? 'border-orange-500 bg-orange-50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 shadow-md'
-                          : 'border-gray-300 dark:border-gray-600 bg-white/80 dark:bg-gray-900/80 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800/80 backdrop-blur-sm'
+                          : 'border-gray-300 dark:border-ink-600 bg-white/80 dark:bg-ink-950/80 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800/80 backdrop-blur-sm'
                       }`}
                     >
                       <User className="h-4 w-4 mr-2" />
@@ -278,7 +278,7 @@ const Login: React.FC = () => {
                       className={`flex items-center justify-center px-3 py-2 border rounded-md text-sm font-medium transition-all duration-200 ${
                         role === 'admin'
                           ? 'border-orange-500 bg-orange-50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 shadow-md'
-                          : 'border-gray-300 dark:border-gray-600 bg-white/80 dark:bg-gray-900/80 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800/80 backdrop-blur-sm'
+                          : 'border-gray-300 dark:border-ink-600 bg-white/80 dark:bg-ink-950/80 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800/80 backdrop-blur-sm'
                       }`}
                     >
                       <Shield className="h-4 w-4 mr-2" />
@@ -299,7 +299,7 @@ const Login: React.FC = () => {
                     type={showPassword ? 'text' : 'password'}
                     autoComplete="current-password"
                     required
-                    className="appearance-none block w-full px-3 py-2 pr-10 border border-gray-300 dark:border-gray-600 rounded-md placeholder-gray-400 dark:bg-gray-900/80 dark:text-white focus:outline-none focus:ring-orange-500 focus:border-orange-500 sm:text-sm backdrop-blur-sm"
+                    className="appearance-none block w-full px-3 py-2 pr-10 border border-gray-300 dark:border-ink-600 rounded-md placeholder-gray-400 dark:bg-ink-950/80 dark:text-white focus:outline-none focus:ring-yellow-500 focus:border-yellow-500 sm:text-sm backdrop-blur-sm"
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -325,11 +325,11 @@ const Login: React.FC = () => {
                   type="submit"
                   disabled={loading}
                   sound="interaction.confirm"
-                  className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 transform hover:scale-105 active:scale-95"
+                  className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm text-black font-bold bg-gradient-to-r from-yellow-300 via-yellow-400 to-yellow-500 hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 transform hover:scale-105 active:scale-95"
                 >
                   {loading ? (
                     <div className="flex items-center">
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-black mr-2"></div>
                       Signing in...
                     </div>
                   ) : (
@@ -344,7 +344,7 @@ const Login: React.FC = () => {
                   type="button"
                   onClick={() => window.location.href = `${API_URL}/auth/google`}
                   sound="interaction.confirm"
-                  className="w-full flex justify-center py-3 px-4 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-200 bg-white/90 dark:bg-gray-900/90 hover:bg-gray-50 dark:hover:bg-gray-800/90 transition-all duration-200 backdrop-blur-sm transform hover:scale-105 active:scale-95"
+                  className="w-full flex justify-center py-3 px-4 border border-gray-300 dark:border-ink-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-200 bg-white/90 dark:bg-gray-900/90 hover:bg-gray-50 dark:hover:bg-gray-800/90 transition-all duration-200 backdrop-blur-sm transform hover:scale-105 active:scale-95"
                 >
                   <svg className="h-5 w-5 mr-2" viewBox="0 0 48 48">
                     <g>
@@ -373,7 +373,7 @@ const Login: React.FC = () => {
               <div className="mt-6 text-center">
                 <Link
                   to="/register"
-                  className="font-medium text-orange-600 hover:text-orange-500 transition-colors duration-200 hover:underline"
+                  className="font-medium text-yellow-700 dark:text-yellow-400 hover:text-yellow-600 dark:hover:text-yellow-300 transition-colors duration-200 hover:underline"
                 >
                   Create your account
                 </Link>

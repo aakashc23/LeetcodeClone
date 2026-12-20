@@ -146,7 +146,7 @@ const Discussion: React.FC = () => {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-gold-500"></div>
       </div>
     );
   }
@@ -154,8 +154,8 @@ const Discussion: React.FC = () => {
   return (
     <div className={`min-h-screen transition-colors duration-300 relative ${
       isDark
-        ? "bg-gradient-to-br from-[#181824] via-[#23243a] to-[#181824]"
-        : "bg-gradient-to-br from-[#f0f4ff] via-[#eaf0fa] to-[#f7faff]"
+        ? "bg-gradient-to-br from-[#0A0A0A] via-[#141414] to-[#0A0A0A]"
+        : "bg-gradient-to-br from-[#f0f4ff] via-[#FEFCE8] to-[#f7faff]"
     }`}>
       {/* Galaxy Stars Animation for Dark Mode */}
       {isDark && (
@@ -217,22 +217,22 @@ const Discussion: React.FC = () => {
           
           <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
             {/* Nebula backgrounds */}
-            <div className="absolute top-1/4 left-1/6 w-96 h-96 bg-gradient-to-br from-purple-900/20 to-blue-900/20 nebula-pulse rounded-full blur-3xl"></div>
-            <div className="absolute bottom-1/4 right-1/6 w-80 h-80 bg-gradient-to-br from-indigo-900/20 to-violet-900/20 nebula-pulse rounded-full blur-3xl" style={{ animationDelay: '7s' }}></div>
-            <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-gradient-to-br from-cyan-900/15 to-teal-900/15 nebula-pulse rounded-full blur-2xl" style={{ animationDelay: '3s' }}></div>
+            <div className="absolute top-1/4 left-1/6 w-96 h-96 bg-gradient-to-br from-gold-400/20 to-gold-500/20 nebula-pulse rounded-full blur-3xl"></div>
+            <div className="absolute bottom-1/4 right-1/6 w-80 h-80 bg-gradient-to-br from-gold-400/20 to-gold-500/20 nebula-pulse rounded-full blur-3xl" style={{ animationDelay: '7s' }}></div>
+            <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-gradient-to-br from-gold-900/15 to-gold-900/15 nebula-pulse rounded-full blur-2xl" style={{ animationDelay: '3s' }}></div>
             
             {/* Galaxy stars */}
             {Array.from({ length: 50 }).map((_, i) => (
               <div
                 key={`galaxy-star-${i}`}
                 className={`stellar-twinkle absolute ${
-                  i % 8 === 0 ? 'w-1 h-1 bg-blue-300' :
-                  i % 8 === 1 ? 'w-0.5 h-0.5 bg-purple-300' :
-                  i % 8 === 2 ? 'w-1.5 h-1.5 bg-cyan-300' :
+                  i % 8 === 0 ? 'w-1 h-1 bg-gold-300' :
+                  i % 8 === 1 ? 'w-0.5 h-0.5 bg-gold-300' :
+                  i % 8 === 2 ? 'w-1.5 h-1.5 bg-gold-300' :
                   i % 8 === 3 ? 'w-0.5 h-0.5 bg-white' :
-                  i % 8 === 4 ? 'w-1 h-1 bg-indigo-300' :
-                  i % 8 === 5 ? 'w-0.5 h-0.5 bg-violet-300' :
-                  i % 8 === 6 ? 'w-1 h-1 bg-teal-300' : 'w-0.5 h-0.5 bg-pink-300'
+                  i % 8 === 4 ? 'w-1 h-1 bg-gold-300' :
+                  i % 8 === 5 ? 'w-0.5 h-0.5 bg-gold-300' :
+                  i % 8 === 6 ? 'w-1 h-1 bg-gold-300' : 'w-0.5 h-0.5 bg-gold-300'
                 } rounded-full`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -248,10 +248,10 @@ const Discussion: React.FC = () => {
               <div
                 key={`cosmic-star-${i}`}
                 className={`cosmic-float absolute w-2 h-2 ${
-                  i % 4 === 0 ? 'bg-gradient-to-r from-blue-400 to-cyan-400' :
-                  i % 4 === 1 ? 'bg-gradient-to-r from-purple-400 to-pink-400' :
-                  i % 4 === 2 ? 'bg-gradient-to-r from-indigo-400 to-blue-400' :
-                  'bg-gradient-to-r from-violet-400 to-purple-400'
+                  i % 4 === 0 ? 'bg-gradient-to-r from-gold-400 to-gold-400' :
+                  i % 4 === 1 ? 'bg-gradient-to-r from-gold-400 to-gold-400' :
+                  i % 4 === 2 ? 'bg-gradient-to-r from-gold-400 to-gold-500' :
+                  'bg-gradient-to-r from-gold-400 to-gold-500'
                 } rounded-full blur-sm`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -266,11 +266,11 @@ const Discussion: React.FC = () => {
               <div
                 key={`galaxy-particle-${i}`}
                 className={`galaxy-drift absolute ${
-                  i % 5 === 0 ? 'w-3 h-3 bg-blue-500/30' :
-                  i % 5 === 1 ? 'w-2 h-2 bg-purple-500/30' :
-                  i % 5 === 2 ? 'w-2.5 h-2.5 bg-cyan-500/30' :
-                  i % 5 === 3 ? 'w-2 h-2 bg-indigo-500/30' :
-                  'w-3 h-3 bg-violet-500/30'
+                  i % 5 === 0 ? 'w-3 h-3 bg-gold-500/30' :
+                  i % 5 === 1 ? 'w-2 h-2 bg-gold-500/30' :
+                  i % 5 === 2 ? 'w-2.5 h-2.5 bg-gold-500/30' :
+                  i % 5 === 3 ? 'w-2 h-2 bg-gold-500/30' :
+                  'w-3 h-3 bg-gold-500/30'
                 } rounded-full blur-sm`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -355,12 +355,12 @@ const Discussion: React.FC = () => {
               <div
                 key={`constellation-${i}`}
                 className={`light-sparkle-dance absolute ${
-                  i % 7 === 0 ? 'w-1.5 h-1.5 bg-blue-400/60' :
-                  i % 7 === 1 ? 'w-1 h-1 bg-purple-400/60' :
-                  i % 7 === 2 ? 'w-1.5 h-1.5 bg-pink-400/60' :
-                  i % 7 === 3 ? 'w-1 h-1 bg-indigo-400/60' :
-                  i % 7 === 4 ? 'w-1.5 h-1.5 bg-cyan-400/60' :
-                  i % 7 === 5 ? 'w-1 h-1 bg-violet-400/60' : 'w-1.5 h-1.5 bg-teal-400/60'
+                  i % 7 === 0 ? 'w-1.5 h-1.5 bg-gold-400/60' :
+                  i % 7 === 1 ? 'w-1 h-1 bg-gold-400/60' :
+                  i % 7 === 2 ? 'w-1.5 h-1.5 bg-gold-400/60' :
+                  i % 7 === 3 ? 'w-1 h-1 bg-gold-400/60' :
+                  i % 7 === 4 ? 'w-1.5 h-1.5 bg-gold-400/60' :
+                  i % 7 === 5 ? 'w-1 h-1 bg-gold-400/60' : 'w-1.5 h-1.5 bg-gold-400/60'
                 } rounded-full`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -376,10 +376,10 @@ const Discussion: React.FC = () => {
               <div
                 key={`stardust-${i}`}
                 className={`light-stardust absolute w-1 h-1 ${
-                  i % 5 === 0 ? 'bg-blue-300/50' :
-                  i % 5 === 1 ? 'bg-purple-300/50' :
-                  i % 5 === 2 ? 'bg-pink-300/50' :
-                  i % 5 === 3 ? 'bg-cyan-300/50' : 'bg-indigo-300/50'
+                  i % 5 === 0 ? 'bg-gold-300/50' :
+                  i % 5 === 1 ? 'bg-gold-300/50' :
+                  i % 5 === 2 ? 'bg-gold-300/50' :
+                  i % 5 === 3 ? 'bg-gold-300/50' : 'bg-gold-300/50'
                 } rounded-full`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -394,10 +394,10 @@ const Discussion: React.FC = () => {
               <div
                 key={`light-float-${i}`}
                 className={`light-constellation absolute ${
-                  i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-blue-200/40 to-purple-200/40' :
-                  i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-pink-200/40 to-cyan-200/40' :
-                  i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-indigo-200/40 to-violet-200/40' :
-                  'w-2.5 h-2.5 bg-gradient-to-br from-teal-200/40 to-blue-200/40'
+                  i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-gold-400/40 to-gold-500/40' :
+                  i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-gold-200/40 to-gold-200/40' :
+                  i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-gold-400/40 to-gold-500/40' :
+                  'w-2.5 h-2.5 bg-gradient-to-br from-gold-200/40 to-gold-500/40'
                 } rounded-full blur-sm`}
                 style={{
                   left: `${Math.random() * 100}%`,
@@ -416,9 +416,9 @@ const Discussion: React.FC = () => {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className={`text-3xl font-bold mb-1 ${
-              isDark ? "text-[#e0e7ff] drop-shadow-lg" : "text-[#1e293b]"
+              isDark ? "text-[#FAFAF9] drop-shadow-lg" : "text-[#171717]"
             }`}>Discussion Forum</h1>
-            <p className={`${isDark ? "text-[#a5b4fc]" : "text-[#64748b]"}`}>Ask questions, share knowledge, and connect with the community</p>
+            <p className={`${isDark ? "text-[#A8A29E]" : "text-[#64748b]"}`}>Ask questions, share knowledge, and connect with the community</p>
           </div>
           {user && (
             <button
@@ -426,8 +426,8 @@ const Discussion: React.FC = () => {
               sound="overlay.open"
               className={`flex items-center px-4 py-2 rounded-md font-semibold shadow-md transition-all duration-200 ${
                 isDark
-                  ? "bg-gradient-to-r from-[#6366f1] to-[#818cf8] text-white hover:from-[#818cf8] hover:to-[#6366f1]"
-                  : "bg-gradient-to-r from-[#38bdf8] to-[#6366f1] text-white hover:from-[#6366f1] hover:to-[#38bdf8]"
+                  ? "bg-gradient-to-r from-[#EAB308] to-[#CA8A04] text-black hover:from-[#CA8A04] hover:to-[#EAB308]"
+                  : "bg-gradient-to-r from-[#FACC15] to-[#EAB308] text-black hover:from-[#EAB308] hover:to-[#FACC15]"
               }`}
             >
               <Plus className="h-4 w-4 mr-2" />
@@ -439,11 +439,11 @@ const Discussion: React.FC = () => {
         {showCreateForm && (
           <div className={`rounded-lg shadow-lg p-6 mb-6 ${
             isDark
-              ? "bg-gradient-to-br from-[#23243a] to-[#181824] border border-[#6366f1]/30"
-              : "bg-gradient-to-br from-[#eaf0fa] to-[#f7faff] border border-[#38bdf8]/20"
+              ? "bg-gradient-to-br from-[#141414] to-[#0A0A0A] border border-[#EAB308]/30"
+              : "bg-gradient-to-br from-[#FEFCE8] to-[#f7faff] border border-[#FACC15]/20"
           }`}>
             <h3 className={`text-lg font-semibold mb-4 ${
-              isDark ? "text-[#e0e7ff]" : "text-[#1e293b]"
+              isDark ? "text-[#FAFAF9]" : "text-[#171717]"
             }`}>Create New Discussion</h3>
             <form onSubmit={handleCreateDiscussion}>
               <input
@@ -452,8 +452,8 @@ const Discussion: React.FC = () => {
                 placeholder="Title"
                 className={`w-full mb-3 px-3 py-2 rounded-md border ${
                   isDark
-                    ? "bg-[#23243a] text-[#e0e7ff] border-[#6366f1]/30 placeholder-[#a5b4fc]"
-                    : "bg-white text-[#1e293b] border-[#38bdf8]/20 placeholder-[#64748b]"
+                    ? "bg-[#141414] text-[#FAFAF9] border-[#EAB308]/30 placeholder-[#A8A29E]"
+                    : "bg-white text-[#171717] border-[#FACC15]/20 placeholder-[#64748b]"
                 }`}
                 value={newDiscussion.title}
                 onChange={(e) => setNewDiscussion({ ...newDiscussion, title: e.target.value })}
@@ -464,8 +464,8 @@ const Discussion: React.FC = () => {
                 placeholder="Content"
                 className={`w-full mb-3 px-3 py-2 rounded-md border ${
                   isDark
-                    ? "bg-[#23243a] text-[#e0e7ff] border-[#6366f1]/30 placeholder-[#a5b4fc]"
-                    : "bg-white text-[#1e293b] border-[#38bdf8]/20 placeholder-[#64748b]"
+                    ? "bg-[#141414] text-[#FAFAF9] border-[#EAB308]/30 placeholder-[#A8A29E]"
+                    : "bg-white text-[#171717] border-[#FACC15]/20 placeholder-[#64748b]"
                 }`}
                 value={newDiscussion.content}
                 onChange={(e) => setNewDiscussion({ ...newDiscussion, content: e.target.value })}
@@ -475,8 +475,8 @@ const Discussion: React.FC = () => {
                 placeholder="Tags (comma separated)"
                 className={`w-full mb-3 px-3 py-2 rounded-md border ${
                   isDark
-                    ? "bg-[#23243a] text-[#e0e7ff] border-[#6366f1]/30 placeholder-[#a5b4fc]"
-                    : "bg-white text-[#1e293b] border-[#38bdf8]/20 placeholder-[#64748b]"
+                    ? "bg-[#141414] text-[#FAFAF9] border-[#EAB308]/30 placeholder-[#A8A29E]"
+                    : "bg-white text-[#171717] border-[#FACC15]/20 placeholder-[#64748b]"
                 }`}
                 value={newDiscussion.tags}
                 onChange={(e) => setNewDiscussion({ ...newDiscussion, tags: e.target.value })}
@@ -487,8 +487,8 @@ const Discussion: React.FC = () => {
                   sound="interaction.confirm"
                   className={`px-4 py-2 rounded-md font-semibold shadow transition-all duration-200 ${
                     isDark
-                      ? "bg-gradient-to-r from-[#6366f1] to-[#818cf8] text-white hover:from-[#818cf8] hover:to-[#6366f1]"
-                      : "bg-gradient-to-r from-[#38bdf8] to-[#6366f1] text-white hover:from-[#6366f1] hover:to-[#38bdf8]"
+                      ? "bg-gradient-to-r from-[#EAB308] to-[#CA8A04] text-black hover:from-[#CA8A04] hover:to-[#EAB308]"
+                      : "bg-gradient-to-r from-[#FACC15] to-[#EAB308] text-black hover:from-[#EAB308] hover:to-[#FACC15]"
                   }`}
                 >
                   Submit
@@ -499,8 +499,8 @@ const Discussion: React.FC = () => {
                   sound="overlay.close"
                   className={`px-4 py-2 rounded-md border font-semibold ${
                     isDark
-                      ? "border-[#6366f1]/30 text-[#a5b4fc] bg-[#23243a] hover:bg-[#181824]"
-                      : "border-[#38bdf8]/20 text-[#64748b] bg-white hover:bg-[#eaf0fa]"
+                      ? "border-[#EAB308]/30 text-[#A8A29E] bg-[#141414] hover:bg-[#0A0A0A]"
+                      : "border-[#FACC15]/20 text-[#64748b] bg-white hover:bg-[#FEFCE8]"
                   }`}
                 >
                   Cancel
@@ -513,20 +513,20 @@ const Discussion: React.FC = () => {
         {/* Filters */}
         <div className={`rounded-lg shadow-md p-6 mb-6 grid grid-cols-1 md:grid-cols-5 gap-4 ${
           isDark
-            ? "bg-gradient-to-br from-[#23243a] to-[#181824] border border-[#6366f1]/20"
-            : "bg-gradient-to-br from-[#eaf0fa] to-[#f7faff] border border-[#38bdf8]/10"
+            ? "bg-gradient-to-br from-[#141414] to-[#0A0A0A] border border-[#EAB308]/20"
+            : "bg-gradient-to-br from-[#FEFCE8] to-[#f7faff] border border-[#FACC15]/10"
         }`}>
           <div className="relative">
             <Search className={`absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 ${
-              isDark ? "text-[#a5b4fc]" : "text-[#38bdf8]"
+              isDark ? "text-[#A8A29E]" : "text-[#FACC15]"
             }`} />
             <input
               type="text"
               placeholder="Search discussions..."
               className={`w-full pl-10 pr-4 py-2 rounded-md border ${
                 isDark
-                  ? "bg-[#23243a] text-[#e0e7ff] border-[#6366f1]/20 placeholder-[#a5b4fc]"
-                  : "bg-white text-[#1e293b] border-[#38bdf8]/10 placeholder-[#64748b]"
+                  ? "bg-[#141414] text-[#FAFAF9] border-[#EAB308]/20 placeholder-[#A8A29E]"
+                  : "bg-white text-[#171717] border-[#FACC15]/10 placeholder-[#64748b]"
               }`}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -537,8 +537,8 @@ const Discussion: React.FC = () => {
             onChange={(e) => setSelectedTag(e.target.value)}
             className={`px-4 py-2 rounded-md border ${
               isDark
-                ? "bg-[#23243a] text-[#e0e7ff] border-[#6366f1]/20"
-                : "bg-white text-[#1e293b] border-[#38bdf8]/10"
+                ? "bg-[#141414] text-[#FAFAF9] border-[#EAB308]/20"
+                : "bg-white text-[#171717] border-[#FACC15]/10"
             }`}
           >
             <option value="">All Tags</option>
@@ -553,8 +553,8 @@ const Discussion: React.FC = () => {
             onChange={(e) => setSortBy(e.target.value as 'recent' | 'popular')}
             className={`px-4 py-2 rounded-md border ${
               isDark
-                ? "bg-[#23243a] text-[#e0e7ff] border-[#6366f1]/20"
-                : "bg-white text-[#1e293b] border-[#38bdf8]/10"
+                ? "bg-[#141414] text-[#FAFAF9] border-[#EAB308]/20"
+                : "bg-white text-[#171717] border-[#FACC15]/10"
             }`}
           >
             <option value="recent">Most Recent</option>
@@ -565,8 +565,8 @@ const Discussion: React.FC = () => {
             onChange={(e) => setSelectedUser(e.target.value)}
             className={`px-4 py-2 rounded-md border ${
               isDark
-                ? "bg-[#23243a] text-[#e0e7ff] border-[#6366f1]/20"
-                : "bg-white text-[#1e293b] border-[#38bdf8]/10"
+                ? "bg-[#141414] text-[#FAFAF9] border-[#EAB308]/20"
+                : "bg-white text-[#171717] border-[#FACC15]/10"
             }`}
           >
             <option value="">All Users</option>
@@ -598,31 +598,31 @@ const Discussion: React.FC = () => {
           {filteredDiscussions.map((discussion) => (
             <div key={discussion._id} className={`p-6 rounded-lg shadow-lg transition-all duration-200 ${
               isDark
-                ? "bg-gradient-to-br from-[#23243a] to-[#181824] border border-[#6366f1]/20"
-                : "bg-gradient-to-br from-[#eaf0fa] to-[#f7faff] border border-[#38bdf8]/10"
+                ? "bg-gradient-to-br from-[#141414] to-[#0A0A0A] border border-[#EAB308]/20"
+                : "bg-gradient-to-br from-[#FEFCE8] to-[#f7faff] border border-[#FACC15]/10"
             }`}>
               {/* Loader overlay for discussion vote */}
               {discussionVoteLoading === discussion._id && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/20 dark:bg-black/40 z-10">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gold-500"></div>
                 </div>
               )}
               <div className="flex justify-between items-start relative">
                 <div className="flex-1">
                   <div className="flex items-center mb-2">
-                    {discussion.isPinned && <Pin className="h-4 w-4 text-[#6366f1] mr-1" />}
+                    {discussion.isPinned && <Pin className="h-4 w-4 text-[#EAB308] mr-1" />}
                     {discussion.isLocked && <Lock className="h-4 w-4 text-[#ef4444] mr-1" />}
                     <Link
                       to={`/top/${discussion._id}`}
                       className={`text-lg font-semibold hover:underline ${
-                        isDark ? "text-[#e0e7ff] hover:text-[#38bdf8]" : "text-[#1e293b] hover:text-[#6366f1]"
+                        isDark ? "text-[#FAFAF9] hover:text-[#FACC15]" : "text-[#171717] hover:text-[#EAB308]"
                       }`}
                     >
                       {discussion.title}
                     </Link>
                   </div>
                   <p className={`mb-3 line-clamp-3 ${
-                    isDark ? "text-[#a5b4fc]" : "text-[#64748b]"
+                    isDark ? "text-[#A8A29E]" : "text-[#64748b]"
                   }`}>{discussion.content}</p>
                   <div className="flex flex-wrap gap-2 mb-3">
                     {discussion.tags.map((tag) => (
@@ -630,8 +630,8 @@ const Discussion: React.FC = () => {
                         key={tag}
                         className={`text-xs px-2 py-1 rounded-full font-semibold shadow ${
                           isDark
-                            ? "bg-gradient-to-r from-[#6366f1]/30 to-[#38bdf8]/30 text-[#e0e7ff]"
-                            : "bg-gradient-to-r from-[#38bdf8]/20 to-[#6366f1]/20 text-[#1e293b]"
+                            ? "bg-gradient-to-r from-[#EAB308]/30 to-[#FACC15]/30 text-[#FAFAF9]"
+                            : "bg-gradient-to-r from-[#FACC15]/20 to-[#EAB308]/20 text-[#171717]"
                         }`}
                       >
                         {tag}
@@ -639,7 +639,7 @@ const Discussion: React.FC = () => {
                     ))}
                   </div>
                   <div className={`flex justify-between text-sm ${
-                    isDark ? "text-[#a5b4fc]" : "text-[#64748b]"
+                    isDark ? "text-[#A8A29E]" : "text-[#64748b]"
                   }`}>
                     <div className="flex space-x-3">
                       <span>By {discussion.author.username}</span>
@@ -647,7 +647,7 @@ const Discussion: React.FC = () => {
                     </div>
                     <div className="flex items-center space-x-1">
                       <MessageSquare className={`h-4 w-4 ${
-                        isDark ? "text-[#38bdf8]" : "text-[#6366f1]"
+                        isDark ? "text-[#FACC15]" : "text-[#A16207]"
                       }`} />
                       <span>{discussion.comments.length}</span>
                     </div>
@@ -660,13 +660,13 @@ const Discussion: React.FC = () => {
                     className={`p-1 rounded-full transition-all duration-200 shadow ${
                       !user 
                         ? isDark
-                          ? 'bg-[#23243a] border border-[#6366f1]/10 cursor-not-allowed'
-                          : 'bg-gray-50 border border-[#38bdf8]/10 cursor-not-allowed'
+                          ? 'bg-[#141414] border border-[#EAB308]/10 cursor-not-allowed'
+                          : 'bg-gray-50 border border-[#FACC15]/10 cursor-not-allowed'
                         : user && hasUserVoted(discussion.upvotes, user.id)
-                        ? 'bg-gradient-to-r from-[#22c55e] to-[#38bdf8] hover:from-[#38bdf8] hover:to-[#22c55e] shadow-lg transform hover:scale-110'
+                        ? 'bg-gradient-to-r from-[#22c55e] to-[#FACC15] hover:from-[#FACC15] hover:to-[#22c55e] shadow-lg transform hover:scale-110'
                         : isDark
-                          ? 'bg-[#23243a] border border-[#22c55e]/30 hover:bg-[#181824]'
-                          : 'bg-gray-50 border border-[#22c55e]/20 hover:bg-[#eaf0fa]'
+                          ? 'bg-[#141414] border border-[#22c55e]/30 hover:bg-[#0A0A0A]'
+                          : 'bg-gray-50 border border-[#22c55e]/20 hover:bg-[#FEFCE8]'
                     }`}
                   >
                     <ThumbsUp
@@ -679,8 +679,8 @@ const Discussion: React.FC = () => {
                   </button>
                   <span className={`text-sm font-medium px-2 py-1 rounded-md min-w-[32px] text-center shadow ${
                     isDark
-                      ? "bg-[#23243a] text-[#e0e7ff] border border-[#6366f1]/20"
-                      : "bg-[#eaf0fa] text-[#1e293b] border border-[#38bdf8]/10"
+                      ? "bg-[#141414] text-[#FAFAF9] border border-[#EAB308]/20"
+                      : "bg-[#FEFCE8] text-[#171717] border border-[#FACC15]/10"
                   }`}>
                     {discussion.upvotes.length - discussion.downvotes.length}
                   </span>
@@ -690,13 +690,13 @@ const Discussion: React.FC = () => {
                     className={`p-1 rounded-full transition-all duration-200 shadow ${
                       !user 
                         ? isDark
-                          ? 'bg-[#23243a] border border-[#6366f1]/10 cursor-not-allowed'
-                          : 'bg-gray-50 border border-[#38bdf8]/10 cursor-not-allowed'
+                          ? 'bg-[#141414] border border-[#EAB308]/10 cursor-not-allowed'
+                          : 'bg-gray-50 border border-[#FACC15]/10 cursor-not-allowed'
                         : user && hasUserVoted(discussion.downvotes, user.id)
                         ? 'bg-gradient-to-r from-[#ef4444] to-[#f87171] hover:from-[#f87171] hover:to-[#ef4444] shadow-lg transform hover:scale-110'
                         : isDark
-                          ? 'bg-[#23243a] border border-[#ef4444]/30 hover:bg-[#181824]'
-                          : 'bg-gray-50 border border-[#ef4444]/20 hover:bg-[#eaf0fa]'
+                          ? 'bg-[#141414] border border-[#ef4444]/30 hover:bg-[#0A0A0A]'
+                          : 'bg-gray-50 border border-[#ef4444]/20 hover:bg-[#FEFCE8]'
                     }`}
                   >
                     <ThumbsDown
@@ -715,10 +715,10 @@ const Discussion: React.FC = () => {
 
         {filteredDiscussions.length === 0 && (
           <div className={`text-center py-12 ${
-            isDark ? "text-[#a5b4fc]" : "text-[#64748b]"
+            isDark ? "text-[#A8A29E]" : "text-[#64748b]"
           }`}>
             <MessageSquare className={`mx-auto h-10 w-10 mb-2 ${
-              isDark ? "text-[#38bdf8]" : "text-[#6366f1]"
+              isDark ? "text-[#FACC15]" : "text-[#A16207]"
             }`} />
             <p>No discussions found.</p>
           </div>
