@@ -95,7 +95,7 @@ const Problems: React.FC = () => {
       if (selectedTag) params.append('tags', selectedTag);
 
       const response = await axios.get(`${API_URL}/problems?${params}`);
-      setProblems(response.data.problems);
+      setProblems(Array.isArray(response.data?.problems) ? response.data.problems : []);
       setTotalPages(response.data.totalPages);
     } catch (error) {
       // console.error('Error fetching problems:', error);
@@ -118,7 +118,7 @@ const Problems: React.FC = () => {
       if (selectedTag) params.append('tags', selectedTag);
 
       const response = await axios.get(`${API_URL}/problems/search?${params}`);
-      setProblems(response.data.problems);
+      setProblems(Array.isArray(response.data?.problems) ? response.data.problems : []);
       setTotalPages(response.data.totalPages);
     } catch (error: any) {
       // console.error('Error searching problems:', error);
@@ -190,11 +190,11 @@ const Problems: React.FC = () => {
   // Since we're now doing server-side search, we use problems directly
   const filteredProblems = problems;
 
-  const allTags = [...new Set(problems.flatMap(p => p?.tags || []))];
+  const allTags = [...new Set((Array.isArray(problems) ? problems : []).flatMap(p => p?.tags || []))];
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center dark:bg-gray-900 relative overflow-hidden">
+      <div className="min-h-screen flex items-center justify-center dark:bg-ink-950 relative overflow-hidden">
         {/* Animated Background for Loading */}
         <div className="absolute inset-0 overflow-hidden">
           {/* Light mode blinking shapes */}
@@ -211,9 +211,9 @@ const Problems: React.FC = () => {
                 }}
               >
                 <div className={`w-2 h-2 rounded-full ${
-                  i % 4 === 0 ? 'bg-blue-200' :
+                  i % 4 === 0 ? 'bg-yellow-200' :
                   i % 4 === 1 ? 'bg-green-200' :
-                  i % 4 === 2 ? 'bg-purple-200' : 'bg-pink-200'
+                  i % 4 === 2 ? 'bg-amber-200' : 'bg-yellow-100'
                 } opacity-60`}></div>
               </div>
             ))}
@@ -238,13 +238,13 @@ const Problems: React.FC = () => {
           </div>
         </div>
         
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 dark:border-blue-400 relative z-10"></div>
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-yellow-600 dark:border-yellow-400 relative z-10"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 relative overflow-hidden">
+    <div className="min-h-screen bg-transparent relative overflow-hidden">
       {/* Animated Background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         {/* Light mode blinking shapes */}
@@ -271,13 +271,13 @@ const Problems: React.FC = () => {
               }}
             >
               {i % 5 === 0 ? (
-                <div className="w-3 h-3 bg-gradient-to-br from-blue-200 to-blue-300 rounded-full opacity-40"></div>
+                <div className="w-3 h-3 bg-gradient-to-br from-yellow-200 to-yellow-300 rounded-full opacity-40"></div>
               ) : i % 5 === 1 ? (
                 <div className="w-2 h-2 bg-gradient-to-br from-green-200 to-green-300 rotate-45 opacity-40"></div>
               ) : i % 5 === 2 ? (
-                <div className="w-4 h-1 bg-gradient-to-r from-purple-200 to-purple-300 rounded-full opacity-40"></div>
+                <div className="w-4 h-1 bg-gradient-to-r from-amber-200 to-amber-300 rounded-full opacity-40"></div>
               ) : i % 5 === 3 ? (
-                <div className="w-2 h-4 bg-gradient-to-b from-pink-200 to-pink-300 rounded-full opacity-40"></div>
+                <div className="w-2 h-4 bg-gradient-to-b from-yellow-100 to-yellow-200 rounded-full opacity-40"></div>
               ) : (
                 <div className="w-2 h-2 bg-gradient-to-br from-yellow-200 to-yellow-300 rounded-sm opacity-40"></div>
               )}
@@ -328,7 +328,7 @@ const Problems: React.FC = () => {
                 animationDuration: `${2 + Math.random() * 3}s`
               }}
             >
-              <div className="w-2 h-2 bg-gradient-to-r from-white to-blue-200 rounded-full"></div>
+              <div className="w-2 h-2 bg-gradient-to-r from-white to-yellow-200 rounded-full"></div>
               <div className="absolute top-0 left-0 w-8 h-0.5 bg-gradient-to-r from-white to-transparent opacity-60 -rotate-45"></div>
             </div>
           ))}
@@ -337,13 +337,13 @@ const Problems: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-6 md:py-8 relative z-10">
         {/* <div className="mb-6 md:mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">Problems</h1>
+          <h1 className="text-3xl font-extrabold text-gray-900 dark:text-gray-100 mb-2 border-l-4 border-yellow-400 pl-3">Problems</h1>
           <p className="text-gray-600 dark:text-gray-300">Practice coding problems and improve your skills</p>
         </div> */}
 
         {/* Problem of the Day */}
         {potd && (
-          <div className="relative w-full max-w-2xl mx-auto md:max-w-none md:mx-0 md:w-full rounded-3xl shadow-2xl border-4 border-yellow-400 dark:border-yellow-700 bg-gradient-to-br from-yellow-50 via-amber-100 to-orange-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900 p-0 mb-8 overflow-hidden">
+          <div className="relative w-full max-w-2xl mx-auto md:max-w-none md:mx-0 md:w-full rounded-3xl shadow-2xl border-4 border-yellow-400 dark:border-yellow-500/60 bg-gradient-to-br from-yellow-50 via-amber-100 to-orange-50 dark:from-ink-900 dark:via-ink-950 dark:to-ink-900 p-0 mb-8 overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-yellow-400 via-amber-400 to-orange-400 dark:from-yellow-700 dark:via-yellow-800 dark:to-orange-800"></div>
             <div className="flex flex-col md:flex-row items-center justify-between gap-6 p-6 md:p-8">
               <div className="flex flex-col items-center md:items-start flex-1">
@@ -357,7 +357,7 @@ const Problems: React.FC = () => {
                   </div>
                 </div>
                 <span className="px-4 py-2 bg-yellow-200 dark:bg-yellow-700 text-yellow-800 dark:text-yellow-200 text-base font-bold rounded-full shadow-md mb-4">+10 Coins</span>
-                <div className="w-full bg-white/80 dark:bg-gray-800/60 rounded-2xl p-4 mb-4 border border-yellow-200/40 dark:border-yellow-700/30 shadow-sm">
+                <div className="w-full bg-white/80 dark:bg-ink-900/60 rounded-2xl p-4 mb-4 border border-yellow-200/40 dark:border-yellow-700/30 shadow-sm">
                   <h3 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-2 text-center md:text-left">
                     {potd?.problem?.title || "Untitled"}
                   </h3>
@@ -372,7 +372,7 @@ const Problems: React.FC = () => {
                       {potd?.problem?.difficulty || "Unknown"}
                     </span>
                     {(potd?.problem?.tags || []).slice(0, 3).map((tag: string) => (
-                      <span key={tag} className="px-3 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-base rounded-full border border-blue-200/50 dark:border-blue-600/30">
+                      <span key={tag} className="px-3 py-1 bg-yellow-50 dark:bg-yellow-400/10 text-yellow-800 dark:text-yellow-300 text-base rounded-full border border-yellow-300/60 dark:border-yellow-400/25">
                         {tag || ""}
                       </span>
                     ))}
@@ -394,7 +394,7 @@ const Problems: React.FC = () => {
                   <button
                     onClick={() => window.location.href = `/problems/${potd?.problem?._id || ""}`}
                     sound="interaction.confirm"
-                    className="flex items-center px-8 py-4 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-600 hover:to-amber-600 dark:from-yellow-600 dark:to-amber-600 dark:hover:from-yellow-700 dark:hover:to-amber-700 text-white rounded-2xl font-extrabold text-lg transition-all duration-200 shadow-xl hover:shadow-2xl transform hover:scale-105"
+                    className="flex items-center px-8 py-4 bg-gradient-to-r from-yellow-300 to-yellow-500 hover:brightness-105 dark:from-yellow-300 dark:to-yellow-500 text-black rounded-2xl font-extrabold text-lg transition-all duration-200 shadow-xl hover:shadow-2xl transform hover:scale-105"
                   >
                     <Trophy className="h-6 w-6 mr-2" />
                     Solve Now
@@ -411,7 +411,7 @@ const Problems: React.FC = () => {
         )}
 
         {/* Filters */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4 md:p-6 mb-4 md:mb-6 backdrop-blur-sm bg-opacity-95 dark:bg-opacity-95">
+        <div className="bg-white dark:bg-ink-900 rounded-lg shadow-sm card-gold p-4 md:p-6 mb-4 md:mb-6 backdrop-blur-sm bg-opacity-95 dark:bg-opacity-95">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-4 md:gap-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 dark:text-gray-300" />
@@ -419,19 +419,19 @@ const Problems: React.FC = () => {
                 ref={searchInputRef}
                 type="text"
                 placeholder="Search problems by title, description, or number..."
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-700 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-900 dark:text-gray-100"
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-yellow-500 focus:border-transparent dark:bg-ink-950 dark:text-gray-100"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
               {searching && (
                 <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-blue-500 border-t-transparent"></div>
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-yellow-500 border-t-transparent"></div>
                 </div>
               )}
             </div>
             <div>
               <select
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-900 dark:text-gray-100 flex items-center justify-start text-left"
+                className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-yellow-500 focus:border-transparent dark:bg-ink-950 dark:text-gray-100 flex items-center justify-start text-left"
                 value={selectedDifficulty}
                 onChange={(e) => {
                   setSelectedDifficulty(e.target.value);
@@ -448,7 +448,7 @@ const Problems: React.FC = () => {
             </div>
             <div>
               <select
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-900 dark:text-gray-100 flex items-center justify-start text-left"
+                className="w-full px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-2 focus:ring-yellow-500 focus:border-transparent dark:bg-ink-950 dark:text-gray-100 flex items-center justify-start text-left"
                 value={selectedTag}
                 onChange={(e) => setSelectedTag(e.target.value)}
               >
@@ -466,7 +466,7 @@ const Problems: React.FC = () => {
                   setSearchTerm('');
                   setSearchParams({});
                 }}
-                className="w-full flex items-center justify-center px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors dark:text-gray-100"
+                className="w-full flex items-center justify-center px-4 py-2 border border-gray-300 dark:border-ink-600 rounded-md hover:bg-gray-50 dark:hover:bg-ink-700 transition-colors dark:text-gray-100"
               >
                 <Filter className="h-4 w-4 mr-2" />
                 Clear Filters
@@ -476,10 +476,10 @@ const Problems: React.FC = () => {
         </div>
 
         {/* Problems List */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm overflow-x-auto backdrop-blur-sm bg-opacity-95 dark:bg-opacity-95">
+        <div className="bg-white dark:bg-ink-900 rounded-lg shadow-sm overflow-x-auto backdrop-blur-sm bg-opacity-95 dark:bg-opacity-95">
           <div className="w-full md:min-w-[600px]">
             <table className="w-full text-xs md:text-sm">
-              <thead className="bg-gray-50 dark:bg-gray-900 sticky top-0 z-10">
+              <thead className="bg-gray-50 dark:bg-ink-950 sticky top-0 z-10">
                 <tr>
                   <th className="px-2 py-2 md:px-6 md:py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     Status
@@ -501,11 +501,11 @@ const Problems: React.FC = () => {
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody className="bg-white dark:bg-ink-900 divide-y divide-gray-200 dark:divide-ink-600">
                 {filteredProblems.filter(Boolean).map((problem) => (
                   <tr
                     key={problem?._id || ""}
-                    className="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors"
+                    className="hover:bg-gray-50 dark:hover:bg-ink-700 cursor-pointer transition-colors"
                     onClick={() => window.location.href = `/problems/${problem?._id || ""}`}
                   >
                     <td className="px-2 md:px-6 py-2 md:py-4 whitespace-nowrap">
@@ -516,7 +516,7 @@ const Problems: React.FC = () => {
                       )}
                     </td>
                     <td className="px-2 md:px-6 py-2 md:py-4 whitespace-nowrap">
-                      <span className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium flex items-center">
+                      <span className="text-yellow-700 dark:text-yellow-400 hover:text-yellow-800 dark:hover:text-yellow-300 font-medium flex items-center">
                         {problem?.title || "Untitled"}
                         {problem?._id && solvedProblems.has(problem._id) && (
                           <span className="ml-2 px-2 py-0.5 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-300 text-xs rounded-full">
@@ -546,7 +546,7 @@ const Problems: React.FC = () => {
                         {(problem?.tags || []).slice(0, 3).map((tag, index) => (
                           <span
                             key={index}
-                            className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-300 text-xs rounded-full"
+                            className="px-2 py-1 bg-yellow-100 dark:bg-yellow-400/10 text-yellow-800 dark:text-yellow-300 text-xs rounded-full"
                           >
                             {tag || ""}
                           </span>
@@ -591,7 +591,7 @@ const Problems: React.FC = () => {
             <button
               onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
               disabled={currentPage === 1}
-              className="px-2 md:px-3 py-1 border border-gray-300 dark:border-gray-700 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed dark:text-gray-100 text-xs md:text-sm"
+              className="px-2 md:px-3 py-1 border border-gray-300 dark:border-ink-600 rounded-md hover:bg-gray-50 dark:hover:bg-ink-700 disabled:opacity-50 disabled:cursor-not-allowed dark:text-gray-100 text-xs md:text-sm"
             >
               Previous
             </button>
@@ -603,8 +603,8 @@ const Problems: React.FC = () => {
                   onClick={() => setCurrentPage(pageNum)}
                   className={`px-2 md:px-3 py-1 border rounded-md text-xs md:text-sm ${
                     currentPage === pageNum
-                      ? 'bg-blue-600 text-white border-blue-600 dark:bg-blue-500 dark:text-white dark:border-blue-400'
-                      : 'border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 dark:text-gray-100'
+                      ? 'bg-yellow-400 text-black font-bold border-yellow-500 dark:bg-yellow-400 dark:text-black dark:border-yellow-300'
+                      : 'border-gray-300 dark:border-ink-600 hover:bg-gray-50 dark:hover:bg-ink-700 dark:text-gray-100'
                   }`}
                 >
                   {pageNum}
@@ -614,7 +614,7 @@ const Problems: React.FC = () => {
             <button
               onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
               disabled={currentPage === totalPages}
-              className="px-2 md:px-3 py-1 border border-gray-300 dark:border-gray-700 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed dark:text-gray-100 text-xs md:text-sm"
+              className="px-2 md:px-3 py-1 border border-gray-300 dark:border-ink-600 rounded-md hover:bg-gray-50 dark:hover:bg-ink-700 disabled:opacity-50 disabled:cursor-not-allowed dark:text-gray-100 text-xs md:text-sm"
             >
               Next
             </button>

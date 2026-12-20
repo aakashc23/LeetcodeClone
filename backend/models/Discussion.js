@@ -34,6 +34,7 @@ const discussionSchema = new mongoose.Schema({
     downvotes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
     createdAt: { type: Date, default: Date.now }
   }],
+  problem: { type: mongoose.Schema.Types.ObjectId, ref: 'Problem', index: true },
   isPinned: {
     type: Boolean,
     default: false

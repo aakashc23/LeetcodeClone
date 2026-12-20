@@ -100,14 +100,14 @@ const ConsoleOutput = forwardRef<HTMLDivElement, ConsoleOutputProps>(({
   const cardRejected =
     "bg-gradient-to-br from-red-50 to-red-100 dark:from-red-900/40 dark:to-red-800/60 border-red-200 dark:border-red-700";
   const tabActive =
-    "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-semibold border-blue-400 dark:border-blue-500";
+    "bg-gold-100 dark:bg-gold-500/10 text-gold-700 dark:text-gold-400 font-semibold border-gold-500 dark:border-gold-500";
   const tabInactive =
-    "bg-transparent text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 border-transparent";
+    "bg-transparent text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-ink-800 border-transparent";
 
   return (
     <div
       ref={ref}
-      className="bg-white dark:bg-gray-900 flex flex-col border-t border-gray-200 dark:border-gray-800"
+      className="bg-white dark:bg-ink-900 flex flex-col border-t border-gray-200 dark:border-ink-600"
       style={{
         minHeight: isExpanded ? '340px' : '48px',
         width: '100%',
@@ -115,15 +115,15 @@ const ConsoleOutput = forwardRef<HTMLDivElement, ConsoleOutputProps>(({
       }}
     >
       {/* Header */}
-      <div className="px-5 py-2 border-b border-gray-200 dark:border-gray-800 bg-gray-50/90 dark:bg-gray-900/90 backdrop-blur flex-shrink-0">
+      <div className="px-5 py-2 border-b border-gray-200 dark:border-ink-600 bg-gray-50/90 dark:bg-ink-900/90 backdrop-blur flex-shrink-0">
         <div className="flex items-center justify-between">
           <h4 className={`font-semibold text-gray-900 dark:text-gray-100 flex items-center text-base ${!isExpanded && 'sr-only'}`}>
             <FileText className="h-5 w-5 mr-2 text-gray-500 dark:text-gray-400" />
             Console Output
             {(running || submitting) && (
               <div className="ml-2 flex items-center">
-                <div className="animate-spin rounded-full h-4 w-4 border-2 border-blue-500 border-t-transparent"></div>
-                <span className="ml-2 text-sm text-blue-600 dark:text-blue-400">
+                <div className="animate-spin rounded-full h-4 w-4 border-2 border-gold-500 border-t-transparent"></div>
+                <span className="ml-2 text-sm text-gold-700 dark:text-gold-400">
                   {running ? "Running..." : "Submitting..."}
                 </span>
               </div>
@@ -138,7 +138,7 @@ const ConsoleOutput = forwardRef<HTMLDivElement, ConsoleOutputProps>(({
           <div className="flex items-center space-x-2">
             <button
               onClick={toggleExpanded}
-              className="p-1.5 hover:bg-gray-200 dark:hover:bg-gray-800 rounded-md transition-colors text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
+              className="p-1.5 hover:bg-gray-200 dark:hover:bg-ink-800 rounded-md transition-colors text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
               title={isExpanded ? "Collapse console" : "Expand console"}
             >
               {isExpanded ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
@@ -149,7 +149,7 @@ const ConsoleOutput = forwardRef<HTMLDivElement, ConsoleOutputProps>(({
 
       {/* Tabs */}
       {isExpanded && (
-        <div className="border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
+        <div className="border-b border-gray-200 dark:border-ink-600 bg-white dark:bg-ink-900">
           <nav className="flex">
             <button
               onClick={() => setActiveMainTab('testcases')}
@@ -171,7 +171,7 @@ const ConsoleOutput = forwardRef<HTMLDivElement, ConsoleOutputProps>(({
       {isExpanded && (
         <div
           ref={consoleRef}
-          className="flex-1 px-8 py-6 overflow-y-auto bg-white dark:bg-gray-900 transition-all duration-300 ease-in-out scrollbar-smooth"
+          className="flex-1 px-8 py-6 overflow-y-auto bg-white dark:bg-ink-900 transition-all duration-300 ease-in-out scrollbar-smooth"
           style={{
             minHeight: '240px',
             width: '100%',
@@ -188,24 +188,24 @@ const ConsoleOutput = forwardRef<HTMLDivElement, ConsoleOutputProps>(({
                     onClick={() => setActiveTestCaseTab(idx)}
                     className={`px-4 py-2 rounded-lg border text-sm transition-all duration-150 ${
                       activeTestCaseTab === idx
-                        ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-blue-400 dark:border-blue-500 font-semibold"
-                        : "bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700"
+                        ? "bg-gold-100 dark:bg-gold-500/10 text-gold-700 dark:text-gold-400 border-gold-500 dark:border-gold-500 font-semibold"
+                        : "bg-gray-50 dark:bg-ink-800 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-ink-600 hover:bg-gray-100 dark:hover:bg-gray-700"
                     }`}
                   >
                     Case {idx + 1}
                   </button>
                 ))}
                 {publicTestCases.length > 0 && (
-                  <button className="px-4 py-2 rounded-lg border text-sm text-gray-400 dark:text-gray-500 cursor-not-allowed bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700">
+                  <button className="px-4 py-2 rounded-lg border text-sm text-gray-400 dark:text-gray-500 cursor-not-allowed bg-gray-50 dark:bg-ink-800 border-gray-200 dark:border-ink-600">
                     <Plus className="w-4 h-4" />
                   </button>
                 )}
               </div>
               {publicTestCases[activeTestCaseTab] ? (
-                <div className={`${cardBase} bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 p-6 mb-2`}>
+                <div className={`${cardBase} bg-gray-50 dark:bg-ink-800 border-gray-200 dark:border-ink-600 p-6 mb-2`}>
                   <div className="mb-4">
                     <div className="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-2 uppercase tracking-wide">Input</div>
-                    <div className="bg-white dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+                    <div className="bg-white dark:bg-ink-900 rounded-lg p-3 border border-gray-200 dark:border-ink-600">
                       <pre className="text-sm font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
                         {publicTestCases[activeTestCaseTab]?.input || 'No input data'}
                       </pre>
@@ -213,7 +213,7 @@ const ConsoleOutput = forwardRef<HTMLDivElement, ConsoleOutputProps>(({
                   </div>
                   <div>
                     <div className="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-2 uppercase tracking-wide">Expected Output</div>
-                    <div className="bg-white dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+                    <div className="bg-white dark:bg-ink-900 rounded-lg p-3 border border-gray-200 dark:border-ink-600">
                       <pre className="text-sm font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
                         {publicTestCases[activeTestCaseTab]?.output || 'No expected output'}
                       </pre>
@@ -236,7 +236,7 @@ const ConsoleOutput = forwardRef<HTMLDivElement, ConsoleOutputProps>(({
               {/* Loading State */}
               {(running || submitting) && !runResult && !submissionResult && (
                 <div className="text-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-2 border-blue-500 border-t-transparent mx-auto mb-4"></div>
+                  <div className="animate-spin rounded-full h-8 w-8 border-2 border-gold-500 border-t-transparent mx-auto mb-4"></div>
                   <p className="text-gray-600 dark:text-gray-400">
                     {running ? "Running your code..." : "Submitting your solution..."}
                   </p>
@@ -281,8 +281,8 @@ const ConsoleOutput = forwardRef<HTMLDivElement, ConsoleOutputProps>(({
                           onClick={() => setActiveTestCaseTab(idx)}
                           className={`px-4 py-2 rounded-lg border text-sm transition-all duration-150 ${
                             activeTestCaseTab === idx
-                              ? "bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-blue-400 dark:border-blue-500 font-semibold"
-                              : "bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700"
+                              ? "bg-gold-100 dark:bg-gold-500/10 text-gold-700 dark:text-gold-400 border-gold-500 dark:border-gold-500 font-semibold"
+                              : "bg-gray-50 dark:bg-ink-800 text-gray-500 dark:text-gray-400 border-gray-200 dark:border-ink-600 hover:bg-gray-100 dark:hover:bg-gray-700"
                           }`}
                         >
                           Case {idx + 1}
@@ -294,7 +294,7 @@ const ConsoleOutput = forwardRef<HTMLDivElement, ConsoleOutputProps>(({
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
                         <div className="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-2 uppercase tracking-wide">Input</div>
-                        <div className="bg-white dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+                        <div className="bg-white dark:bg-ink-900 rounded-lg p-3 border border-gray-200 dark:border-ink-600">
                           <pre className="text-sm font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
                             {runResult.testResults[activeTestCaseTab].input || 'No input data'}
                           </pre>
@@ -302,13 +302,13 @@ const ConsoleOutput = forwardRef<HTMLDivElement, ConsoleOutputProps>(({
                       </div>
                       <div>
                         <div className="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-2 uppercase tracking-wide">Output</div>
-                        <div className="bg-white dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+                        <div className="bg-white dark:bg-ink-900 rounded-lg p-3 border border-gray-200 dark:border-ink-600">
                           <pre className="text-sm font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
                             {runResult.testResults[activeTestCaseTab].actualOutput || 'No output'}
                           </pre>
                         </div>
                                   <div className="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-2 uppercase tracking-wide">Expected</div>
-                                  <div className="bg-white dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+                                  <div className="bg-white dark:bg-ink-900 rounded-lg p-3 border border-gray-200 dark:border-ink-600">
                                     <pre className="text-sm font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
                                       {runResult.testResults[activeTestCaseTab].expectedOutput || 'No expected output'}
                                     </pre>
@@ -316,7 +316,7 @@ const ConsoleOutput = forwardRef<HTMLDivElement, ConsoleOutputProps>(({
                       </div>
                       <div>
                         <div className="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-2 uppercase tracking-wide">Expected</div>
-                        <div className="bg-white dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+                        <div className="bg-white dark:bg-ink-900 rounded-lg p-3 border border-gray-200 dark:border-ink-600">
                           <pre className="text-sm font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
                             {runResult.testResults[activeTestCaseTab].expectedOutput || 'No expected output'}
                           </pre>
@@ -416,22 +416,22 @@ export default ConsoleOutput;
 //   return (
 //     <div 
 //       ref={ref}
-//       className="bg-white dark:bg-gray-800 flex flex-col border-t border-gray-200 dark:border-gray-700"
+//       className="bg-white dark:bg-ink-800 flex flex-col border-t border-gray-200 dark:border-ink-600"
 //       style={{ 
 //         minHeight: isExpanded ? '400px' : '60px',
 //         width: '100%'
 //       }}
 //     >
 //       {/* Console Header */}
-//       <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700 bg-gray-50/90 dark:bg-gray-800/90 backdrop-blur-sm flex-shrink-0">
+//       <div className="px-4 py-2 border-b border-gray-200 dark:border-ink-600 bg-gray-50/90 dark:bg-ink-800/90 backdrop-blur-sm flex-shrink-0">
 //         <div className="flex items-center justify-between">
 //           <h4 className={`font-semibold text-gray-900 dark:text-gray-100 flex items-center text-sm ${!isExpanded && 'sr-only'}`}>
 //             <FileText className="h-4 w-4 mr-2 text-gray-500 dark:text-gray-400" />
 //             Console Output
 //             {(running || submitting) && (
 //               <div className="ml-2 flex items-center">
-//                 <div className="animate-spin rounded-full h-4 w-4 border-2 border-blue-500 border-t-transparent"></div>
-//                 <span className="ml-2 text-sm text-blue-600 dark:text-blue-400">
+//                 <div className="animate-spin rounded-full h-4 w-4 border-2 border-gold-500 border-t-transparent"></div>
+//                 <span className="ml-2 text-sm text-gold-700 dark:text-gold-400">
 //                   {running ? "Running..." : "Submitting..."}
 //                 </span>
 //               </div>
@@ -459,14 +459,14 @@ export default ConsoleOutput;
 
 //       {/* Navigation Tabs - Test Cases and Test Results */}
 //       {isExpanded && (
-//         <div className="border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-850">
+//         <div className="border-b border-gray-200 dark:border-ink-600 bg-white dark:bg-ink-900">
 //           <nav className="flex">
 //             {/* <button
 //               onClick={() => setActiveMainTab('testcases')}
 //               className={`px-6 py-3 text-sm font-medium border-b-2 transition-all duration-200 ${
 //                 activeMainTab === 'testcases'
-//                   ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20'
-//                   : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50'
+//                   ? 'border-gold-500 text-gold-700 dark:text-gold-400 bg-gold-50 dark:bg-gold-500/10'
+//                   : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-ink-800/50'
 //               }`}
 //             >
 //               Test Cases
@@ -475,8 +475,8 @@ export default ConsoleOutput;
 //               onClick={() => setActiveMainTab('results')}
 //               className={`px-6 py-3 text-sm font-medium border-b-2 transition-all duration-200 ${
 //                 activeMainTab === 'results'
-//                   ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20'
-//                   : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50'
+//                   ? 'border-gold-500 text-gold-700 dark:text-gold-400 bg-gold-50 dark:bg-gold-500/10'
+//                   : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-ink-800/50'
 //               }`}
 //             >
 //               Test Results
@@ -489,7 +489,7 @@ export default ConsoleOutput;
 //       {isExpanded && (
 //         <div 
 //           ref={consoleRef} 
-//           className="flex-1 p-6 overflow-y-auto bg-white dark:bg-gray-850 transition-all duration-300 ease-in-out scrollbar-smooth"
+//           className="flex-1 p-6 overflow-y-auto bg-white dark:bg-ink-900 transition-all duration-300 ease-in-out scrollbar-smooth"
 //           style={{ 
 //             minHeight: '300px',
 //             width: '100%',
@@ -507,7 +507,7 @@ export default ConsoleOutput;
 //                     {publicTestCases.map((testCase, index) => (
 //                       <div 
 //                         key={index} 
-//                         className="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg p-4"
+//                         className="bg-gray-50 dark:bg-ink-900 border border-gray-200 dark:border-ink-600 rounded-lg p-4"
 //                       >
 //                         <div className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
 //                           Test Case {index + 1}
@@ -515,13 +515,13 @@ export default ConsoleOutput;
 //                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 //                           <div>
 //                             <div className="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1">Input:</div>
-//                             <pre className="bg-white dark:bg-gray-800 p-3 rounded border border-gray-200 dark:border-gray-600 text-sm font-mono text-gray-800 dark:text-gray-200 overflow-x-auto">
+//                             <pre className="bg-white dark:bg-ink-800 p-3 rounded border border-gray-200 dark:border-gray-600 text-sm font-mono text-gray-800 dark:text-gray-200 overflow-x-auto">
 //                               {testCase.input}
 //                             </pre>
 //                           </div>
 //                           <div>
 //                             <div className="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1">Expected Output:</div>
-//                             <pre className="bg-white dark:bg-gray-800 p-3 rounded border border-gray-200 dark:border-gray-600 text-sm font-mono text-gray-800 dark:text-gray-200 overflow-x-auto">
+//                             <pre className="bg-white dark:bg-ink-800 p-3 rounded border border-gray-200 dark:border-gray-600 text-sm font-mono text-gray-800 dark:text-gray-200 overflow-x-auto">
 //                               {testCase.output}
 //                             </pre>
 //                           </div>
@@ -547,7 +547,7 @@ export default ConsoleOutput;
 //               {/* Loading State */}
 //               {(running || submitting) && !runResult && !submissionResult && (
 //                 <div className="text-center py-8">
-//                   <div className="animate-spin rounded-full h-8 w-8 border-2 border-blue-500 border-t-transparent mx-auto mb-4"></div>
+//                   <div className="animate-spin rounded-full h-8 w-8 border-2 border-gold-500 border-t-transparent mx-auto mb-4"></div>
 //                   <p className="text-gray-600 dark:text-gray-400">
 //                     {running ? "Running your code..." : "Submitting your solution..."}
 //                   </p>
@@ -585,8 +585,8 @@ export default ConsoleOutput;
 
 //               {/* Test Case Navigation */}
 //               {runResult.testResults && runResult.testResults.length > 0 && (
-//                 <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
-//                   <div className="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+//                 <div className="bg-white dark:bg-ink-800 rounded-lg border border-gray-200 dark:border-ink-600 overflow-hidden">
+//                   <div className="border-b border-gray-200 dark:border-ink-600 bg-gray-50 dark:bg-ink-800/50">
 //                     <div className="flex overflow-x-auto">
 //                       {runResult.testResults.map((result, index) => (
 //                         <button
@@ -594,8 +594,8 @@ export default ConsoleOutput;
 //                           onClick={() => setActiveTestCaseTab(index)}
 //                           className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-all duration-200 flex items-center space-x-2 ${
 //                             activeTestCaseTab === index
-//                               ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-white dark:bg-gray-800'
-//                               : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-white/50 dark:hover:bg-gray-800/50'
+//                               ? 'border-gold-500 text-gold-700 dark:text-gold-400 bg-white dark:bg-ink-800'
+//                               : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-white/50 dark:hover:bg-ink-800/50'
 //                           } ${
 //                             result.passed 
 //                               ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800' 
@@ -612,7 +612,7 @@ export default ConsoleOutput;
 //                     <div className="p-4 space-y-4">
 //                       <div>
 //                         <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Input</h4>
-//                         <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+//                         <div className="bg-gray-50 dark:bg-ink-900 rounded-lg p-3 border border-gray-200 dark:border-ink-600">
 //                           <pre className="text-sm font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
 //                             {runResult.testResults[activeTestCaseTab].input || 'No input data'}
 //                           </pre>
@@ -621,7 +621,7 @@ export default ConsoleOutput;
 
 //                       <div>
 //                         <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Output</h4>
-//                         <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+//                         <div className="bg-gray-50 dark:bg-ink-900 rounded-lg p-3 border border-gray-200 dark:border-ink-600">
 //                           <pre className="text-sm font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
 //                             {runResult.testResults[activeTestCaseTab].actualOutput || 'No output'}
 //                           </pre>
@@ -630,7 +630,7 @@ export default ConsoleOutput;
 
 //                       <div>
 //                         <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Expected</h4>
-//                         <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+//                         <div className="bg-gray-50 dark:bg-ink-900 rounded-lg p-3 border border-gray-200 dark:border-ink-600">
 //                           <pre className="text-sm font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
 //                             {runResult.testResults[activeTestCaseTab].expectedOutput || 'No expected output'}
 //                           </pre>
@@ -717,17 +717,17 @@ export default ConsoleOutput;
 //           {/* Default Public Test Cases View */}
 //           {!runResult && !submissionResult && !running && !submitting && publicTestCases.length > 0 && (
 //             <div className="space-y-4">
-//               <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
-//                 {/* <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50"> */}
+//               <div className="bg-white dark:bg-ink-800 rounded-lg border border-gray-200 dark:border-ink-600 overflow-hidden">
+//                 {/* <div className="px-4 py-3 border-b border-gray-200 dark:border-ink-600 bg-gray-50 dark:bg-ink-800/50"> */}
 //                   {/* <div className="flex items-center space-x-2">
-//                     <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+//                     <div className="w-3 h-3 bg-gold-500 rounded-full"></div>
 //                     <h4 className="font-semibold text-gray-900 dark:text-gray-100">Testcase</h4>
 //                     <div className="w-3 h-3 bg-green-500 rounded-full"></div>
 //                     <h4 className="font-semibold text-gray-900 dark:text-gray-100">Test Result</h4>
 //                   </div> */}
 //                 {/* </div> */}
 
-//                 <div className="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/30">
+//                 <div className="border-b border-gray-200 dark:border-ink-600 bg-gray-50 dark:bg-ink-800/30">
 //                   <div className="flex overflow-x-auto">
 //                     {publicTestCases.map((_, index) => (
 //                       <button
@@ -735,8 +735,8 @@ export default ConsoleOutput;
 //                         onClick={() => setActiveTestCaseTab(index)}
 //                         className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-all duration-200 ${
 //                           activeTestCaseTab === index
-//                             ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-white dark:bg-gray-800'
-//                             : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-white/50 dark:hover:bg-gray-800/50'
+//                             ? 'border-gold-500 text-gold-700 dark:text-gold-400 bg-white dark:bg-ink-800'
+//                             : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-white/50 dark:hover:bg-ink-800/50'
 //                         }`}
 //                       >
 //                         Case {index + 1}
@@ -752,7 +752,7 @@ export default ConsoleOutput;
 //                   <div className="p-4 space-y-4">
 //                     <div>
 //                       <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Input</h4>
-//                       <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+//                       <div className="bg-gray-50 dark:bg-ink-900 rounded-lg p-3 border border-gray-200 dark:border-ink-600">
 //                         <pre className="text-sm font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
 //                           {publicTestCases[activeTestCaseTab]?.input || 'No input data'}
 //                         </pre>
@@ -761,7 +761,7 @@ export default ConsoleOutput;
 
 //                     <div>
 //                       <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Expected</h4>
-//                       <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+//                       <div className="bg-gray-50 dark:bg-ink-900 rounded-lg p-3 border border-gray-200 dark:border-ink-600">
 //                         <pre className="text-sm font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
 //                           {publicTestCases[activeTestCaseTab]?.output || 'No expected output'}
 //                         </pre>

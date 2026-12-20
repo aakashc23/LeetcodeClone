@@ -1,9 +1,11 @@
 // Admin: Get all problems (no pagination
 import express from 'express';
+import mongoose from 'mongoose';
 import Problem from '../models/Problem.js';
 import User from '../models/User.js';
 import POTDService from '../services/POTDService.js';
 import { authenticateToken, requireAdmin } from '../middleware/auth.js';
+import { getInsights, addApproach } from '../services/insightService.js';
 import { makeJudge0Request, getApiKeyStats } from '../services/judge0Service.js';
 
 const router = express.Router();
@@ -339,6 +341,30 @@ router.get('/topic-stats', async (req, res) => {
     res.status(500).json({ message: 'Server error', error: error.message });
   }
 });
+// Community insights: digest of approaches shared in discussions
+router.get('/:id/insights', async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: 'Problem not found' });
+    }
+    const data = await getInsights(req.params.id);
+    if (!data) return res.status(404).json({ message: 'Problem not found' });
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
+
+router.post('/:id/insights', authenticateToken, async (req, res) => {
+  try {
+    const result = await addApproach(req.params.id, req.user, req.body || {});
+    if (result.error) return res.status(result.status).json({ message: result.error });
+    res.status(201).json(result.data);
+  } catch (error) {
+    res.status(500).json({ message: 'Server error', error: error.message });
+  }
+});
+
 // Get problem by ID
 router.get('/:id', async (req, res) => {
   console.log('📖 Get problem by ID request');

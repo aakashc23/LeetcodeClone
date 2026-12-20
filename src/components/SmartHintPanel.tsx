@@ -93,7 +93,7 @@ const SmartHintPanel: React.FC<Props> = ({ problemId, code, language, token }) =
     <>
       <button
         onClick={() => { setOpen((o) => !o); setBadge(false) }}
-        className="fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-full bg-amber-500 px-4 py-3 text-sm font-semibold text-white shadow-lg hover:bg-amber-600 focus:outline-none focus:ring-4 focus:ring-amber-400/60 md:bottom-8 md:left-8"
+        className="fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-full bg-gold-500 px-4 py-3 text-sm font-semibold text-black shadow-gold-glow hover:bg-gold-400 focus:outline-none focus:ring-4 focus:ring-gold-400/60 md:bottom-8 md:left-8"
         title="Smart hints (guarded mode — never reveals the answer)"
         aria-label="Open smart hints"
       >
@@ -102,10 +102,10 @@ const SmartHintPanel: React.FC<Props> = ({ problemId, code, language, token }) =
       </button>
 
       {open && (
-        <div className="fixed bottom-20 left-4 z-50 flex max-h-[70vh] w-[min(92vw,380px)] flex-col rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-800 md:bottom-24 md:left-8">
-          <div className="flex items-center justify-between border-b border-gray-200 px-4 py-2 dark:border-gray-700">
+        <div className="fixed bottom-20 left-4 z-50 flex max-h-[70vh] w-[min(92vw,380px)] flex-col rounded-xl border border-gray-200 bg-white shadow-2xl dark:border-gold-500/40 dark:bg-ink-900 md:bottom-24 md:left-8">
+          <div className="flex items-center justify-between border-b border-gray-200 px-4 py-2 dark:border-ink-600">
             <div>
-              <div className="flex items-center gap-1 font-semibold text-gray-900 dark:text-white"><Lightbulb className="h-4 w-4 text-amber-500" /> Smart Hints</div>
+              <div className="flex items-center gap-1 font-semibold text-gray-900 dark:text-white"><Lightbulb className="h-4 w-4 text-gold-600 dark:text-gold-400" /> Smart Hints</div>
               <div className="flex items-center gap-1 text-[11px] text-green-600"><ShieldCheck className="h-3 w-3" /> Guarded mode: no code, no answers</div>
             </div>
             <button onClick={() => setOpen(false)} aria-label="Close hints" className="text-gray-500 hover:text-gray-900 dark:hover:text-white"><X className="h-4 w-4" /></button>
@@ -116,8 +116,8 @@ const SmartHintPanel: React.FC<Props> = ({ problemId, code, language, token }) =
               <p className="text-gray-500 dark:text-gray-400">Stuck? Pick how much help you want. Hints are tailored to the code you've written so far.</p>
             )}
             {hints.map((h, i) => (
-              <div key={i} className="rounded-lg bg-amber-50 p-2 text-gray-800 dark:bg-amber-900/20 dark:text-amber-100">
-                <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-amber-600">
+              <div key={i} className="rounded-lg border-l-4 border-gold-500 bg-amber-50 p-2 text-gray-800 dark:bg-ink-700 dark:text-gray-100">
+                <div className="mb-0.5 text-[11px] font-medium uppercase tracking-wide text-gold-700 dark:text-gold-400">
                   Hint {i + 1} · {LEVELS[h.level - 1]?.label}
                 </div>
                 {h.text}
@@ -127,13 +127,13 @@ const SmartHintPanel: React.FC<Props> = ({ problemId, code, language, token }) =
             {error && <p className="text-red-500" role="alert">{error}</p>}
           </div>
 
-          <div className="border-t border-gray-200 px-4 py-3 dark:border-gray-700">
+          <div className="border-t border-gray-200 px-4 py-3 dark:border-ink-600">
             <div className="mb-2 flex gap-1">
               {LEVELS.map((l) => (
                 <button
                   key={l.n}
                   onClick={() => setLevel(l.n)}
-                  className={`flex-1 rounded px-2 py-1 text-xs font-medium ${level === l.n ? "bg-amber-500 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200"}`}
+                  className={`flex-1 rounded px-2 py-1 text-xs font-medium ${level === l.n ? "bg-gold-500 text-black" : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-ink-700 dark:text-gray-200"}`}
                 >
                   {l.label}
                 </button>
@@ -142,7 +142,7 @@ const SmartHintPanel: React.FC<Props> = ({ problemId, code, language, token }) =
             <button
               disabled={loading}
               onClick={() => request(level)}
-              className="w-full rounded-lg bg-amber-500 py-2 text-sm font-semibold text-white hover:bg-amber-600 disabled:opacity-60"
+              className="w-full rounded-lg bg-gold-500 py-2 text-sm font-semibold text-black hover:bg-gold-400 disabled:opacity-60"
             >
               {loading ? "Thinking…" : "Get a hint for my code"}
             </button>

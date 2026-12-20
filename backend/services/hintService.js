@@ -77,7 +77,10 @@ export function analyzeCode(rawCode = "", language = "cpp", template = "") {
     lineCount: lines.filter((l) => l.trim()).length,
     loopCount,
     maxLoopDepth,
-    usesHashStructure: has(/unordered_map|unordered_set|HashMap|HashSet|\bdict\b|\bset\(|\{\s*\}|Map<|Set<|collections|defaultdict|Counter/),
+    // `{}` only means an empty dict in Python; in C/C++/Java it is just an empty block or initializer (e.g. `return {};`).
+    usesHashStructure:
+      has(/unordered_map|unordered_set|HashMap|HashSet|\bdict\b|\bset\(|Map<|Set<|collections|defaultdict|Counter/) ||
+      (language === "python" && has(/=\s*\{\s*\}/)),
     usesSorting: has(/\bsort(ed)?\b|Arrays\.sort|Collections\.sort/),
     usesRecursion: false, // refined below
     usesTwoPointerHint: has(/\b(left|right|lo|hi|low|high|start|end|l|r)\b[\s\S]*\b(left|right|lo|hi|low|high|start|end|l|r)\b/) && loopCount > 0,

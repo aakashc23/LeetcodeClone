@@ -6,6 +6,7 @@ import { useParams } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { useTheme } from "../contexts/ThemeContext"
 import axios from "axios"
+import CommunityInsights from "../components/CommunityInsights"
 import { showError, showSuccess, showInfo } from '../utils/toast';
 import {
   Play,
@@ -17,6 +18,7 @@ import {
   BookOpen,
   Video,
   Code,
+  Lightbulb,
   FileText,
   MessageSquare,
   Bot,
@@ -133,9 +135,9 @@ function AnimatedAiResponse({ response }: { response: string }) {
 
   return (
     <div className="flex justify-start">
-      <div className="max-w-3xl bg-blue-50 dark:bg-blue-900/30 text-gray-900 dark:text-gray-100 p-3 rounded-xl shadow-md">
+      <div className="max-w-3xl bg-gold-50 dark:bg-gold-500/10 text-gray-900 dark:text-gray-100 p-3 rounded-xl shadow-md">
         <div className="flex items-center mb-1">
-          <Bot className="h-4 w-4 mr-2 text-blue-600 dark:text-blue-400" />
+          <Bot className="h-4 w-4 mr-2 text-gold-700 dark:text-gold-400" />
           <span className="text-sm font-medium">AI Assistant</span>
         </div>
         <div
@@ -1161,7 +1163,7 @@ const ProblemDetail: React.FC = () => {
       case "Hard":
         return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30 border-red-200 dark:border-red-800"
       default:
-        return "text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-600"
+        return "text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-ink-700 border-gray-200 dark:border-gray-600"
     }
   }
 
@@ -1199,9 +1201,9 @@ const ProblemDetail: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-950 transition-colors duration-200">
+      <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-ink-950 transition-colors duration-200">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-600 border-t-transparent mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-16 w-16 border-4 border-gold-500 border-t-transparent mx-auto mb-4"></div>
           <p className="text-gray-600 dark:text-gray-400 animate-pulse">Loading problem details...</p>
         </div>
       </div>
@@ -1210,8 +1212,8 @@ const ProblemDetail: React.FC = () => {
 
   if (!problem) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-950 transition-colors duration-200">
-        <div className="text-center bg-white dark:bg-gray-850 p-8 rounded-lg shadow-lg border border-gray-200 dark:border-gray-750">
+      <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-ink-950 transition-colors duration-200">
+        <div className="text-center bg-white dark:bg-ink-900 p-8 rounded-lg shadow-lg border border-gray-200 dark:border-ink-600">
           <div className="text-6xl mb-4">🔍</div>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">Problem not found</h2>
           <p className="text-gray-600 dark:text-gray-400">
@@ -1225,9 +1227,9 @@ const ProblemDetail: React.FC = () => {
   // Maximized Code Editor View
   if (isCodeEditorMaximized) {
     return (
-      <div className="fixed inset-0 bg-gray-100 dark:bg-gray-950 mt-[64px] flex flex-col">
+      <div className="fixed inset-0 bg-gray-100 dark:bg-ink-950 mt-[64px] flex flex-col">
         {/* Header */}
-        <div className="bg-white dark:bg-gray-850 border-b border-gray-200 dark:border-gray-750 px-6 py-4 flex-shrink-0 shadow-sm">
+        <div className="bg-white dark:bg-ink-900 border-b border-gray-200 dark:border-ink-600 px-6 py-4 flex-shrink-0 shadow-sm">
           <div className="flex items-center justify-between">
             <div className="flex items-center">
               <Code className="h-6 w-6 mr-3 text-emerald-500" />
@@ -1274,12 +1276,12 @@ const ProblemDetail: React.FC = () => {
                 <button
                   onClick={handleSubmit}
                   disabled={submitting || !token}
-                  className="flex items-center px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50"
+                  className="flex items-center px-3 py-2 bg-gold-500 hover:bg-gold-400 text-black rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-gold-500 focus:ring-opacity-50"
                   title={!token ? "Please login to submit code" : ""}
                 >
                   {submitting ? (
                     <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
+                      <div className="animate-spin rounded-full h-4 w-4 border-2 border-black border-t-transparent mr-2"></div>
                       Submitting...
                     </>
                   ) : (
@@ -1292,7 +1294,7 @@ const ProblemDetail: React.FC = () => {
                 <select
                   value={language}
                   onChange={(e) => handleLanguageChange(e.target.value)}
-                  className="px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm"
+                  className="px-3 py-2 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500 bg-white dark:bg-ink-700 text-gray-900 dark:text-gray-100 shadow-sm"
                 >
                   <option value="cpp">C++20</option>
                   <option value="java">Java</option>
@@ -1305,7 +1307,7 @@ const ProblemDetail: React.FC = () => {
                       setRunResult(null)
                       setSubmissionResult(null)
                     }}
-                    className="px-3 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors text-sm font-medium border border-transparent dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
+                    className="px-3 py-2 bg-gray-200 dark:bg-ink-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors text-sm font-medium border border-transparent dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
                     title="Clear Results"
                   >
                     Clear Results
@@ -1314,7 +1316,7 @@ const ProblemDetail: React.FC = () => {
               </div>
               <button
                 onClick={toggleCodeEditorMaximized}
-                className="flex items-center px-4 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors font-medium border border-transparent dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500 ml-2"
+                className="flex items-center px-4 py-2 bg-gray-200 dark:bg-ink-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors font-medium border border-transparent dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500 ml-2"
                 title="Minimize Code Editor"
               >
                 <Minimize2 className="h-5 w-5 mr-2" />
@@ -1327,9 +1329,9 @@ const ProblemDetail: React.FC = () => {
         {/* Main Content */}
         <div className="flex-1 flex">
           {/* Code Editor */}
-          <div className="flex-1 flex flex-col bg-white dark:bg-gray-850 border-r border-gray-200 dark:border-gray-750">
+          <div className="flex-1 flex flex-col bg-white dark:bg-ink-900 border-r border-gray-200 dark:border-ink-600">
             {/* Editor Header */}
-            <div className="px-6 py-3 border-b border-gray-200 dark:border-gray-750 bg-gray-50 dark:bg-gray-900 flex-shrink-0">
+            <div className="px-6 py-3 border-b border-gray-200 dark:border-ink-600 bg-gray-50 dark:bg-ink-900 flex-shrink-0">
 
               {/* Warnings */}
               {tabSwitchCount > 0 && (
@@ -1341,8 +1343,8 @@ const ProblemDetail: React.FC = () => {
               )}
 
               {selectedSubmission && (
-                <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                  <p className="text-blue-800 dark:text-blue-300 text-sm">
+                <div className="mt-3 p-3 bg-gold-50 dark:bg-gold-500/10 border border-gold-300 dark:border-gold-500/30 rounded-lg">
+                  <p className="text-gold-800 dark:text-gold-400 text-sm">
                     📝 Viewing code from submission: {selectedSubmission.status} (
                     {new Date(selectedSubmission.date).toLocaleDateString()})
                   </p>
@@ -1352,7 +1354,7 @@ const ProblemDetail: React.FC = () => {
 
             {/* Code Editor - FIXED: Proper scrolling configuration */}
             <div className="flex-1 relative p-4">
-              <div className="absolute inset-4 border border-gray-300 dark:border-gray-700 rounded-lg overflow-hidden shadow-inner">
+              <div className="absolute inset-4 border border-gray-300 dark:border-ink-600 rounded-lg overflow-hidden shadow-inner">
                 <CodeMirrorEditor
                   value={code}
                   onChange={setCode}
@@ -1370,16 +1372,16 @@ const ProblemDetail: React.FC = () => {
 
           {/* Console/Results Panel */}
                     {/* Enhanced Console/Results Panel with Public Test Cases */}
-          <div className="w-96 bg-white dark:bg-gray-800 flex flex-col shadow-lg border-l border-gray-200 dark:border-gray-700">
+          <div className="w-96 bg-white dark:bg-ink-800 flex flex-col shadow-lg border-l border-gray-200 dark:border-ink-600">
             {/* Console Header */}
-            <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex-shrink-0">
+            <div className="px-4 py-3 border-b border-gray-200 dark:border-ink-600 bg-gray-50 dark:bg-ink-800 flex-shrink-0">
               <h4 className="font-semibold text-gray-900 dark:text-gray-100 flex items-center">
                 <FileText className="h-4 w-4 mr-2 text-gray-500 dark:text-gray-400" />
                 Console Output
                 {(running || submitting) && (
                   <div className="ml-2 flex items-center">
-                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-blue-500 border-t-transparent"></div>
-                    <span className="ml-2 text-sm text-blue-600 dark:text-blue-400">
+                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-gold-500 border-t-transparent"></div>
+                    <span className="ml-2 text-sm text-gold-700 dark:text-gold-400">
                       {running ? "Running..." : "Submitting..."}
                     </span>
                   </div>
@@ -1387,11 +1389,11 @@ const ProblemDetail: React.FC = () => {
               </h4>
             </div>
 
-            <div ref={consoleOutputRef} className="flex-1 p-4 overflow-y-auto bg-white dark:bg-gray-850 min-h-[400px]">
+            <div ref={consoleOutputRef} className="flex-1 p-4 overflow-y-auto bg-white dark:bg-ink-900 min-h-[400px]">
               {/* Show loading state */}
               {(running || submitting) && !runResult && !submissionResult && (
                 <div className="text-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-2 border-blue-500 border-t-transparent mx-auto mb-4"></div>
+                  <div className="animate-spin rounded-full h-8 w-8 border-2 border-gold-500 border-t-transparent mx-auto mb-4"></div>
                   <p className="text-gray-600 dark:text-gray-400">
                     {running ? "Running your code..." : "Submitting your solution..."}
                   </p>
@@ -1430,9 +1432,9 @@ const ProblemDetail: React.FC = () => {
 
                   {/* Test Case Navigation */}
                   {runResult.testResults && runResult.testResults.length > 0 && (
-                    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+                    <div className="bg-white dark:bg-ink-800 rounded-lg border border-gray-200 dark:border-ink-600 overflow-hidden">
                       {/* Test Case Tabs */}
-                      <div className="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+                      <div className="border-b border-gray-200 dark:border-ink-600 bg-gray-50 dark:bg-ink-800/50">
                         <div className="flex overflow-x-auto">
                           {runResult.testResults.map((result, index) => (
                             <button
@@ -1440,8 +1442,8 @@ const ProblemDetail: React.FC = () => {
                               onClick={() => setActiveTestCaseTab(index)}
                               className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-all duration-200 flex items-center space-x-2 ${
                                 activeTestCaseTab === index
-                                  ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-white dark:bg-gray-800'
-                                  : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-white/50 dark:hover:bg-gray-800/50'
+                                  ? 'border-gold-500 text-gold-700 dark:text-gold-400 bg-white dark:bg-ink-800'
+                                  : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-white/50 dark:hover:bg-ink-800/50'
                               }`}
                             >
                               {result.passed ? (
@@ -1466,7 +1468,7 @@ const ProblemDetail: React.FC = () => {
                           {/* Input Section */}
                           <div>
                             <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Input</h4>
-                            <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+                            <div className="bg-gray-50 dark:bg-ink-900 rounded-lg p-3 border border-gray-200 dark:border-ink-600">
                               <pre className="text-sm font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
                                 {runResult.testResults[activeTestCaseTab].input || 'No input data'}
                               </pre>
@@ -1476,7 +1478,7 @@ const ProblemDetail: React.FC = () => {
                           {/* Output Section */}
                           <div>
                             <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Output</h4>
-                            <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+                            <div className="bg-gray-50 dark:bg-ink-900 rounded-lg p-3 border border-gray-200 dark:border-ink-600">
                               <pre className="text-sm font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
                                 {runResult.testResults[activeTestCaseTab].actualOutput || 'No output'}
                               </pre>
@@ -1486,7 +1488,7 @@ const ProblemDetail: React.FC = () => {
                           {/* Expected Section */}
                           <div>
                             <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Expected</h4>
-                            <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+                            <div className="bg-gray-50 dark:bg-ink-900 rounded-lg p-3 border border-gray-200 dark:border-ink-600">
                               <pre className="text-sm font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
                                 {runResult.testResults[activeTestCaseTab].expectedOutput || 'No expected output'}
                               </pre>
@@ -1577,11 +1579,11 @@ const ProblemDetail: React.FC = () => {
               {/* Default Public Test Cases View (shown when no run/submit results) */}
               {!runResult && !submissionResult && !running && !submitting && problem?.testCases && (
                 <div className="space-y-4">
-                  <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+                  <div className="bg-white dark:bg-ink-800 rounded-lg border border-gray-200 dark:border-ink-600 overflow-hidden">
                     {/* Header */}
-                    <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+                    <div className="px-4 py-3 border-b border-gray-200 dark:border-ink-600 bg-gray-50 dark:bg-ink-800/50">
                       <div className="flex items-center space-x-2">
-                        <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+                        <div className="w-3 h-3 bg-gold-500 rounded-full"></div>
                         <h4 className="font-semibold text-gray-900 dark:text-gray-100">Testcase</h4>
                         <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                         <h4 className="font-semibold text-gray-900 dark:text-gray-100">Test Result</h4>
@@ -1589,7 +1591,7 @@ const ProblemDetail: React.FC = () => {
                     </div>
 
                     {/* Test Case Tabs */}
-                    <div className="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/30">
+                    <div className="border-b border-gray-200 dark:border-ink-600 bg-gray-50 dark:bg-ink-800/30">
                       <div className="flex overflow-x-auto">
                         {problem.testCases.filter((tc: any) => tc.isPublic).map((testCase: any, index: number) => (
                           <button
@@ -1597,8 +1599,8 @@ const ProblemDetail: React.FC = () => {
                             onClick={() => setActiveTestCaseTab(index)}
                             className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-all duration-200 ${
                               activeTestCaseTab === index
-                                ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-white dark:bg-gray-800'
-                                : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-white/50 dark:hover:bg-gray-800/50'
+                                ? 'border-gold-500 text-gold-700 dark:text-gold-400 bg-white dark:bg-ink-800'
+                                : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-white/50 dark:hover:bg-ink-800/50'
                             }`}
                           >
                             Case {index + 1}
@@ -1616,7 +1618,7 @@ const ProblemDetail: React.FC = () => {
                         {/* Input Section */}
                         <div>
                           <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Input</h4>
-                          <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+                          <div className="bg-gray-50 dark:bg-ink-900 rounded-lg p-3 border border-gray-200 dark:border-ink-600">
                             <pre className="text-sm font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
                               {problem.testCases.filter((tc: any) => tc.isPublic)[activeTestCaseTab]?.input || 'No input data'}
                             </pre>
@@ -1626,7 +1628,7 @@ const ProblemDetail: React.FC = () => {
                         {/* Expected Output Section */}
                         <div>
                           <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Expected</h4>
-                          <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
+                          <div className="bg-gray-50 dark:bg-ink-900 rounded-lg p-3 border border-gray-200 dark:border-ink-600">
                             <pre className="text-sm font-mono text-gray-800 dark:text-gray-200 whitespace-pre-wrap">
                               {problem.testCases.filter((tc: any) => tc.isPublic)[activeTestCaseTab]?.output || 'No expected output'}
                             </pre>
@@ -1638,7 +1640,7 @@ const ProblemDetail: React.FC = () => {
 
                   {/* Ready to Test Message */}
                   <div className="text-center py-6">
-                    <div className="bg-gray-100 dark:bg-gray-700 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
+                    <div className="bg-gray-100 dark:bg-ink-700 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3">
                       <Code className="h-6 w-6 text-gray-400" />
                     </div>
                     <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-1">Ready to test?</h4>
@@ -1657,18 +1659,18 @@ const ProblemDetail: React.FC = () => {
   // Maximized AI View
   if (isAiMaximized) {
     return (
-      <div className="fixed inset-0 bg-gray-100 dark:bg-gray-950 z-50 flex mt-[64px]">
+      <div className="fixed inset-0 bg-gray-100 dark:bg-ink-950 z-50 flex mt-[64px]">
         {/* Sidebar for Chat History */}
-        <div className="w-80 bg-white dark:bg-gray-850 border-r border-gray-200 dark:border-gray-750 flex flex-col shadow-lg">
-          <div className="p-4 border-b border-gray-200 dark:border-gray-750">
+        <div className="w-80 bg-white dark:bg-ink-900 border-r border-gray-200 dark:border-ink-600 flex flex-col shadow-lg">
+          <div className="p-4 border-b border-gray-200 dark:border-ink-600">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
-                <History className="h-5 w-5 mr-2 text-blue-600 dark:text-blue-400" />
+                <History className="h-5 w-5 mr-2 text-gold-700 dark:text-gold-400" />
                 Chat History
               </h2>
               <button
                 onClick={startNewChat}
-                className="p-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50"
+                className="p-2 bg-gold-500 hover:bg-gold-400 text-black rounded-lg transition-colors shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-gold-500 focus:ring-opacity-50"
                 title="Start New Chat"
               >
                 <Plus className="h-4 w-4" />
@@ -1696,8 +1698,8 @@ const ProblemDetail: React.FC = () => {
                     onClick={() => loadChatSession(session.sessionId)}
                     className={`w-full text-left p-3 rounded-lg border transition-colors shadow-sm ${
                       selectedHistorySession === session.sessionId
-                        ? "bg-blue-50 dark:bg-blue-900/20 border-blue-300 dark:border-blue-600 text-blue-900 dark:text-blue-100"
-                        : "bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200"
+                        ? "bg-gold-50 dark:bg-gold-500/10 border-gold-300 dark:border-gold-500/30 text-gold-800 dark:text-gold-400"
+                        : "bg-gray-50 dark:bg-ink-700 border-gray-200 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200"
                     }`}
                   >
                     <div className="font-medium text-sm truncate">
@@ -1719,15 +1721,15 @@ const ProblemDetail: React.FC = () => {
         </div>
 
         {/* Main Chat Content */}
-        <div className="flex-1 flex flex-col bg-gray-50 dark:bg-gray-900">
-          <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-750 bg-white dark:bg-gray-850 flex items-center justify-between shadow-sm flex-shrink-0">
+        <div className="flex-1 flex flex-col bg-gray-50 dark:bg-ink-900">
+          <div className="px-6 py-4 border-b border-gray-200 dark:border-ink-600 bg-white dark:bg-ink-900 flex items-center justify-between shadow-sm flex-shrink-0">
             <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 flex items-center">
-              <Bot className="h-5 w-5 mr-3 text-indigo-600" />
+              <Bot className="h-5 w-5 mr-3 text-gold-700" />
               AI Assistant - {problem.title}
             </h2>
             <button
               onClick={toggleAiMaximized}
-              className="flex items-center px-4 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors font-medium border border-transparent dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
+              className="flex items-center px-4 py-2 bg-gray-200 dark:bg-ink-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors font-medium border border-transparent dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
               title="Minimize AI Chat"
             >
               <Minimize2 className="h-5 w-5 mr-2" />
@@ -1747,7 +1749,7 @@ const ProblemDetail: React.FC = () => {
                     <button
                       key={index}
                       onClick={() => setAiPrompt(prompt)}
-                      className="px-4 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 rounded-full text-sm font-medium hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors border border-blue-200 dark:border-blue-700 shadow-sm"
+                      className="px-4 py-2 bg-gold-100 dark:bg-gold-500/10 text-gold-800 dark:text-gold-400 rounded-full text-sm font-medium hover:bg-gold-200 dark:hover:bg-gold-500/20 transition-colors border border-gold-300 dark:border-gold-500/30 shadow-sm"
                     >
                       {prompt}
                     </button>
@@ -1760,7 +1762,7 @@ const ProblemDetail: React.FC = () => {
               <div key={index} className="space-y-4">
                 {/* User Message */}
                 <div className="flex justify-end">
-                  <div className="max-w-3xl bg-blue-600 text-white p-3 rounded-xl shadow-md">
+                  <div className="max-w-3xl bg-gold-500 text-black p-3 rounded-xl shadow-md">
                     <div className="flex items-center mb-1">
                       <User className="h-4 w-4 mr-2" />
                       <span className="text-sm font-medium">You</span>
@@ -1774,16 +1776,16 @@ const ProblemDetail: React.FC = () => {
             ))}
             {aiLoading && (
               <div className="flex justify-start">
-                <div className="max-w-3xl bg-blue-50 dark:bg-blue-900/30 text-gray-900 dark:text-gray-100 p-3 rounded-xl shadow-md">
+                <div className="max-w-3xl bg-gold-50 dark:bg-gold-500/10 text-gray-900 dark:text-gray-100 p-3 rounded-xl shadow-md">
                   <div className="flex items-center mb-1">
-                    <Bot className="h-4 w-4 mr-2 text-blue-600 dark:text-blue-400" />
+                    <Bot className="h-4 w-4 mr-2 text-gold-700 dark:text-gold-400" />
                     <span className="text-sm font-medium">AI Assistant</span>
                   </div>
                   <div className="flex items-center mt-2">
                     <div className="animate-pulse flex space-x-2">
-                      <div className="h-2 w-2 bg-blue-400 rounded-full"></div>
-                      <div className="h-2 w-2 bg-blue-400 rounded-full delay-75"></div>
-                      <div className="h-2 w-2 bg-blue-400 rounded-full delay-150"></div>
+                      <div className="h-2 w-2 bg-gold-400 rounded-full"></div>
+                      <div className="h-2 w-2 bg-gold-400 rounded-full delay-75"></div>
+                      <div className="h-2 w-2 bg-gold-400 rounded-full delay-150"></div>
                     </div>
                   </div>
                 </div>
@@ -1796,7 +1798,7 @@ const ProblemDetail: React.FC = () => {
           </div>
 
           {/* AI Chat Input */}
-          <div className="p-4 border-t border-gray-200 dark:border-gray-750 bg-white dark:bg-gray-850 flex-shrink-0 shadow-lg">
+          <div className="p-4 border-t border-gray-200 dark:border-ink-600 bg-white dark:bg-ink-900 flex-shrink-0 shadow-lg">
             <div className="flex items-center space-x-3">
               <textarea
                 value={aiPrompt}
@@ -1808,7 +1810,7 @@ const ProblemDetail: React.FC = () => {
                   }
                 }}
                 rows={1}
-                className="flex-1 p-3 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 resize-none overflow-hidden pr-12 shadow-sm"
+                className="flex-1 p-3 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500 bg-gray-50 dark:bg-ink-800 text-gray-900 dark:text-gray-100 resize-none overflow-hidden pr-12 shadow-sm"
                 placeholder="Ask the AI assistant about this problem..."
                 disabled={aiLoading}
                 style={{ maxHeight: '150px' }}
@@ -1816,7 +1818,7 @@ const ProblemDetail: React.FC = () => {
               <button
                 onClick={generateResponse}
                 disabled={aiLoading}
-                className="p-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50"
+                className="p-3 bg-gold-500 hover:bg-gold-400 text-black rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-gold-500 focus:ring-opacity-50"
                 title="Send Message"
               >
                 {aiLoading ? (
@@ -1835,15 +1837,15 @@ const ProblemDetail: React.FC = () => {
   // Maximized DSA Visualizer View
   if (isVisualizerMaximized) {
     return (
-      <div className="fixed inset-0 bg-gray-100 dark:bg-gray-950 z-50 flex flex-col mt-[64px]">
-        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-750 bg-white dark:bg-gray-850 flex items-center justify-between shadow-sm flex-shrink-0">
+      <div className="fixed inset-0 bg-gray-100 dark:bg-ink-950 z-50 flex flex-col mt-[64px]">
+        <div className="px-6 py-4 border-b border-gray-200 dark:border-ink-600 bg-white dark:bg-ink-900 flex items-center justify-between shadow-sm flex-shrink-0">
           <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 flex items-center">
             <GraduationCap className="h-5 w-5 mr-3 text-emerald-600" />
             DSA Visualizer Learning
           </h2>
           <button
             onClick={toggleVisualizerMaximized}
-            className="flex items-center px-4 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors font-medium border border-transparent dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
+            className="flex items-center px-4 py-2 bg-gray-200 dark:bg-ink-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors font-medium border border-transparent dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
             title="Minimize Visualizer"
           >
             <Minimize2 className="h-5 w-5 mr-2" />
@@ -1895,9 +1897,9 @@ const ProblemDetail: React.FC = () => {
     const { timeComplexity, spaceComplexity, justification } = extractComplexity(complexityAiResponse);
 
     return (
-      <div className="fixed inset-0 bg-gray-100 dark:bg-gray-950 mt-[64px] flex flex-col z-50">
+      <div className="fixed inset-0 bg-gray-100 dark:bg-ink-950 mt-[64px] flex flex-col z-50">
         {/* Header */}
-        <div className="bg-white dark:bg-gray-850 border-b border-gray-200 dark:border-gray-750 px-6 py-4 flex-shrink-0 shadow-sm">
+        <div className="bg-white dark:bg-ink-900 border-b border-gray-200 dark:border-ink-600 px-6 py-4 flex-shrink-0 shadow-sm">
           <div className="flex items-center justify-between">
             <div className="flex items-center">
               <Zap className="h-6 w-6 mr-3 text-orange-500" />
@@ -1909,7 +1911,7 @@ const ProblemDetail: React.FC = () => {
             <div className="flex items-center space-x-4">
               <button
                 onClick={toggleComplexityAiMaximized}
-                className="flex items-center px-4 py-2 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors font-medium border border-transparent dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
+                className="flex items-center px-4 py-2 bg-gray-200 dark:bg-ink-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors font-medium border border-transparent dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
                 title="Minimize Complexity Analysis AI"
               >
                 <Minimize2 className="h-5 w-5 mr-2" />
@@ -1922,8 +1924,8 @@ const ProblemDetail: React.FC = () => {
         {/* Main Content - Split Layout */}
         <div className="flex-1 flex overflow-hidden">
           {/* Left Pane: Code Editor */}
-          <div className="flex-1 flex flex-col bg-white dark:bg-gray-850 border-r border-gray-200 dark:border-gray-750">
-            <div className="px-6 py-3 border-b border-gray-200 dark:border-gray-750 bg-gray-50 dark:bg-gray-900 flex-shrink-0 flex items-center justify-between">
+          <div className="flex-1 flex flex-col bg-white dark:bg-ink-900 border-r border-gray-200 dark:border-ink-600">
+            <div className="px-6 py-3 border-b border-gray-200 dark:border-ink-600 bg-gray-50 dark:bg-ink-900 flex-shrink-0 flex items-center justify-between">
               <h3 className="font-semibold text-gray-900 dark:text-gray-100 flex items-center">
                 <Code className="h-4 w-4 mr-2 text-emerald-500" />
                 Your Code
@@ -1931,7 +1933,7 @@ const ProblemDetail: React.FC = () => {
               <select
                 value={language}
                 onChange={(e) => handleLanguageChange(e.target.value)}
-                className="px-3 py-1 border border-gray-300 dark:border-gray-700 rounded-md focus:ring-1 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-sm"
+                className="px-3 py-1 border border-gray-300 dark:border-ink-600 rounded-md focus:ring-1 focus:ring-gold-500 focus:border-gold-500 bg-white dark:bg-ink-700 text-gray-900 dark:text-gray-100 text-sm"
               >
                 <option value="cpp">C++20</option>
                 <option value="java">Java</option>
@@ -1940,7 +1942,7 @@ const ProblemDetail: React.FC = () => {
               </select>
             </div>
             <div className="flex-1 relative p-4">
-              <div className="absolute inset-4 border border-gray-300 dark:border-gray-700 rounded-lg overflow-hidden shadow-inner">
+              <div className="absolute inset-4 border border-gray-300 dark:border-ink-600 rounded-lg overflow-hidden shadow-inner">
                 <CodeMirrorEditor
                   value={code}
                   onChange={setCode}
@@ -1954,16 +1956,16 @@ const ProblemDetail: React.FC = () => {
                 />
               </div>
             </div>
-            <div className="p-4 border-t border-gray-200 dark:border-gray-750 bg-gray-50 dark:bg-gray-900 flex-shrink-0 flex justify-end">
+            <div className="p-4 border-t border-gray-200 dark:border-ink-600 bg-gray-50 dark:bg-ink-900 flex-shrink-0 flex justify-end">
               <button
                 onClick={generateComplexityAnalysis}
                 disabled={complexityAiLoading || !token || !complexityCodeInput.trim()}
-                className="flex items-center px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-opacity-50"
+                className="flex items-center px-6 py-3 bg-gold-500 hover:bg-gold-400 text-black rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-gold-500 focus:ring-opacity-50"
                 title={!token ? "Please login to analyze code" : !complexityCodeInput.trim() ? "Please enter code to analyze" : ""}
               >
                 {complexityAiLoading ? (
                   <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
+                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-black border-t-transparent mr-2"></div>
                     Analyzing...
                   </>
                 ) : (
@@ -1977,14 +1979,14 @@ const ProblemDetail: React.FC = () => {
           </div>
 
           {/* Right Pane: Analysis Results */}
-          <div className="w-2/5 flex flex-col bg-white dark:bg-gray-850 shadow-lg">
-            <div className="px-6 py-3 border-b border-gray-200 dark:border-gray-750 bg-gray-50 dark:bg-gray-900 flex-shrink-0">
+          <div className="w-2/5 flex flex-col bg-white dark:bg-ink-900 shadow-lg">
+            <div className="px-6 py-3 border-b border-gray-200 dark:border-ink-600 bg-gray-50 dark:bg-ink-900 flex-shrink-0">
               <h3 className="font-semibold text-gray-900 dark:text-gray-100 flex items-center">
-                <Bot className="h-4 w-4 mr-2 text-blue-600 dark:text-blue-400" />
+                <Bot className="h-4 w-4 mr-2 text-gold-700 dark:text-gold-400" />
                 AI Complexity Analysis
               </h3>
             </div>
-            <div className="flex-1 p-4 overflow-y-auto bg-gray-50 dark:bg-gray-900">
+            <div className="flex-1 p-4 overflow-y-auto bg-gray-50 dark:bg-ink-900">
               {complexityAiLoading && (
                 <div className="text-center py-8">
                   <div className="animate-spin rounded-full h-8 w-8 border-2 border-orange-500 border-t-transparent mx-auto mb-4"></div>
@@ -1997,7 +1999,7 @@ const ProblemDetail: React.FC = () => {
                     <div className="flex-1 p-3 rounded-lg shadow-md bg-green-100 dark:bg-green-900/30 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-300 font-bold text-sm">
                       Time Complexity: {timeComplexity}
                     </div>
-                    <div className="flex-1 p-3 rounded-lg shadow-md bg-purple-100 dark:bg-purple-900/30 border border-purple-200 dark:border-purple-800 text-purple-800 dark:text-purple-300 font-bold text-sm">
+                    <div className="flex-1 p-3 rounded-lg shadow-md bg-gold-100 dark:bg-gold-500/10 border border-gold-300 dark:border-gold-500/30 text-gold-800 dark:text-gold-400 font-bold text-sm">
                       Space Complexity: {spaceComplexity}
                     </div>
                   </div>
@@ -2026,7 +2028,7 @@ const ProblemDetail: React.FC = () => {
 
   {(submissionResult || runResult) && (
   <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999] transition-opacity duration-300">
-    <div className="bg-white dark:bg-gray-850 border border-gray-300 dark:border-gray-700 rounded-xl shadow-2xl p-6 w-[90%] max-w-md text-center animate-fade-in">
+    <div className="bg-white dark:bg-ink-900 border border-gray-300 dark:border-ink-600 rounded-xl shadow-2xl p-6 w-[90%] max-w-md text-center animate-fade-in">
       <div className="text-4xl mb-4">
         {submissionResult?.status === "Accepted" ? "🎉" : "⚠️"}
       </div>
@@ -2056,7 +2058,7 @@ const ProblemDetail: React.FC = () => {
           setSubmissionResult(null);
           setRunResult(null);
         }}
-        className="px-4 py-2 mt-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all duration-200 shadow-sm"
+        className="px-4 py-2 mt-2 bg-gold-500 hover:bg-gold-400 text-black rounded-lg transition-all duration-200 shadow-sm"
       >
         OK
       </button>
@@ -2065,21 +2067,21 @@ const ProblemDetail: React.FC = () => {
 )}
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-950 flex flex-col transition-colors duration-200">
+    <div className="min-h-screen bg-gray-100 dark:bg-ink-950 flex flex-col transition-colors duration-200">
       {/* Mobile & Desktop Layout */}
       <div className="flex-1 flex flex-col md:flex-row overflow-hidden pt-2 md:pt-4">
         {/* Problem Description Panel - Full width on mobile, half width on desktop */}
-        <div className="w-full md:w-1/2 flex flex-col bg-white dark:bg-gray-850 md:border-r border-gray-200 dark:border-gray-750 shadow-lg">
+        <div className="w-full md:w-1/2 flex flex-col bg-white dark:bg-ink-900 md:border-r border-gray-200 dark:border-ink-600 shadow-lg">
           <div className="px-4 md:px-6 pt-4">
             <button
               onClick={() => navigate("/problems")}
-              className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 font-medium flex items-center mb-2 transition-colors"
+              className="text-gold-700 hover:text-gold-900 dark:text-gold-400 dark:hover:text-gold-300 font-medium flex items-center mb-2 transition-colors"
             >
               <ArrowLeft className="h-5 w-5 mr-2" />
               Back to Problems
             </button>
           </div>
-          <div className="px-4 md:px-6 py-4 border-b border-gray-200 dark:border-gray-750 flex-shrink-0">
+          <div className="px-4 md:px-6 py-4 border-b border-gray-200 dark:border-ink-600 flex-shrink-0">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">
               {problem.title}
             </h1>
@@ -2104,7 +2106,7 @@ const ProblemDetail: React.FC = () => {
             <div className="mt-3">
               <button
                 onClick={scrollToBottom}
-                className="flex items-center px-3 py-2 bg-gray-600 hover:bg-gray-700 dark:bg-gray-700 dark:hover:bg-gray-600 text-white rounded-lg transition-all duration-200 shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50 text-sm"
+                className="flex items-center px-3 py-2 bg-gray-600 hover:bg-gray-700 dark:bg-ink-700 dark:hover:bg-gray-600 text-white rounded-lg transition-all duration-200 shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50 text-sm"
               >
                 <ArrowDown className="h-4 w-4 mr-2" />
                 Go to Bottom
@@ -2112,13 +2114,13 @@ const ProblemDetail: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex-shrink-0 border-b border-gray-200 dark:border-gray-750 bg-gray-50 dark:bg-gray-900">
+          <div className="flex-shrink-0 border-b border-gray-200 dark:border-ink-600 bg-gray-50 dark:bg-ink-900">
             <nav className="flex overflow-x-auto md:overflow-x-visible scrollbar-thin space-x-0" style={{ WebkitOverflowScrolling: 'touch' }}>
               <button
                 onClick={() => handleTabChange("description")}
                 className={`flex-shrink-0 py-3 px-3 md:px-4 text-xs md:text-sm font-medium text-center border-b-2 transition-all duration-200 min-w-max ${
                   activeTab === "description"
-                    ? "border-blue-600 text-blue-600 dark:text-blue-400"
+                    ? "border-gold-500 text-gold-700 dark:text-gold-400"
                     : "border-transparent text-gray-700 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600 hover:text-gray-900 dark:hover:text-gray-100"
                 } flex items-center justify-center space-x-1 md:space-x-2`}
               >
@@ -2129,7 +2131,7 @@ const ProblemDetail: React.FC = () => {
                 onClick={() => handleTabChange("editorial")}
                 className={`flex-shrink-0 py-3 px-3 md:px-4 text-xs md:text-sm font-medium text-center border-b-2 transition-all duration-200 min-w-max ${
                   activeTab === "editorial"
-                    ? "border-blue-600 text-blue-600 dark:text-blue-400"
+                    ? "border-gold-500 text-gold-700 dark:text-gold-400"
                     : "border-transparent text-gray-700 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600 hover:text-gray-900 dark:hover:text-gray-100"
                 } flex items-center justify-center space-x-1 md:space-x-2`}
               >
@@ -2140,7 +2142,7 @@ const ProblemDetail: React.FC = () => {
                 onClick={() => handleTabChange("submissions")}
                 className={`flex-shrink-0 py-3 px-3 md:px-4 text-xs md:text-sm font-medium text-center border-b-2 transition-all duration-200 min-w-max ${
                   activeTab === "submissions"
-                    ? "border-blue-600 text-blue-600 dark:text-blue-400"
+                    ? "border-gold-500 text-gold-700 dark:text-gold-400"
                     : "border-transparent text-gray-700 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600 hover:text-gray-900 dark:hover:text-gray-100"
                 } flex items-center justify-center space-x-1 md:space-x-2`}
               >
@@ -2151,12 +2153,24 @@ const ProblemDetail: React.FC = () => {
                 onClick={() => handleTabChange("solutions")}
                 className={`flex-shrink-0 py-3 px-3 md:px-4 text-xs md:text-sm font-medium text-center border-b-2 transition-all duration-200 min-w-max ${
                   activeTab === "solutions"
-                    ? "border-blue-600 text-blue-600 dark:text-blue-400"
+                    ? "border-gold-500 text-gold-700 dark:text-gold-400"
                     : "border-transparent text-gray-700 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600 hover:text-gray-900 dark:hover:text-gray-100"
                 } flex items-center justify-center space-x-1 md:space-x-2`}
               >
                 <Code className="h-4 md:h-5 w-4 md:w-5" />
                 <span>Solutions</span>
+              </button>
+
+              <button
+                onClick={() => handleTabChange("insights")}
+                className={`flex-shrink-0 py-3 px-3 md:px-4 text-xs md:text-sm font-medium text-center border-b-2 transition-all duration-200 min-w-max ${
+                  activeTab === "insights"
+                    ? "border-gold-500 text-gold-700 dark:text-gold-400"
+                    : "border-transparent text-gray-700 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600 hover:text-gray-900 dark:hover:text-gray-100"
+                } flex items-center justify-center space-x-1 md:space-x-2`}
+              >
+                <Lightbulb className="h-4 md:h-5 w-4 md:w-5" />
+                <span>Insights</span>
               </button>
 
               {/* Submission Tabs - Added Dynamically */}
@@ -2169,7 +2183,7 @@ const ProblemDetail: React.FC = () => {
                   }}
                   className={`flex-shrink-0 py-3 px-3 md:px-4 text-xs md:text-sm font-medium text-center border-b-2 transition-all duration-200 min-w-max group flex items-center space-x-2 ${
                     activeTab === "submissions" && activeSubmissionTab === submission._id
-                      ? "border-blue-600 text-blue-600 dark:text-blue-400"
+                      ? "border-gold-500 text-gold-700 dark:text-gold-400"
                       : "border-transparent text-gray-700 dark:text-gray-400 hover:border-gray-300 dark:hover:border-gray-600"
                   }`}
                 >
@@ -2189,7 +2203,7 @@ const ProblemDetail: React.FC = () => {
             </nav>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 md:p-6 bg-gray-50 dark:bg-gray-900 custom-scrollbar">
+          <div className="flex-1 overflow-y-auto p-4 md:p-6 bg-gray-50 dark:bg-ink-900 custom-scrollbar">
             {activeTab === "description" && (
               <div className="prose dark:prose-invert max-w-none text-gray-800 dark:text-gray-200">
                 <h2 className="text-xl font-semibold mb-3 text-gray-900 dark:text-gray-100">Problem Description</h2>
@@ -2197,18 +2211,18 @@ const ProblemDetail: React.FC = () => {
 
                 <h3 className="text-lg font-semibold mb-2 text-gray-900 dark:text-gray-100">Examples</h3>
                 {problem.examples.map((example, index) => (
-                  <div key={index} className="bg-gray-100 dark:bg-gray-800 p-4 rounded-lg mb-4 border border-gray-200 dark:border-gray-700 shadow-sm">
+                  <div key={index} className="bg-gray-100 dark:bg-ink-800 p-4 rounded-lg mb-4 border border-gray-200 dark:border-ink-600 shadow-sm">
                     <p className="font-medium text-gray-700 dark:text-gray-300 mb-1">Example {index + 1}:</p>
                     <div className="space-y-2 text-sm">
                       <div>
                         <span className="font-semibold text-gray-800 dark:text-gray-200">Input:</span>{" "}
-                        <pre className="inline bg-gray-200 dark:bg-gray-700 p-1 rounded font-mono text-gray-900 dark:text-gray-100">
+                        <pre className="inline bg-gray-200 dark:bg-ink-700 p-1 rounded font-mono text-gray-900 dark:text-gray-100">
                           {example.input}
                         </pre>
                       </div>
                       <div>
                         <span className="font-semibold text-gray-800 dark:text-gray-200">Output:</span>{" "}
-                        <pre className="inline bg-gray-200 dark:bg-gray-700 p-1 rounded font-mono text-gray-900 dark:text-gray-100">
+                        <pre className="inline bg-gray-200 dark:bg-ink-700 p-1 rounded font-mono text-gray-900 dark:text-gray-100">
                           {example.output}
                         </pre>
                       </div>
@@ -2224,7 +2238,7 @@ const ProblemDetail: React.FC = () => {
 
                 <h3 className="text-lg font-semibold mb-2 text-gray-900 dark:text-gray-100">Constraints</h3>
                 <div 
-                className="bg-gray-100 dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm mb-6"
+                className="bg-gray-100 dark:bg-ink-800 p-4 rounded-lg border border-gray-200 dark:border-ink-600 shadow-sm mb-6"
                 dangerouslySetInnerHTML={{ __html: problem.constraints }} />
 
                 <h3 className="text-lg font-semibold mb-2 text-gray-900 dark:text-gray-100 mt-6">Tags</h3>
@@ -2232,7 +2246,7 @@ const ProblemDetail: React.FC = () => {
                   {problem.tags.map((tag, index) => (
                     <span
                       key={index}
-                      className="px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 text-xs font-medium rounded-full border border-blue-200 dark:border-blue-700"
+                      className="px-3 py-1 bg-gold-100 dark:bg-gold-500/10 text-gold-800 dark:text-gold-400 text-xs font-medium rounded-full border border-gold-300 dark:border-gold-500/30"
                     >
                       {tag}
                     </span>
@@ -2244,7 +2258,7 @@ const ProblemDetail: React.FC = () => {
                   {problem.companies.map((company, index) => (
                     <span
                       key={index}
-                      className="px-3 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-200 text-xs font-medium rounded-full border border-purple-200 dark:border-purple-700"
+                      className="px-3 py-1 bg-gold-100 dark:bg-gold-500/10 text-gold-800 dark:text-gold-400 text-xs font-medium rounded-full border border-gold-300 dark:border-gold-500/30"
                     >
                       {company}
                     </span>
@@ -2257,7 +2271,7 @@ const ProblemDetail: React.FC = () => {
               <div className="text-gray-800 dark:text-gray-200">
                 <h2 className="text-xl font-semibold mb-3 text-gray-900 dark:text-gray-100">Editorial</h2>
                 {editorial ? (
-                  <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md border border-gray-200 dark:border-gray-700">
+                  <div className="bg-white dark:bg-ink-800 p-6 rounded-lg shadow-md border border-gray-200 dark:border-ink-600">
                     {editorial.written && (
                       <div className="prose dark:prose-invert max-w-none mb-6" dangerouslySetInnerHTML={{ __html: editorial.written }} />
                     )}
@@ -2286,7 +2300,7 @@ const ProblemDetail: React.FC = () => {
                     )}
                   </div>
                 ) : (
-                  <div className="text-center py-8 bg-gray-100 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+                  <div className="text-center py-8 bg-gray-100 dark:bg-ink-800 rounded-lg border border-gray-200 dark:border-ink-600">
                     <Video className="h-8 w-8 mx-auto mb-2 opacity-50 text-gray-600 dark:text-gray-400" />
                     <p className="text-gray-600 dark:text-gray-400">Editorial not available yet.</p>
                   </div>
@@ -2305,7 +2319,7 @@ const ProblemDetail: React.FC = () => {
                       return (
                         <div>
                           <div className="mb-4">
-                            <div className="flex items-center justify-between mb-3 p-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+                            <div className="flex items-center justify-between mb-3 p-4 rounded-lg border border-gray-200 dark:border-ink-600 bg-white dark:bg-ink-800">
                               <div className="flex items-center space-x-2">
                                 {getStatusIcon(activeSubmission.status)}
                                 <span className={`font-semibold text-lg ${getStatusColor(activeSubmission.status)}`}>
@@ -2343,8 +2357,8 @@ const ProblemDetail: React.FC = () => {
                             onClick={() => handleSubmissionClick(submission)}
                             className={`p-4 rounded-lg border cursor-pointer transition-all duration-200 shadow-sm ${
                               openSubmissionTabs.some(tab => tab._id === submission._id)
-                                ? "border-blue-400 dark:border-blue-600 bg-blue-50 dark:bg-blue-900/20"
-                                : "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600"
+                                ? "border-gold-500 dark:border-gold-500/30 bg-gold-50 dark:bg-gold-500/10"
+                                : "border-gray-200 dark:border-ink-600 bg-white dark:bg-ink-800 hover:border-gray-300 dark:hover:border-gray-600"
                             }`}
                           >
                             <div className="flex items-center justify-between mb-2">
@@ -2380,7 +2394,7 @@ const ProblemDetail: React.FC = () => {
                         ))}
                       </div>
                     ) : (
-                      <div className="text-center py-8 bg-gray-100 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+                      <div className="text-center py-8 bg-gray-100 dark:bg-ink-800 rounded-lg border border-gray-200 dark:border-ink-600">
                         <History className="h-8 w-8 mx-auto mb-2 opacity-50 text-gray-600 dark:text-gray-400" />
                         <p className="text-gray-600 dark:text-gray-400">No submissions yet. Run or submit your code!</p>
                       </div>
@@ -2388,6 +2402,10 @@ const ProblemDetail: React.FC = () => {
                   </>
                 )}
               </div>
+            )}
+
+            {activeTab === "insights" && (problem as any)?._id && (
+              <CommunityInsights problemId={(problem as any)._id} />
             )}
 
             {activeTab === "solutions" && (
@@ -2409,10 +2427,10 @@ const ProblemDetail: React.FC = () => {
                             disabled={!isAvailable}
                             className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 border ${
                               isActive && isAvailable
-                                ? 'bg-blue-600 text-white border-blue-600 shadow-md'
+                                ? 'bg-gold-500 text-black border-gold-500 shadow-md'
                                 : isAvailable
-                                ? 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600'
-                                : 'bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-600 border-gray-200 dark:border-gray-700 cursor-not-allowed'
+                                ? 'bg-white dark:bg-ink-700 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600'
+                                : 'bg-gray-100 dark:bg-ink-800 text-gray-400 dark:text-gray-600 border-gray-200 dark:border-ink-600 cursor-not-allowed'
                             }`}
                           >
                             {lang === 'cpp' ? 'C++' : 
@@ -2433,8 +2451,8 @@ const ProblemDetail: React.FC = () => {
                       
                       if (selectedSolution) {
                         return (
-                          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 overflow-hidden">
-                            <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-750 border-b border-gray-200 dark:border-gray-700">
+                          <div className="bg-white dark:bg-ink-800 rounded-lg shadow-md border border-gray-200 dark:border-ink-600 overflow-hidden">
+                            <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-ink-700 border-b border-gray-200 dark:border-ink-600">
                               <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                                 {selectedSolutionLanguage === 'cpp' ? 'C++' : 
                                  selectedSolutionLanguage === 'java' ? 'Java' : 
@@ -2449,14 +2467,14 @@ const ProblemDetail: React.FC = () => {
                                       editor.codemirror.getEditor().execCommand('selectAll');
                                     }
                                   }}
-                                  className="flex items-center px-3 py-1.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-md text-sm font-medium transition-colors border border-transparent dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
+                                  className="flex items-center px-3 py-1.5 bg-gray-200 dark:bg-ink-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-md text-sm font-medium transition-colors border border-transparent dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
                                   title="Select all code"
                                 >
                                   <Copy className="h-4 w-4 mr-2" /> Select All
                                 </button>
                                 <button
                                   onClick={() => copyToClipboard(selectedSolution.completeCode)}
-                                  className="flex items-center px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-md text-sm font-medium transition-colors"
+                                  className="flex items-center px-3 py-1.5 bg-gold-500 hover:bg-gold-400 text-black rounded-md text-sm font-medium transition-colors"
                                   title="Copy entire code"
                                 >
                                   <Copy className="h-4 w-4 mr-2" /> Copy Code
@@ -2478,7 +2496,7 @@ const ProblemDetail: React.FC = () => {
                         );
                       } else {
                         return (
-                          <div className="text-center py-8 bg-gray-100 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+                          <div className="text-center py-8 bg-gray-100 dark:bg-ink-800 rounded-lg border border-gray-200 dark:border-ink-600">
                             <Code className="h-8 w-8 mx-auto mb-2 opacity-50 text-gray-600 dark:text-gray-400" />
                             <p className="text-gray-600 dark:text-gray-400">
                               Solution not available for {selectedSolutionLanguage === 'cpp' ? 'C++' : 
@@ -2495,7 +2513,7 @@ const ProblemDetail: React.FC = () => {
                     })()}
                   </div>
                 ) : (
-                  <div className="text-center py-8 bg-gray-100 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+                  <div className="text-center py-8 bg-gray-100 dark:bg-ink-800 rounded-lg border border-gray-200 dark:border-ink-600">
                     <Code className="h-8 w-8 mx-auto mb-2 opacity-50 text-gray-600 dark:text-gray-400" />
                     <p className="text-gray-600 dark:text-gray-400">Official solutions not available yet.</p>
                   </div>
@@ -2505,9 +2523,9 @@ const ProblemDetail: React.FC = () => {
           </div>
           
           {/* Mobile Code Editor Section - Only visible on mobile */}
-          <div className="block md:hidden border-t border-gray-200 dark:border-gray-750">
+          <div className="block md:hidden border-t border-gray-200 dark:border-ink-600">
             {/* Mobile Code Editor Header */}
-            <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-750 bg-gray-50 dark:bg-gray-900">
+            <div className="px-4 py-3 border-b border-gray-200 dark:border-ink-600 bg-gray-50 dark:bg-ink-900">
               <div className="flex items-center justify-between">
                 <div className="flex items-center">
                   <h3 className="font-semibold text-gray-900 dark:text-gray-100 flex items-center text-sm">
@@ -2517,7 +2535,7 @@ const ProblemDetail: React.FC = () => {
                   <select
                     value={language}
                     onChange={(e) => handleLanguageChange(e.target.value)}
-                    className="ml-3 px-2 py-1 border border-gray-300 dark:border-gray-700 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-xs"
+                    className="ml-3 px-2 py-1 border border-gray-300 dark:border-ink-600 rounded focus:ring-1 focus:ring-gold-500 focus:border-gold-500 bg-white dark:bg-ink-700 text-gray-900 dark:text-gray-100 text-xs"
                   >
                     <option value="cpp">C++20</option>
                     <option value="java">Java</option>
@@ -2529,7 +2547,7 @@ const ProblemDetail: React.FC = () => {
                   {/* Maximize button removed for mobile */}
                   <button
                     onClick={handleResetCode}
-                    className="px-2 py-1 text-xs bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded transition-colors"
+                    className="px-2 py-1 text-xs bg-gray-200 dark:bg-ink-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded transition-colors"
                     title="Reset"
                   >
                     Reset
@@ -2554,7 +2572,7 @@ const ProblemDetail: React.FC = () => {
             </div>
 
             {/* Mobile Console Output - Only console, no duplicate buttons */}
-            <div className="bg-gray-50 dark:bg-gray-900">
+            <div className="bg-gray-50 dark:bg-ink-900">
               <ConsoleOutput 
                 ref={consoleOutputRef}
                 publicTestCases={problem?.testCases?.filter((tc: any) => tc.isPublic) || []}
@@ -2568,9 +2586,9 @@ const ProblemDetail: React.FC = () => {
         </div>
 
         {/* Desktop Code Editor Panel - Hidden on mobile */}
-        <div className="hidden md:flex w-1/2 flex-col bg-white dark:bg-gray-850 shadow-lg relative">
+        <div className="hidden md:flex w-1/2 flex-col bg-white dark:bg-ink-900 shadow-lg relative">
           {/* Code Editor Header */}
-          <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-750 bg-gray-50 dark:bg-gray-900 flex-shrink-0">
+          <div className="px-6 py-4 border-b border-gray-200 dark:border-ink-600 bg-gray-50 dark:bg-ink-900 flex-shrink-0">
             <div className="flex items-center justify-between">
               <div className="flex items-center">
                 <h3 className="font-semibold text-gray-900 dark:text-gray-100 flex items-center">
@@ -2580,7 +2598,7 @@ const ProblemDetail: React.FC = () => {
                 <select
                   value={language}
                   onChange={(e) => handleLanguageChange(e.target.value)}
-                  className="ml-4 px-3 py-1.5 border border-gray-300 dark:border-gray-700 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 text-sm shadow-sm"
+                  className="ml-4 px-3 py-1.5 border border-gray-300 dark:border-ink-600 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500 bg-white dark:bg-ink-700 text-gray-900 dark:text-gray-100 text-sm shadow-sm"
                 >
                   <option value="cpp">C++20</option>
                   <option value="java">Java</option>
@@ -2613,12 +2631,12 @@ const ProblemDetail: React.FC = () => {
                 <button
                   onClick={handleSubmit}
                   disabled={submitting || !token}
-                  className="flex items-center px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 text-sm"
+                  className="flex items-center px-3 py-1.5 bg-gold-500 hover:bg-gold-400 text-black rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-gold-500 focus:ring-opacity-50 text-sm"
                   title={!token ? "Please login to submit code" : ""}
                 >
                   {submitting ? (
                     <>
-                      <div className="animate-spin rounded-full h-3 w-3 border-2 border-white border-t-transparent mr-1.5"></div>
+                      <div className="animate-spin rounded-full h-3 w-3 border-2 border-black border-t-transparent mr-1.5"></div>
                       Submitting...
                     </>
                   ) : (
@@ -2645,7 +2663,7 @@ const ProblemDetail: React.FC = () => {
                       setRunResult(null)
                       setSubmissionResult(null)
                     }}
-                    className="px-3 py-1.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors text-sm font-medium border border-transparent dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
+                    className="px-3 py-1.5 bg-gray-200 dark:bg-ink-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors text-sm font-medium border border-transparent dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
                     title="Clear Results"
                   >
                     Clear Results
@@ -2661,7 +2679,7 @@ const ProblemDetail: React.FC = () => {
                 </button>
                 <button
                   onClick={toggleCodeEditorMaximized}
-                  className="flex items-center px-3 py-1.5 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors text-sm font-medium border border-transparent dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
+                  className="flex items-center px-3 py-1.5 bg-gray-200 dark:bg-ink-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 rounded-lg transition-colors text-sm font-medium border border-transparent dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
                   title="Maximize Code Editor"
                 >
                   <Maximize2 className="h-4 w-4 mr-2" />
@@ -2670,7 +2688,7 @@ const ProblemDetail: React.FC = () => {
 
                 {/* Settings Dropdown - Now properly positioned relative to its container */}
                 {showSettings && (
-                  <div className="settings-dropdown absolute top-12 right-0 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg p-4 z-50 min-w-64">
+                  <div className="settings-dropdown absolute top-12 right-0 bg-white dark:bg-ink-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg p-4 z-50 min-w-64">
                     <div className="flex items-center justify-between mb-3">
                       <h3 className="font-semibold">Editor Settings</h3>
                       <button
@@ -2740,7 +2758,7 @@ const ProblemDetail: React.FC = () => {
                       </button>
                       <button
                         onClick={handleApplySettings}
-                        className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm font-medium transition-colors"
+                        className="px-3 py-1.5 bg-gold-500 hover:bg-gold-400 text-black rounded text-sm font-medium transition-colors"
                       >
                         Apply
                       </button>
@@ -2759,8 +2777,8 @@ const ProblemDetail: React.FC = () => {
               </div>
             )}
             {selectedSubmission && (
-              <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                <p className="text-blue-800 dark:text-blue-300 text-sm">
+              <div className="mt-3 p-3 bg-gold-50 dark:bg-gold-500/10 border border-gold-300 dark:border-gold-500/30 rounded-lg">
+                <p className="text-gold-800 dark:text-gold-400 text-sm">
                   📝 Viewing code from submission: {selectedSubmission.status} (
                   {new Date(selectedSubmission.date).toLocaleDateString()})
                 </p>
@@ -2770,7 +2788,7 @@ const ProblemDetail: React.FC = () => {
 
           {/* Code Editor */}
           <div className="flex-1 relative p-4">
-            <div className="absolute inset-4 border border-gray-300 dark:border-gray-700 rounded-lg overflow-hidden shadow-inner">
+            <div className="absolute inset-4 border border-gray-300 dark:border-ink-600 rounded-lg overflow-hidden shadow-inner">
               <CodeMirrorEditor
                 value={code}
                 onChange={setCode}
@@ -2786,7 +2804,7 @@ const ProblemDetail: React.FC = () => {
           </div>
 
           {/* Console Output Component - Below code editor */}
-          <div className="flex-shrink-0 border-t border-gray-200 dark:border-gray-750 bg-gray-50 dark:bg-gray-900">
+          <div className="flex-shrink-0 border-t border-gray-200 dark:border-ink-600 bg-gray-50 dark:bg-ink-900">
             <ConsoleOutput 
               ref={consoleOutputRef}
               publicTestCases={problem?.testCases?.filter((tc: any) => tc.isPublic) || []}
@@ -2807,7 +2825,7 @@ const ProblemDetail: React.FC = () => {
             {/* DSA Visualizer Learning Button */}
             <button
               onClick={handleDsaVisualizerClick}
-              className="p-3 md:p-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-emerald-500 focus:ring-opacity-75 animate-bounce-slow"
+              className="p-3 md:p-4 bg-ink-900 hover:bg-ink-800 text-gold-400 border-2 border-gold-500 shadow-gold-glow rounded-full shadow-lg hover:shadow-xl transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-gold-500 focus:ring-opacity-75 animate-bounce-slow"
               title="DSA Visualizer Learning"
               style={{ width: '78px', height: '78px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             >
@@ -2817,7 +2835,7 @@ const ProblemDetail: React.FC = () => {
             {/* Analyse Time and Space Complexity Button */}
             <button
               onClick={toggleComplexityAiMaximized}
-              className="p-3 md:p-4 bg-orange-600 hover:bg-orange-700 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-orange-500 focus:ring-opacity-75 animate-bounce-slow"
+              className="p-3 md:p-4 bg-gold-gradient hover:brightness-110 text-black border-2 border-gold-700 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-gold-500 focus:ring-opacity-75 animate-bounce-slow"
               title="Analyse Time and Space Complexity of Current Code"
               style={{ width: '78px', height: '78px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             >
@@ -2827,7 +2845,7 @@ const ProblemDetail: React.FC = () => {
             {/* Existing Floating AI Chat Button */}
             <button
               onClick={toggleAiMaximized}
-              className="p-3 md:p-4 bg-purple-600 hover:bg-purple-700 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-purple-500 focus:ring-opacity-75 animate-bounce-slow"
+              className="p-3 md:p-4 bg-gold-500 hover:bg-gold-400 text-black rounded-full shadow-lg hover:shadow-xl transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-gold-500 focus:ring-opacity-75 animate-bounce-slow"
               title="Open AI Chat"
               style={{ width: '78px', height: '78px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             >
@@ -2862,7 +2880,7 @@ const ProblemDetail: React.FC = () => {
                 setShowResultCard(false)
                 setResultCardData(null)
               }}
-              className="absolute top-4 right-4 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white/80 hover:bg-white dark:bg-gray-700/80 dark:hover:bg-gray-600 transition-all duration-200 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white shadow-md hover:shadow-lg transform hover:scale-110"
+              className="absolute top-4 right-4 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white/80 hover:bg-white dark:bg-ink-700/80 dark:hover:bg-gray-600 transition-all duration-200 text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white shadow-md hover:shadow-lg transform hover:scale-110"
               title="Close"
               type="button"
             >
@@ -2966,14 +2984,14 @@ const ProblemDetail: React.FC = () => {
                         setShowResultCard(false)
                         setResultCardData(null)
                       }}
-                      className="flex-1 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-6 py-3 rounded-lg font-medium shadow-lg transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50"
+                      className="flex-1 bg-gradient-to-r from-gold-400 to-gold-500 hover:from-gold-300 hover:to-gold-400 text-black px-6 py-3 rounded-lg font-medium shadow-lg transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-gold-500 focus:ring-opacity-50"
                     >
                       <Code className="w-4 h-4 mr-2 inline" />
                       Try Again
                     </button>
                     <button
                       onClick={() => navigate('/problems')}
-                      className="flex-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 px-6 py-3 rounded-lg font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-gray-500 focus:ring-opacity-50"
+                      className="flex-1 bg-white dark:bg-ink-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 px-6 py-3 rounded-lg font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-gray-500 focus:ring-opacity-50"
                     >
                       Other Problems
                     </button>
@@ -2992,7 +3010,7 @@ const ProblemDetail: React.FC = () => {
                         setShowResultCard(false)
                         setResultCardData(null)
                       }}
-                      className="flex-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 px-6 py-3 rounded-lg font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-gray-500 focus:ring-opacity-50"
+                      className="flex-1 bg-white dark:bg-ink-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 px-6 py-3 rounded-lg font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-gray-500 focus:ring-opacity-50"
                     >
                       Continue Coding
                     </button>

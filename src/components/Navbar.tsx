@@ -55,8 +55,8 @@ const Navbar: React.FC = () => {
   return (
     <nav className={`sticky top-0 z-50 border-b transition-colors duration-200 ${
       isDark 
-        ? 'bg-gray-800 border-gray-800' 
-        : 'bg-white border-gray-200'
+        ? 'glass-black border-transparent' 
+        : 'bg-white/85 backdrop-blur-md border-yellow-700/20'
     }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
@@ -66,12 +66,10 @@ const Navbar: React.FC = () => {
             onClick={() => handleNavigation('/')} 
             className="flex items-center space-x-2 group"
           >
-            <div className="p-1.5 rounded-lg bg-gradient-to-br from-orange-600 to-orange-700">
-              <Code className="h-5 w-5 text-white" />
+            <div className="p-1.5 rounded-lg bg-gradient-to-br from-yellow-300 to-yellow-600 shadow-gold-sm">
+              <Code className="h-5 w-5 text-black" />
             </div>
-            <span className={`text-xl font-bold ${
-              isDark ? 'text-white' : 'text-gray-900'
-            }`}>
+            <span className="text-xl font-extrabold tracking-tight text-gold-gradient">
               CodeThrone
             </span>
           </Link>
@@ -88,10 +86,10 @@ const Navbar: React.FC = () => {
                   className={`px-4 py-2.5 text-base font-semibold transition-all duration-200 rounded-lg whitespace-nowrap ${
                     active
                       ? isDark 
-                        ? 'bg-blue-900/30 text-blue-400 shadow-md' 
-                        : 'bg-blue-50 text-blue-600 shadow-md'
+                        ? 'text-yellow-300 border-b-2 border-yellow-400 rounded-b-none bg-yellow-400/5' 
+                        : 'text-yellow-800 border-b-2 border-yellow-600 rounded-b-none bg-yellow-50'
                       : isDark 
-                        ? 'text-gray-300 hover:text-white hover:bg-gray-700/40' 
+                        ? 'text-gray-300 hover:text-white hover:bg-yellow-400/10' 
                         : 'text-gray-700 hover:text-gray-900 hover:bg-gray-100'
                   }`}
                 >
@@ -160,8 +158,8 @@ const Navbar: React.FC = () => {
                         className="w-6 h-6 rounded-full object-cover"
                       />
                     ) : (
-                      <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
-                        <User className="h-3 w-3 text-white" />
+                      <div className="w-6 h-6 bg-gradient-to-br from-yellow-300 to-yellow-600 text-black rounded-full flex items-center justify-center">
+                        <User className="h-3 w-3 text-black" />
                       </div>
                     )}
                     <span className={`text-sm font-medium ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>
@@ -173,7 +171,7 @@ const Navbar: React.FC = () => {
                   {isProfileOpen && (
                     <div className={`absolute right-0 mt-2 w-48 rounded-lg shadow-lg border py-1 ${
                       isDark
-                        ? 'bg-gray-800 border-gray-700'
+                        ? 'bg-ink-800 border-yellow-400/20'
                         : 'bg-white border-gray-200'
                     }`}>
                       {user.role === 'admin' && (
@@ -231,7 +229,7 @@ const Navbar: React.FC = () => {
                 </Link>
                 <Link
                   to="/register"
-                  className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors duration-200"
+                  className="btn-gold px-4 py-2 rounded-lg text-sm"
                 >
                   Start Learning →
                 </Link>
@@ -263,7 +261,7 @@ const Navbar: React.FC = () => {
             
             {/* Mobile Menu */}
             <div className={`fixed top-0 left-0 w-80 h-full z-50 lg:hidden transform transition-transform duration-300 ${
-              isDark ? 'bg-gray-900 border-r border-gray-800' : 'bg-white border-r border-gray-200'
+              isDark ? 'bg-ink-900 border-r border-yellow-400/15' : 'bg-white border-r border-gray-200'
             } shadow-2xl`}>
               {/* Header */}
               <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-800">
@@ -272,7 +270,7 @@ const Navbar: React.FC = () => {
                   className="flex items-center space-x-2"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
-                  <Code className="h-8 w-8 text-blue-600" />
+                  <Code className="h-8 w-8 text-yellow-600 dark:text-yellow-400" />
                   <span className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
                     CodeThrone
                   </span>
@@ -300,7 +298,7 @@ const Navbar: React.FC = () => {
                       onClick={() => handleNavigation(item.path)}
                       className={`block px-4 py-3 rounded-lg text-sm font-medium transition-colors duration-200 ${
                         active
-                          ? isDark ? 'text-blue-400 bg-blue-900/20' : 'text-blue-600 bg-blue-50'
+                          ? isDark ? 'text-yellow-300 bg-yellow-400/10' : 'text-yellow-800 bg-yellow-50'
                           : isDark ? 'text-gray-300 hover:text-white hover:bg-gray-800' : 'text-gray-700 hover:text-gray-900 hover:bg-gray-50'
                       }`}
                     >
@@ -389,7 +387,7 @@ const Navbar: React.FC = () => {
                   <Link
                     to="/register"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="block w-full px-4 py-3 text-center text-sm font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
+                    className="block w-full px-4 py-3 text-center text-sm btn-gold rounded-lg"
                   >
                     Start Learning →
                   </Link>

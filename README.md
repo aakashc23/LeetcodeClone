@@ -174,3 +174,17 @@ For questions, suggestions, or support, please open an issue in the GitHub repos
 
 ---
 *Thank you for being a part of Building Wonders!*
+
+## 🧪 Demo data
+
+Populate a local database with demo users, 8 problems (with code templates, hidden tests and editorials), "Approaches & Insights" discussions for the Community Insights feature, announcements, contests and a Problem of the Day:
+
+```bash
+cd backend
+npm run seed             # create/update demo data (idempotent, safe to re-run)
+node seed.js --reset     # remove only the demo records, then re-seed
+```
+
+Uses `MONGODB_URI` (default `mongodb://localhost:27017/codearena`). It never drops collections, and refuses to run when `NODE_ENV=production` unless `--force` is passed.
+
+Logins: `admin@demo.codethrone.dev` / `Admin@123` (admin) and `aakash@`, `priya@`, `rahul@`, `sneha@demo.codethrone.dev` / `Demo@123`.

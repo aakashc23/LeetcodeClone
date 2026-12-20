@@ -62,7 +62,7 @@ interface ProblemEditorial {
 
 // Custom Components (Updated for dark mode)
 const Card: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = "" }) => (
-  <div className={`bg-white rounded-xl shadow-lg border border-gray-100 dark:bg-gray-800 dark:border-gray-700 ${className}`}>{children}</div>
+  <div className={`bg-white rounded-xl shadow-lg border border-gray-100 dark:bg-ink-800 dark:border-ink-600 ${className}`}>{children}</div>
 )
 
 const CardHeader: React.FC<{ children: React.ReactNode }> = ({ children }) => <div className="p-6">{children}</div>
@@ -88,13 +88,13 @@ const Button: React.FC<{
   size?: "sm" | "default" | "lg"
 }> = ({ children, onClick, disabled = false, className = "", variant = "default", size = "default" }) => {
   const baseClasses =
-    "inline-flex items-center justify-center rounded-lg font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none"
+    "inline-flex items-center justify-center rounded-lg font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none"
 
   const variantClasses = {
-    default: "bg-blue-600 text-white hover:bg-blue-700 shadow-md hover:shadow-lg dark:bg-blue-700 dark:hover:bg-blue-800",
+    default: "bg-gold-500 text-black hover:bg-gold-400 shadow-md hover:shadow-lg dark:bg-gold-500 dark:hover:bg-gold-500/20",
     outline: "border-2 border-gray-300 bg-white text-gray-700 hover:bg-gray-50 hover:border-gray-400 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600",
     success: "bg-green-600 text-white hover:bg-green-700 shadow-md hover:shadow-lg dark:bg-green-700 dark:hover:bg-green-800",
-    secondary: "bg-gray-600 text-white hover:bg-gray-700 shadow-md hover:shadow-lg dark:bg-gray-700 dark:hover:bg-gray-800",
+    secondary: "bg-gray-600 text-white hover:bg-gray-700 shadow-md hover:shadow-lg dark:bg-gray-700 dark:hover:bg-ink-800",
   }
 
   const sizeClasses = {
@@ -304,16 +304,16 @@ const ContestProblems: React.FC = () => {
 
   // Define your background classes here, assuming they are in your global CSS
   // You would need to add CSS like this:
-  // .bg-light-gradient { background: linear-gradient(to bottom right, #eff6ff, #e0e7ff); }
+  // .bg-light-gradient { background: linear-gradient(to bottom right, #eff6ff, #FAFAF9); }
   // .dark .bg-dark-gradient { background: linear-gradient(to bottom right, #1a202c, #2d3748); }
-  const pageBackgroundClass = "bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800";
+  const pageBackgroundClass = "bg-gradient-to-br from-gold-50 to-white dark:from-ink-950 dark:to-ink-900";
 
 
   if (loading) {
     return (
       <div className={`min-h-screen flex items-center justify-center ${pageBackgroundClass}`}>
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-500 border-t-transparent mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-16 w-16 border-4 border-gold-500 border-t-transparent mx-auto mb-4"></div>
           <p className="text-gray-600 dark:text-gray-300 font-medium">Loading contest...</p>
         </div>
       </div>
@@ -325,7 +325,7 @@ const ContestProblems: React.FC = () => {
     return (
       <div className={`min-h-screen flex items-center justify-center ${pageBackgroundClass}`}>
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-500 border-t-transparent mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-16 w-16 border-4 border-gold-500 border-t-transparent mx-auto mb-4"></div>
           <p className="text-gray-600 dark:text-gray-300 font-medium">Loading contest...</p>
         </div>
       </div>
@@ -477,10 +477,10 @@ const ContestProblems: React.FC = () => {
             key={`neon-particle-${i}`}
             className={`neon-glow absolute ${
               i % 6 === 0 ? 'w-2 h-2 bg-green-400 rounded-full' :
-              i % 6 === 1 ? 'w-1.5 h-1.5 bg-blue-400 rounded-full' :
-              i % 6 === 2 ? 'w-2 h-2 bg-purple-400 rounded-full' :
-              i % 6 === 3 ? 'w-1 h-1 bg-cyan-400 rounded-full' :
-              i % 6 === 4 ? 'w-1.5 h-1.5 bg-pink-400 rounded-full' :
+              i % 6 === 1 ? 'w-1.5 h-1.5 bg-gold-400 rounded-full' :
+              i % 6 === 2 ? 'w-2 h-2 bg-gold-400 rounded-full' :
+              i % 6 === 3 ? 'w-1 h-1 bg-gold-400 rounded-full' :
+              i % 6 === 4 ? 'w-1.5 h-1.5 bg-gold-400 rounded-full' :
               'w-2 h-2 bg-red-400 rounded-full'
             }`}
             style={{
@@ -496,9 +496,9 @@ const ContestProblems: React.FC = () => {
             key={`digital-rain-${i}`}
             className={`digital-rain absolute w-1 h-8 ${
               i % 4 === 0 ? 'bg-gradient-to-b from-green-400 to-transparent' :
-              i % 4 === 1 ? 'bg-gradient-to-b from-blue-400 to-transparent' :
-              i % 4 === 2 ? 'bg-gradient-to-b from-purple-400 to-transparent' :
-              'bg-gradient-to-b from-cyan-400 to-transparent'
+              i % 4 === 1 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
+              i % 4 === 2 ? 'bg-gradient-to-b from-gold-400 to-transparent' :
+              'bg-gradient-to-b from-gold-400 to-transparent'
             }`}
             style={{
               left: `${Math.random() * 100}%`,
@@ -511,18 +511,18 @@ const ContestProblems: React.FC = () => {
           <div className="cyber-orbit w-2 h-2 bg-green-400 rounded-full neon-glow"></div>
         </div>
         <div className="absolute top-3/4 right-1/3 w-4 h-4">
-          <div className="cyber-orbit w-2 h-2 bg-blue-400 rounded-full neon-glow" style={{ animationDelay: '5s' }}></div>
+          <div className="cyber-orbit w-2 h-2 bg-gold-400 rounded-full neon-glow" style={{ animationDelay: '5s' }}></div>
         </div>
         <div className="absolute top-1/2 left-2/3 w-4 h-4">
-          <div className="cyber-orbit w-2 h-2 bg-purple-400 rounded-full neon-glow" style={{ animationDelay: '10s' }}></div>
+          <div className="cyber-orbit w-2 h-2 bg-gold-400 rounded-full neon-glow" style={{ animationDelay: '10s' }}></div>
         </div>
         {Array.from({ length: 12 }).map((_, i) => (
           <div
             key={`gaming-pulse-${i}`}
             className={`gaming-pulse absolute ${
-              i % 4 === 0 ? 'w-4 h-4 bg-gradient-to-br from-green-500 to-blue-500/40' :
-              i % 4 === 1 ? 'w-3 h-3 bg-gradient-to-br from-purple-500 to-pink-500/40' :
-              i % 4 === 2 ? 'w-3.5 h-3.5 bg-gradient-to-br from-cyan-500 to-green-500/40' :
+              i % 4 === 0 ? 'w-4 h-4 bg-gradient-to-br from-green-500 to-gold-500/40' :
+              i % 4 === 1 ? 'w-3 h-3 bg-gradient-to-br from-gold-400 to-gold-500/40' :
+              i % 4 === 2 ? 'w-3.5 h-3.5 bg-gradient-to-br from-gold-500 to-green-500/40' :
               'w-4 h-4 bg-gradient-to-br from-red-500 to-orange-500/40'
             } rounded-full blur-sm`}
             style={{
@@ -543,11 +543,11 @@ const ContestProblems: React.FC = () => {
           <div
             key={`pastel-particle-${i}`}
             className={`pastel-glow absolute ${
-              i % 6 === 0 ? 'w-2 h-2 bg-blue-400/70 rounded-full' :
-              i % 6 === 1 ? 'w-1.5 h-1.5 bg-purple-400/70 rounded-full' :
+              i % 6 === 0 ? 'w-2 h-2 bg-gold-400/70 rounded-full' :
+              i % 6 === 1 ? 'w-1.5 h-1.5 bg-gold-400/70 rounded-full' :
               i % 6 === 2 ? 'w-2 h-2 bg-green-400/70 rounded-full' :
-              i % 6 === 3 ? 'w-1 h-1 bg-pink-400/70 rounded-full' :
-              i % 6 === 4 ? 'w-1.5 h-1.5 bg-cyan-400/70 rounded-full' :
+              i % 6 === 3 ? 'w-1 h-1 bg-gold-400/70 rounded-full' :
+              i % 6 === 4 ? 'w-1.5 h-1.5 bg-gold-400/70 rounded-full' :
               'w-2 h-2 bg-yellow-400/70 rounded-full'
             }`}
             style={{
@@ -562,10 +562,10 @@ const ContestProblems: React.FC = () => {
           <div
             key={`pixel-fall-${i}`}
             className={`light-pixel-fall absolute w-1 h-1 ${
-              i % 5 === 0 ? 'bg-blue-300/60' :
-              i % 5 === 1 ? 'bg-purple-300/60' :
+              i % 5 === 0 ? 'bg-gold-300/60' :
+              i % 5 === 1 ? 'bg-gold-300/60' :
               i % 5 === 2 ? 'bg-green-300/60' :
-              i % 5 === 3 ? 'bg-pink-300/60' : 'bg-cyan-300/60'
+              i % 5 === 3 ? 'bg-gold-300/60' : 'bg-gold-300/60'
             } rounded-full`}
             style={{
               left: `${Math.random() * 100}%`,
@@ -578,9 +578,9 @@ const ContestProblems: React.FC = () => {
           <div
             key={`light-gaming-${i}`}
             className={`light-gaming-float absolute ${
-              i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-blue-200/50 to-purple-200/50' :
-              i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-green-200/50 to-cyan-200/50' :
-              i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-pink-200/50 to-red-200/50' :
+              i % 4 === 0 ? 'w-3 h-3 bg-gradient-to-br from-gold-400/50 to-gold-500/50' :
+              i % 4 === 1 ? 'w-2.5 h-2.5 bg-gradient-to-br from-green-200/50 to-gold-200/50' :
+              i % 4 === 2 ? 'w-3 h-3 bg-gradient-to-br from-gold-200/50 to-red-200/50' :
               'w-2.5 h-2.5 bg-gradient-to-br from-yellow-200/50 to-orange-200/50'
             } rounded-full blur-sm`}
             style={{
@@ -627,7 +627,7 @@ const ContestProblems: React.FC = () => {
           <CardContent>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               <div className="flex items-center text-gray-600 dark:text-gray-300">
-                <Timer className="h-5 w-5 mr-3 text-blue-500 dark:text-blue-400" />
+                <Timer className="h-5 w-5 mr-3 text-gold-600 dark:text-gold-400" />
                 <div>
                   <p className="text-sm font-semibold text-gray-500 dark:text-gray-400">Duration</p>
                   <p className="text-lg font-bold">{formatDuration(contest.duration)}</p>
@@ -641,7 +641,7 @@ const ContestProblems: React.FC = () => {
                 </div>
               </div>
               <div className="flex items-center text-gray-600 dark:text-gray-300">
-                <Code className="h-5 w-5 mr-3 text-purple-500 dark:text-purple-400" />
+                <Code className="h-5 w-5 mr-3 text-gold-600 dark:text-gold-400" />
                 <div>
                   <p className="text-sm font-semibold text-gray-500 dark:text-gray-400">Problems</p>
                   <p className="text-lg font-bold">{contest.problems.length}</p>
@@ -660,7 +660,7 @@ const ContestProblems: React.FC = () => {
 
         {/* Tabs */}
         <div className="mb-8">
-          <div className="bg-white rounded-xl shadow-lg p-2 inline-flex space-x-2 dark:bg-gray-800">
+          <div className="bg-white rounded-xl shadow-lg p-2 inline-flex space-x-2 dark:bg-ink-800">
             {[
               { id: "problems", label: "Problems", icon: <Code className="h-4 w-4" /> },
               { id: "rankings", label: "Rankings", icon: <Award className="h-4 w-4" /> },
@@ -677,8 +677,8 @@ const ContestProblems: React.FC = () => {
                 disabled={tab.disabled}
                 className={`flex items-center px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
                   activeTab === tab.id
-                    ? "bg-blue-600 text-white shadow-md dark:bg-blue-700"
-                    : "text-gray-600 hover:text-blue-600 hover:bg-blue-50 dark:text-gray-300 dark:hover:text-blue-400 dark:hover:bg-gray-700"
+                    ? "bg-gold-500 text-black shadow-md dark:bg-gold-500"
+                    : "text-gray-600 hover:text-gold-800 hover:bg-gold-50 dark:text-gray-300 dark:hover:text-gold-300 dark:hover:bg-gray-700"
                 } ${tab.disabled ? "opacity-50 cursor-not-allowed" : ""}`}
               >
                 {tab.icon}
@@ -715,7 +715,7 @@ const ContestProblems: React.FC = () => {
                           <div className={`flex items-center justify-center w-12 h-12 rounded-xl font-bold text-lg shadow-lg ${
                             solved
                               ? 'bg-gradient-to-br from-green-500 to-green-600 text-white'
-                              : 'bg-gradient-to-br from-blue-500 to-purple-600 text-white'
+                              : 'bg-gradient-to-br from-gold-400 to-gold-500 text-black'
                           }`}>
                             {solved ? '✓' : String.fromCharCode(65 + index)}
                           </div>
@@ -723,7 +723,7 @@ const ContestProblems: React.FC = () => {
                             <h3 className={`text-xl font-bold flex items-center transition-colors ${
                               solved
                                 ? 'text-green-700 group-hover:text-green-600 dark:text-green-400 dark:group-hover:text-green-300'
-                                : 'text-gray-900 group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400'
+                                : 'text-gray-900 group-hover:text-gold-800 dark:text-white dark:group-hover:text-gold-800'
                             }`}>
                               {problem.title}
                               {solved && <CheckCircle className="h-6 w-6 text-green-600 ml-3 dark:text-green-400" />}
@@ -746,7 +746,7 @@ const ContestProblems: React.FC = () => {
                             size="sm"
                             className={solved
                               ? 'bg-green-600 hover:bg-green-700 text-white dark:bg-green-700 dark:hover:bg-green-800'
-                              : 'group-hover:bg-blue-50 group-hover:border-blue-300 dark:group-hover:bg-gray-700 dark:group-hover:border-blue-600'
+                              : 'group-hover:bg-gold-50 group-hover:border-gold-300 dark:group-hover:bg-gray-700 dark:group-hover:border-gold-500'
                             }
                             onClick={(e) => {
                               e.stopPropagation()
@@ -782,7 +782,7 @@ const ContestProblems: React.FC = () => {
                       key={participant.user._id}
                       className={`flex items-center justify-between p-4 rounded-xl transition-all duration-200 ${
                         index < 3
-                          ? "bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-200 shadow-md dark:from-gray-700 dark:to-gray-800 dark:border-yellow-600"
+                          ? "bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-200 shadow-md dark:from-ink-700 dark:to-ink-800 dark:border-yellow-600"
                           : "bg-gray-50 hover:bg-gray-100 dark:bg-gray-700 dark:hover:bg-gray-600"
                       }`}
                     >
@@ -795,7 +795,7 @@ const ContestProblems: React.FC = () => {
                                 ? "bg-gradient-to-r from-gray-300 to-gray-500 text-white"
                                 : index === 2
                                   ? "bg-gradient-to-r from-orange-400 to-orange-600 text-white"
-                                  : "bg-gradient-to-r from-blue-400 to-blue-600 text-white"
+                                  : "bg-gradient-to-r from-gold-400 to-gold-500 text-black"
                           }`}
                         >
                           {index + 1}
@@ -804,7 +804,7 @@ const ContestProblems: React.FC = () => {
                           <div className="font-bold text-lg text-gray-900 dark:text-white">
                             {participant.user.username}
                             {participant.user._id === user?.id && (
-                              <span className="ml-2 text-sm text-blue-600 font-medium dark:text-blue-400">(You)</span>
+                              <span className="ml-2 text-sm text-gold-700 font-medium dark:text-gold-400">(You)</span>
                             )}
                           </div>
                           <div className="text-sm text-gray-600 dark:text-gray-300">
@@ -813,7 +813,7 @@ const ContestProblems: React.FC = () => {
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{Math.round(participant.score)}</div>
+                        <div className="text-2xl font-bold text-gold-700 dark:text-gold-400">{Math.round(participant.score)}</div>
                         <div className="text-sm text-gray-600 dark:text-gray-300">points</div>
                       </div>
                     </div>
@@ -828,7 +828,7 @@ const ContestProblems: React.FC = () => {
             {loadingEditorials ? (
               <Card>
                 <CardContent className="p-12 text-center">
-                  <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent mx-auto mb-4"></div>
+                  <div className="animate-spin rounded-full h-12 w-12 border-4 border-gold-500 border-t-transparent mx-auto mb-4"></div>
                   <p className="text-gray-600 dark:text-gray-300">Loading editorials...</p>
                 </CardContent>
               </Card>
@@ -838,7 +838,7 @@ const ContestProblems: React.FC = () => {
                   <CardHeader>
                     <div className="flex items-center justify-between">
                       <CardTitle className="flex items-center text-2xl">
-                        <div className="flex items-center justify-center w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 text-white rounded-lg font-bold text-sm mr-3">
+                        <div className="flex items-center justify-center w-8 h-8 bg-gradient-to-br from-gold-400 to-gold-500 text-black rounded-lg font-bold text-sm mr-3">
                           {String.fromCharCode(65 + index)}
                         </div>
                         {editorial.title}
@@ -871,7 +871,7 @@ const ContestProblems: React.FC = () => {
                             href={editorial.editorial.videoUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center text-blue-600 hover:text-blue-800 font-medium dark:text-blue-400 dark:hover:text-blue-300"
+                            className="flex items-center text-gold-700 hover:text-gold-800 font-medium dark:text-gold-400 dark:hover:text-gold-300"
                           >
                             <Play className="h-4 w-4 mr-2" />
                             Watch Video Solution
@@ -903,14 +903,14 @@ const ContestProblems: React.FC = () => {
                                     navigator.clipboard.writeText(solution.completeCode)
                                     showSuccess('Code copied to clipboard!')
                                   }}
-                                  className="flex items-center px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-md text-sm font-medium transition-colors"
+                                  className="flex items-center px-3 py-1.5 bg-gold-500 hover:bg-gold-400 text-black rounded-md text-sm font-medium transition-colors"
                                   title="Copy entire code"
                                 >
                                   <Copy className="h-4 w-4 mr-1.5" />
                                   Copy Code
                                 </button>
                               </div>
-                              <pre className="p-4 bg-gray-50 text-sm font-mono overflow-x-auto dark:bg-gray-800 dark:text-gray-100">
+                              <pre className="p-4 bg-gray-50 text-sm font-mono overflow-x-auto dark:bg-ink-800 dark:text-gray-100">
                                 <code>{solution.completeCode}</code>
                               </pre>
                             </div>
@@ -925,7 +925,7 @@ const ContestProblems: React.FC = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center text-2xl">
-                    <BookOpen className="h-6 w-6 mr-3 text-blue-500 dark:text-blue-400" />
+                    <BookOpen className="h-6 w-6 mr-3 text-gold-600 dark:text-gold-400" />
                     Contest Editorial
                   </CardTitle>
                 </CardHeader>

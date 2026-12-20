@@ -1,5 +1,8 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import Discussion from '../models/Discussion.js';
+import Problem from '../models/Problem.js';
+import { invalidateInsights } from '../services/insightService.js';
 import { authenticateToken, requireAdmin } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -7,11 +10,18 @@ const router = express.Router();
 // GET all discussions with filters and sort
 router.get('/', async (req, res) => {
   try {
-    const { page = 1, limit = 20, tag, sortBy = 'recent' } = req.query;
+    const { page = 1, limit = 20, tag, sortBy = 'recent', problem } = req.query;
     const query = {};
 
     if (tag) {
       query.tags = tag;
+    }
+
+    if (problem) {
+      if (!mongoose.Types.ObjectId.isValid(problem)) {
+        return res.status(400).json({ message: 'Invalid problem id' });
+      }
+      query.problem = problem;
     }
 
     let sortOption = { isPinned: -1, createdAt: -1 };
@@ -59,7 +69,8 @@ router.get('/:id', async (req, res) => {
   try {
     const discussion = await Discussion.findById(req.params.id)
       .populate('author', 'username')
-      .populate('comments.author', 'username');
+      .populate('comments.author', 'username')
+      .populate('problem', 'title');
 
     if (!discussion) {
       return res.status(404).json({ message: 'Discussion not found' });
@@ -74,13 +85,22 @@ router.get('/:id', async (req, res) => {
 // POST create discussion
 router.post('/', authenticateToken, async (req, res) => {
   try {
+    const body = { ...req.body };
+    if (body.problem !== undefined && body.problem !== null && body.problem !== '') {
+      if (!mongoose.Types.ObjectId.isValid(body.problem) || !(await Problem.exists({ _id: body.problem }))) {
+        return res.status(400).json({ message: 'Invalid problem' });
+      }
+    } else {
+      delete body.problem;
+    }
     const discussion = new Discussion({
-      ...req.body,
+      ...body,
       author: req.user._id
     });
 
     await discussion.save();
     await discussion.populate('author', 'username');
+    invalidateInsights();
 
     res.status(201).json(discussion);
   } catch (error) {
@@ -109,6 +129,7 @@ router.post('/:id/comments', authenticateToken, async (req, res) => {
 
     discussion.comments.push(comment);
     await discussion.save();
+    invalidateInsights();
 
     await discussion.populate('comments.author', 'username');
 
